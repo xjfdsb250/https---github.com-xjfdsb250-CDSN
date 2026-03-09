@@ -1,0 +1,115 @@
+.ant-modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-content {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0px 0px 0px;
+    gap: 15px;
+}
+
+.login-tab {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+
+    .login-tab-item {
+        font-size: 16px;
+        color: #333;
+        cursor: pointer;
+    }
+
+    .login-tab-item:hover {
+        color: #1890ff;
+    }
+
+    .login-tab-item.active {
+        color: #1890ff;
+        font-weight: bold;
+        cursor: not-allowed;
+    }
+
+    .login-tab-split {
+        offset: 20px;
+        width: 1px;
+        height: 20px;
+        background-color: #ccc;
+        pointer-events: none;
+        cursor: default;
+
+    }
+}
+
+.login-pwd {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .ant-input-affix-wrapper:focus,
+    .ant-input-affix-wrapper:focus-within,
+    .ant-input-affix-wrapper-focused {
+        border-color: #d9d9d9 !important;
+        box-shadow: none !important;
+    }
+
+    .ant-input-affix-wrapper:hover,
+    .ant-input-password:hover,
+    .ant-input:hover {
+        border-color: #d9d9d9 !important;
+        box-shadow: none !important;
+    }
+
+    .ant-input:focus,
+    .ant-input-focused,
+    .ant-input-password:focus,
+    .ant-input-password-focused {
+        box-shadow: none !important;
+        outline: none;
+    }
+
+    .login-first-input-item {
+        margin-bottom: 0;
+
+        .ant-input-affix-wrapper {
+            min-height: 35px;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            border-bottom-color: #f2f2f2;
+        }
+    }
+
+    .login-second-input-item {
+        .ant-input-affix-wrapper {
+            margin-top: -1px;
+            min-height: 35px;
+            border-top-color: #f2f2f2;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+    }
+
+    .login-action-item {
+        margin-top: 16px;
+
+        .ant-form-item-control-input-content {
+            display: flex;
+            gap: 12px;
+        }
+
+        .ant-btn {
+            flex: 1;
+            height: 36px;
+        }
+    }
+}
