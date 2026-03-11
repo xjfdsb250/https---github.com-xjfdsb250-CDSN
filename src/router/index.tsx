@@ -1,8 +1,9 @@
 import Home from "@/pages/Home";
 import NotFound from "@/components/NotFound";
-import { createBrowserRouter, Navigate } from "react-router-dom";
-import Login from "@/pages/Login";
+import AuthRoute from "@/components/AuthRoute";
+import { createBrowserRouter } from "react-router-dom";
 import Layout from "@/pages/Layout";
+import Friends from "@/pages/Friends";
 
 
 const router = createBrowserRouter([
@@ -14,11 +15,11 @@ const router = createBrowserRouter([
                 index: true,
                 element: <Home />
             },
+            {
+                path: "friends",
+                element: <AuthRoute><Friends /></AuthRoute>
+            }
         ]
-    },
-    {
-        path: "/login",
-        element: <Login />,
     },
     {
         path: "*",

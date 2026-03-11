@@ -1,0 +1,66 @@
+.ant-layout {
+    min-height: 100vh;
+
+    .logo {
+        display: flex;
+        transform: scale(0.7);
+    }
+
+    .ant-layout-header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        padding-left: 9%;
+        padding-right: 10%;
+
+        .ant-menu {
+            flex: 1;
+        }
+
+        .ant-menu-item {
+            color: white;
+            padding: 0 10px 0 10px;
+        }
+
+        .ant-menu-item:hover {
+            background: transparent;
+            color: red !important;
+        }
+
+        .ant-menu-item-selected {
+            background-color: transparent;
+            font-weight: bold;
+            color: red;
+        }
+
+        .ant-menu-item-active {
+            color: red;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            color: white;
+
+            .user-info-box {
+                display: flex;
+            }
+
+            .user-name {
+                padding: 5px 10px;
+            }
+        }
+    }
+
+    .ant-layout-content {
+        padding-left: 10%;
+        padding-right: 10%;
+    }
+
+    .ant-layout-footer {
+        text-align: center;
+    }
+}
