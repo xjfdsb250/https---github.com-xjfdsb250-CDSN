@@ -1,4 +1,5 @@
 import axios from "axios";
+import { _getToken } from "./token";
 
 const request = axios.create({
     baseURL: "http://120.24.150.190",
@@ -7,7 +8,11 @@ const request = axios.create({
 
 request.interceptors.request.use(
     (config) => {
-        // 在发送请求之前，可以在这里添加一些公共的请求头或者其他配置
+        config.headers['Content-Type'] = 'application/json';
+        const token = _getToken();
+        if (token) {
+            config.headers['Authorization'] = `Bearer ${token}`;
+        }
         return config;
     },
     (error) => {

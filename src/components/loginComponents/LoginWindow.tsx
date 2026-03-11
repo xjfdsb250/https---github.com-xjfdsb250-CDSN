@@ -1,6 +1,6 @@
 import { Modal, Button } from "antd";
-import useLogin from "@/hooks/useLogin";
-import LoginForm from "@/components/LoginForm";
+import useLogin from "@/hooks/loginHooks/useLoginModal";
+import LoginForm from "@/components/loginComponents/LoginForm";
 import type { loginType } from "@/type";
 
 const LoginWindow = () => {

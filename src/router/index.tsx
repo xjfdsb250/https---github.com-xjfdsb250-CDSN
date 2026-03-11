@@ -1,16 +1,24 @@
-import Login from "@/pages/Login";
 import Home from "@/pages/Home";
 import NotFound from "@/components/NotFound";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import Login from "@/pages/Login";
+import Layout from "@/pages/Layout";
+
 
 const router = createBrowserRouter([
     {
-        index: true,
-        element: <Login />,
+        path: "/",
+        element: <Layout />,
+        children: [
+            {
+                index: true,
+                element: <Home />
+            },
+        ]
     },
     {
-        path: "/home",
-        element: <Home />
+        path: "/login",
+        element: <Login />,
     },
     {
         path: "*",

@@ -4,6 +4,7 @@ import store from '@/store'
 import { Provider } from 'react-redux'
 import router from '@/router/index.tsx'
 import { RouterProvider } from 'react-router-dom'
+import 'normalize.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

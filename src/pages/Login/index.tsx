@@ -1,4 +1,5 @@
-import LoginWindow from "@/components/LoginWindow";
+import LoginWindow from "@/components/loginComponents/LoginWindow";
+import "./index.scss";
 
 function Login() {
     return (
