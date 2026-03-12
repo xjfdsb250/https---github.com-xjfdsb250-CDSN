@@ -36,8 +36,8 @@
             color: red;
         }
 
-        .ant-menu-item-active {
-            color: red;
+        .ant-menu-item-active:not(.ant-menu-item-selected):not(:hover) {
+            color: white !important;
         }
 
         .user-info {
@@ -49,9 +49,11 @@
                 display: flex;
             }
 
-            .user-name {
-                padding: 5px 10px;
+            .user-login:hover {
+                color: red;
+                cursor: pointer;
             }
+
         }
     }
 

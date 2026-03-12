@@ -8,7 +8,7 @@ const fetchUserInfo = () => {
             status: 200,
             data: {
                 userInfo: {
-                    name: "Wt Sama",
+                    username: "Wt Sama",
                     email: ""
                 }
             }

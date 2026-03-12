@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import "./index.scss";
-import { Layout as AntdLayout, Menu } from "antd";
+import { Layout as AntdLayout, Dropdown, Menu } from "antd";
 import { logo } from "@/assets";
 import useMenuNavigate from "@/hooks/useMenuNavgate";
 import { useEffect } from "react";
@@ -11,11 +11,9 @@ import LoginWindow from "@/components/loginComponents/LoginWindow";
 function Layout() {
     const { Header, Content, Footer } = AntdLayout;
     const dispatch = useDispatch();
-    const { handleMenuClick, navs, currentPath } = useMenuNavigate();
+    const { handleMenuClick, navs, currentPath, menuItems } = useMenuNavigate();
 
     const { userInfo } = useSelector((state: any) => state.user);
-
-    console.log("userInfo", userInfo);
 
     useEffect(() => {
         if (_getToken()) {
@@ -37,10 +35,13 @@ function Layout() {
                     onClick={handleMenuClick}
                 />
                 <div className="user-info">
-                    <LoginWindow trigger={<span style={{ display: userInfo ? "none" : "block" }}>登录</span>} />
+                    <LoginWindow trigger={<span className="user-login" style={{ display: userInfo ? "none" : "block" }}>登录</span>} />
                     <div className="user-info-box" style={{ display: userInfo ? "block" : "none" }}>
-                        <span className="user-name">我的主页</span>
-                        <span className="user-name">退出</span>
+                        <div>
+                            <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }}>
+                                <span className="user-name">{userInfo?.username}</span>
+                            </Dropdown>
+                        </div>
                     </div>
                 </div>
             </Header>
