@@ -4,16 +4,13 @@ import { Layout as AntdLayout, Dropdown, Menu } from "antd";
 import { logo } from "@/assets";
 import useMenuNavigate from "@/hooks/useMenuNavgate";
 import { useEffect } from "react";
-import { _getToken, fetchUserInfo } from "@/utils";
-import { useDispatch, useSelector } from "react-redux";
+import { _getToken, _setToken, fetchUserInfo } from "@/utils";
 import LoginWindow from "@/components/loginComponents/LoginWindow";
 
 function Layout() {
     const { Header, Content, Footer } = AntdLayout;
-    const dispatch = useDispatch();
-    const { handleMenuClick, navs, currentPath, menuItems } = useMenuNavigate();
+    const { handleMenuClick, navgate, dispatch, navs, currentPath, menuItems, userInfo } = useMenuNavigate();
 
-    const { userInfo } = useSelector((state: any) => state.user);
 
     useEffect(() => {
         if (_getToken()) {
@@ -25,7 +22,7 @@ function Layout() {
         <AntdLayout>
             <Header>
                 <div className="logo">
-                    <img src={logo} alt="logo" />
+                    <img src={logo} alt="logo" onClick={() => navgate("/")} />
                 </div>
                 <Menu
                     theme="dark"

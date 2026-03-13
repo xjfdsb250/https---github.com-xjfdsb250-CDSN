@@ -33,6 +33,7 @@ const LoginWindow = ({ trigger }: { trigger?: ReactNode }) => {
             footer={null}
             centered={true}
             onCancel={handleCancel}
+            destroyOnHidden
             maskClosable={!isSubmitting}
             closable={!isSubmitting}
             keyboard={!isSubmitting}

@@ -1,17 +1,20 @@
 import { _clearToken } from "@/utils";
 import { useNavigate, useLocation } from "react-router-dom";
 import type { MenuProps } from "antd";
+import { clearUserInfo } from "@/store/modules/user";
+import { useDispatch, useSelector } from "react-redux";
 
 const useMenuNavigate = () => {
     const navgate = useNavigate();
     const currentPath = useLocation().pathname;
+    const dispatch = useDispatch();
+    const { userInfo } = useSelector((state: any) => state.user);
+
 
     const handleMenuClick = (values: any) => {
         if (values.key === "/logout") {
-            _clearToken();
-            window.dispatchEvent(new Event("logout"));
+            dispatch(clearUserInfo());
             navgate("/");
-            window.location.reload();
             return;
         }
         navgate(values.key);
@@ -34,10 +37,6 @@ const useMenuNavigate = () => {
             label: "个人中心",
         },
         {
-            key: "/settings",
-            label: "设置",
-        },
-        {
             type: "divider",
         },
         {
@@ -48,9 +47,12 @@ const useMenuNavigate = () => {
 
     return {
         handleMenuClick,
+        navgate,
+        dispatch,
         navs,
         currentPath,
         menuItems,
+        userInfo
     }
 }
 

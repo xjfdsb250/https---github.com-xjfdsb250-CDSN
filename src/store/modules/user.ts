@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { _setToken, _getToken } from "@/utils";
+import { _setToken, _getToken, _clearToken } from "@/utils";
 
 const userSlice = createSlice({
     name: "user",
@@ -14,13 +14,18 @@ const userSlice = createSlice({
         },
         setUserInfo(state, action) {
             state.userInfo = action.payload;
+        },
+        clearUserInfo(state) {
+            state.token = "";
+            state.userInfo = null;
+            _clearToken();
         }
     },
 });
 
-const { setToken, setUserInfo } = userSlice.actions;
+const { setToken, setUserInfo, clearUserInfo } = userSlice.actions;
 const userReducer = userSlice.reducer;
 
-export { setToken, setUserInfo };
+export { setToken, setUserInfo, clearUserInfo };
 
 export default userReducer;
