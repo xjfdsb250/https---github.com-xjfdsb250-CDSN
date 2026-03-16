@@ -1,6 +1,6 @@
 import { message } from "antd";
 import { useDispatch } from "react-redux";
-import { fetchLogin } from "@/utils";
+import { fetchLogin } from "@/store/modules/user";
 import type { loginType } from "@/type";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";

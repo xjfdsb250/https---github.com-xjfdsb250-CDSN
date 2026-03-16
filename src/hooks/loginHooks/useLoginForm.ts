@@ -2,9 +2,9 @@ import useLoginToggle from "@/hooks/loginHooks/useLoginToggle";
 import { useEffect, useState } from "react";
 import { Form, message } from "antd";
 import type { loginType } from "@/type";
-import { sendSms } from "@/utils";
+import { sendSms } from "@/store/modules/user";
 
-const PHONE_REGEX = /^1[3-9]\d{9}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function useLoginForm(isSubmitting: boolean) {
     const { method, toggleLoginMethod } = useLoginToggle();
@@ -15,11 +15,11 @@ function useLoginForm(isSubmitting: boolean) {
     const [countdown, setCountdown] = useState(0);
     const [hasSentCode, setHasSentCode] = useState(false);
 
-    const phone = username?.trim() || "";
-    const isPhoneValid = PHONE_REGEX.test(phone);
-    const canSendCode = isPhoneValid && countdown === 0 && !isSubmitting;
+    const email = username?.trim() || "";
+    const isEmailValid = EMAIL_REGEX.test(email);
+    const canSendCode = isEmailValid && countdown === 0 && !isSubmitting;
     const isPwdLoginDisabled = isSubmitting || !username?.trim() || !password?.trim();
-    const isSmsLoginDisabled = isSubmitting || !isPhoneValid || !sms?.trim();
+    const isSmsLoginDisabled = isSubmitting || !isEmailValid || !sms?.trim();
     const isLoginDisabled = method === "sms" ? isSmsLoginDisabled : isPwdLoginDisabled;
 
     useEffect(() => {
@@ -46,15 +46,16 @@ function useLoginForm(isSubmitting: boolean) {
         if (!canSendCode) {
             return;
         }
-        sendSms(values)().then((success) => {
-            if (success) {
-                message.success("验证码已发送");
-            } else {
+        sendSms(values)()
+            .then((success?) => {
+                if (success) {
+                    message.success("验证码已发送");
+                } else {
+                    message.error("验证码发送失败，请稍后再试");
+                }
+            }).catch(() => {
                 message.error("验证码发送失败，请稍后再试");
-            }
-        }).catch(() => {
-            message.error("验证码发送失败，请稍后再试");
-        });
+            });
         setHasSentCode(true);
         setCountdown(60);
     };

@@ -59,7 +59,7 @@ function LoginForm({ onSuccess, isSubmitting }: { onSuccess: (values: loginType)
                         className="login-first-input-item"
                         name="username"
                     >
-                        <Input prefix={<span>+86</span>} placeholder="请输入手机号" />
+                        <Input prefix={<span>邮箱</span>} placeholder="请输入邮箱" />
                     </Form.Item>
 
                     <Form.Item<loginType>

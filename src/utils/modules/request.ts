@@ -1,5 +1,5 @@
 import axios from "axios";
-import { _getToken } from "./token";
+import { _clearToken, _getToken } from "./token";
 
 const request = axios.create({
     baseURL: "http://120.24.150.190",
@@ -28,6 +28,10 @@ request.interceptors.response.use(
     },
     (error) => {
         // 处理响应错误
+        if (error.response.status === 401) {
+            _clearToken();
+            window.dispatchEvent(new Event("open-login-modal"));
+        }
         return Promise.reject(error);
     }
 );

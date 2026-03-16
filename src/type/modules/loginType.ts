@@ -4,4 +4,8 @@ type loginType = {
     sms?: string;
 }
 
-export type { loginType as default };
+type emailType = {
+    email: string;
+}
+
+export type { loginType, emailType };

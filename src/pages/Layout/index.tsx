@@ -4,7 +4,8 @@ import { Layout as AntdLayout, Dropdown, Menu } from "antd";
 import { logo } from "@/assets";
 import useMenuNavigate from "@/hooks/useMenuNavgate";
 import { useEffect } from "react";
-import { _getToken, _setToken, fetchUserInfo } from "@/utils";
+import { _getToken, _setToken } from "@/utils";
+import { fetchUserInfo } from "@/store/modules/user";
 import LoginWindow from "@/components/loginComponents/LoginWindow";
 
 function Layout() {
