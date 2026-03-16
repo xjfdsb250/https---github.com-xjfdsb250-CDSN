@@ -1,22 +1,24 @@
 import useLoginToggle from "@/hooks/loginHooks/useLoginToggle";
 import { useEffect, useState } from "react";
 import { Form, message } from "antd";
-import type { loginType } from "@/type";
+import type { loginByPasswordType, loginByEmailType } from "@/type";
 import { sendSms } from "@/store/modules/user";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function useLoginForm(isSubmitting: boolean) {
     const { method, toggleLoginMethod } = useLoginToggle();
-    const [form] = Form.useForm<loginType>();
-    const username = Form.useWatch("username", form);
-    const password = Form.useWatch("password", form);
-    const sms = Form.useWatch("sms", form);
+    const [passwordForm] = Form.useForm<loginByPasswordType>();
+    const [emailForm] = Form.useForm<loginByEmailType>();
+
+    const username = Form.useWatch("username", passwordForm);
+    const password = Form.useWatch("password", passwordForm);
+    const email = Form.useWatch("email", emailForm);
+    const sms = Form.useWatch("sms", emailForm);
     const [countdown, setCountdown] = useState(0);
     const [hasSentCode, setHasSentCode] = useState(false);
 
-    const email = username?.trim() || "";
-    const isEmailValid = EMAIL_REGEX.test(email);
+    const isEmailValid = EMAIL_REGEX.test(email || "");
     const canSendCode = isEmailValid && countdown === 0 && !isSubmitting;
     const isPwdLoginDisabled = isSubmitting || !username?.trim() || !password?.trim();
     const isSmsLoginDisabled = isSubmitting || !isEmailValid || !sms?.trim();
@@ -42,7 +44,7 @@ function useLoginForm(isSubmitting: boolean) {
         };
     }, [countdown]);
 
-    const handleSendCode = (values: loginType) => {
+    const handleSendCode = (values: loginByEmailType) => {
         if (!canSendCode) {
             return;
         }
@@ -61,10 +63,12 @@ function useLoginForm(isSubmitting: boolean) {
     };
 
     const handleSwitchLoginMethod = () => {
-        form.setFieldsValue({
-            password: "",
-            sms: "",
-        });
+        if (method === "password") {
+            passwordForm.resetFields();
+        } else {
+            emailForm.resetFields();
+        }
+
         setCountdown(0);
         setHasSentCode(false);
         toggleLoginMethod();
@@ -77,7 +81,8 @@ function useLoginForm(isSubmitting: boolean) {
             : "发送验证码";
 
     return {
-        form,
+        passwordForm,
+        emailForm,
         method,
         canSendCode,
         isLoginDisabled,

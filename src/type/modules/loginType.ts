@@ -1,11 +1,15 @@
-type loginType = {
-    username?: string;
-    password?: string;
-    sms?: string;
+type loginByPasswordType = {
+    username: string;
+    password: string;
+}
+
+type loginByEmailType = {
+    email: string;
+    sms: string;
 }
 
 type emailType = {
     email: string;
 }
 
-export type { loginType, emailType };
+export type { loginByPasswordType, loginByEmailType, emailType };

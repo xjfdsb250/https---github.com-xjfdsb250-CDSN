@@ -1,10 +1,11 @@
 import { Form, Input, Button } from "antd";
-import type { loginType } from "@/type";
+import type { loginByPasswordType, loginByEmailType } from "@/type";
 import useLoginForm from "@/hooks/loginHooks/useLoginForm";
 
-function LoginForm({ onSuccess, isSubmitting }: { onSuccess: (values: loginType) => void; isSubmitting: boolean }) {
+function LoginForm({ onSuccess, isSubmitting }: { onSuccess: (values: loginByPasswordType | loginByEmailType) => void; isSubmitting: boolean }) {
     const {
-        form,
+        passwordForm,
+        emailForm,
         method,
         canSendCode,
         isLoginDisabled,
@@ -22,18 +23,18 @@ function LoginForm({ onSuccess, isSubmitting }: { onSuccess: (values: loginType)
             </div>
             <div className="login-pwd" style={{ display: method === "password" ? "block" : "none" }}>
                 <Form
-                    form={form}
+                    form={passwordForm}
                     style={{ width: "65%", margin: "0 auto" }}
                     onFinish={onSuccess}
                 >
-                    <Form.Item<loginType>
+                    <Form.Item<loginByPasswordType>
                         className="login-first-input-item"
                         name="username"
                     >
                         <Input prefix={<span>账户</span>} placeholder="请输入账号" />
                     </Form.Item>
 
-                    <Form.Item<loginType>
+                    <Form.Item<loginByPasswordType>
                         className="login-second-input-item"
                         name="password"
                     >
@@ -51,18 +52,18 @@ function LoginForm({ onSuccess, isSubmitting }: { onSuccess: (values: loginType)
             </div>
             <div className="login-sms" style={{ display: method === "sms" ? "block" : "none" }}>
                 <Form
-                    form={form}
+                    form={emailForm}
                     style={{ width: "65%", margin: "0 auto" }}
                     onFinish={onSuccess}
                 >
-                    <Form.Item<loginType>
+                    <Form.Item<loginByEmailType>
                         className="login-first-input-item"
-                        name="username"
+                        name="email"
                     >
                         <Input prefix={<span>邮箱</span>} placeholder="请输入邮箱" />
                     </Form.Item>
 
-                    <Form.Item<loginType>
+                    <Form.Item<loginByEmailType>
                         className="login-second-input-item"
                         name="sms"
                     >
@@ -73,7 +74,7 @@ function LoginForm({ onSuccess, isSubmitting }: { onSuccess: (values: loginType)
                                 <Button
                                     type="link"
                                     className="login-send-code-btn"
-                                    onClick={() => handleSendCode(form.getFieldsValue())}
+                                    onClick={() => handleSendCode(emailForm.getFieldsValue())}
                                     disabled={!canSendCode}
                                 >
                                     {sendCodeText}

@@ -1,3 +1,3 @@
-import type { loginType, emailType } from "./modules/loginType";
+import type { loginByPasswordType, loginByEmailType, emailType } from "./modules/loginType";
 
-export type { loginType, emailType };
+export type { loginByPasswordType, loginByEmailType, emailType };

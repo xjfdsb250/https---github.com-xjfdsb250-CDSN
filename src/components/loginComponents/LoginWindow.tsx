@@ -1,7 +1,7 @@
 import { Modal, Button } from "antd";
 import useLogin from "@/hooks/loginHooks/useLoginModal";
 import LoginForm from "@/components/loginComponents/LoginForm";
-import type { loginType } from "@/type";
+import type { loginByPasswordType, loginByEmailType } from "@/type";
 import { useEffect, type ReactNode } from "react";
 import "./index.scss";
 
@@ -40,7 +40,7 @@ const LoginWindow = ({ trigger }: { trigger?: ReactNode }) => {
         >
             <LoginForm
                 isSubmitting={isSubmitting}
-                onSuccess={(values: loginType) => {
+                onSuccess={(values: loginByPasswordType | loginByEmailType) => {
                     handleOk(values);
                 }}
             />

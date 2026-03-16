@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { _setToken, _getToken, _clearToken } from "@/utils";
-import type { loginType } from "@/type";
+import type { loginByPasswordType, loginByEmailType } from "@/type";
 import { loginApi, getUserInfoApi, sendEmailCodeApi } from "@/apis/user";
 
 const userSlice = createSlice({
@@ -28,7 +28,7 @@ const userSlice = createSlice({
 const { setToken, setUserInfo, clearUserInfo } = userSlice.actions;
 const userReducer = userSlice.reducer;
 
-const fetchLogin = (loginForm: loginType) => {
+const fetchLogin = (loginForm: loginByPasswordType | loginByEmailType) => {
     return async (dispatch: any) => {
         loginApi(loginForm)
             .then((res) => {
@@ -76,8 +76,8 @@ const fetchUserInfo = () => {
     }
 }
 
-const sendSms = (loginForm: loginType) => {
-    const email = { "email": loginForm.username ? loginForm.username : "" };
+const sendSms = (loginForm: loginByEmailType) => {
+    const email = { "email": loginForm.email };
     return async () => {
         sendEmailCodeApi(email)
             .then((res) => {
@@ -90,12 +90,6 @@ const sendSms = (loginForm: loginType) => {
                 return false;
             });
         return true;
-        // const res = {
-        //     status: 200,
-        // }
-        // if (res.status === 200) {
-        //     return true;
-        // }
     }
 }
 

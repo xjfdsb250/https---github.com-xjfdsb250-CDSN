@@ -1,7 +1,7 @@
 import { message } from "antd";
 import { useDispatch } from "react-redux";
 import { fetchLogin } from "@/store/modules/user";
-import type { loginType } from "@/type";
+import type { loginByPasswordType, loginByEmailType } from "@/type";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -15,7 +15,7 @@ function useLogin() {
         setIsModalOpen(true);
     };
 
-    const handleOk = async (values: loginType) => {
+    const handleOk = async (values: loginByPasswordType | loginByEmailType) => {
         if (isSubmitting) {
             return;
         }

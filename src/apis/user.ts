@@ -1,10 +1,11 @@
 import { request } from "@/utils";
-import type { loginType, emailType } from "@/type";
+import type { loginByEmailType, emailType, loginByPasswordType } from "@/type";
 
-export function loginApi(loginInfo: loginType) {
+export function loginApi(loginInfo: loginByPasswordType | loginByEmailType) {
+    const url = "username" in loginInfo ? "/login-by-password" : "/login-by-email";
     return request({
         method: "post",
-        url: "/login",
+        url: url,
         data: loginInfo,
     })
 }
