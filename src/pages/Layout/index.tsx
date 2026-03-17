@@ -37,7 +37,7 @@ function Layout() {
                     <div className="user-info-box" style={{ display: userInfo ? "block" : "none" }}>
                         <div>
                             <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }}>
-                                <span className="user-name">{userInfo?.username}</span>
+                                <span className="user-name">{userInfo?.nickName || userInfo?.username}</span>
                             </Dropdown>
                         </div>
                     </div>

@@ -1,4 +1,4 @@
 import { request } from './modules/request';
-import { _setToken, _getToken, _clearToken } from './modules/token';
+import { _setToken, _getToken, _clearToken, _setTokenType, _getTokenType, _clearTokenType } from './modules/token';
 
-export { request, _setToken, _getToken, _clearToken };
+export { request, _setToken, _getToken, _clearToken, _setTokenType, _getTokenType, _clearTokenType };

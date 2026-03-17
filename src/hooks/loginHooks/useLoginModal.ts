@@ -19,18 +19,27 @@ function useLogin() {
         if (isSubmitting) {
             return;
         }
-        try {
-            setIsSubmitting(true);
-            await fetchLogin(values)(dispatch);
-            setIsModalOpen(false);
-            navigate("/");
-            message.success("登录成功");
-        } catch (error) {
-            const errorMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
-            message.error(errorMessage || "登录失败，请检查账号密码后重试");
-        } finally {
-            setIsSubmitting(false);
-        }
+        setIsSubmitting(true);
+        fetchLogin(values)(dispatch)
+            .then(() => {
+                setIsModalOpen(false);
+                navigate("/");
+                message.success("登录成功");
+            }).catch((error) => {
+                const errorMessage =
+                    error instanceof Error
+                        ? error.message
+                        : (error as any)?.response?.data?.message
+                            ? (error as any).response.data.message
+                            : typeof error === "string"
+                                ? error
+                                : "请求失败，请稍后再试";
+
+                message.error(errorMessage);
+            })
+            .finally(() => {
+                setIsSubmitting(false);
+            });
     };
 
     const handleCancel = () => {

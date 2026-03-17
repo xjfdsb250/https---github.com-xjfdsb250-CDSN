@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import type { MenuProps } from "antd";
 import { clearUserInfo } from "@/store/modules/user";
 import { useDispatch, useSelector } from "react-redux";
+import { logoutApi } from "@/apis";
+import { message } from "antd";
 
 const useMenuNavigate = () => {
     const navgate = useNavigate();
@@ -13,8 +15,21 @@ const useMenuNavigate = () => {
 
     const handleMenuClick = (values: any) => {
         if (values.key === "/logout") {
-            dispatch(clearUserInfo());
-            navgate("/");
+            logoutApi().then(() => {
+                message.success("登出成功");
+                dispatch(clearUserInfo());
+                navgate("/");
+            }).catch((error) => {
+                const errorMessage =
+                    error instanceof Error
+                        ? error.message
+                        : (error as any)?.response?.data?.message
+                            ? (error as any).response.data.message
+                            : typeof error === "string"
+                                ? error
+                                : "请求失败，请稍后再试";
+                message.error(errorMessage || "登出失败，请稍后再试");
+            });
             return;
         }
         navgate(values.key);

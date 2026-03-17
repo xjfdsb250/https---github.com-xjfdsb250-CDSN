@@ -1,8 +1,8 @@
 import axios from "axios";
-import { _clearToken, _getToken } from "./token";
+import { _clearToken, _getToken, _getTokenType } from "@/utils";
 
 const request = axios.create({
-    baseURL: "http://120.24.150.190",
+    baseURL: "/api",
     timeout: 5000,
 });
 
@@ -10,8 +10,9 @@ request.interceptors.request.use(
     (config) => {
         config.headers['Content-Type'] = 'application/json';
         const token = _getToken();
+        const tokenType = _getTokenType();
         if (token) {
-            config.headers['Authorization'] = `Bearer ${token}`;
+            config.headers['Authorization'] = `${tokenType} ${token}`;
         }
         return config;
     },
@@ -23,14 +24,17 @@ request.interceptors.request.use(
 
 request.interceptors.response.use(
     (response) => {
-        // 对响应数据进行处理
         return response.data;
     },
     (error) => {
-        // 处理响应错误
-        if (error.response.status === 401) {
+        console.log("Request failed:", error);
+        const status = error.response?.status;
+        if (status === 401) {
             _clearToken();
             window.dispatchEvent(new Event("open-login-modal"));
+        }
+        if (status === 500) {
+            return Promise.reject(new Error("服务器错误，请稍后再试"));
         }
         return Promise.reject(error);
     }

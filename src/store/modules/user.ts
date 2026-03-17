@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { _setToken, _getToken, _clearToken } from "@/utils";
+import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
 import type { loginByPasswordType, loginByEmailType } from "@/type";
 import { loginApi, getUserInfoApi, sendEmailCodeApi } from "@/apis/user";
 
@@ -11,8 +11,9 @@ const userSlice = createSlice({
     },
     reducers: {
         setToken(state, action) {
-            state.token = action.payload;
-            _setToken(action.payload);
+            state.token = action.payload.token;
+            _setToken(action.payload.token);
+            _setTokenType(action.payload.tokenType);
         },
         setUserInfo(state, action) {
             state.userInfo = action.payload;
@@ -21,6 +22,7 @@ const userSlice = createSlice({
             state.token = "";
             state.userInfo = null;
             _clearToken();
+            _clearTokenType();
         }
     },
 });
@@ -30,24 +32,15 @@ const userReducer = userSlice.reducer;
 
 const fetchLogin = (loginForm: loginByPasswordType | loginByEmailType) => {
     return async (dispatch: any) => {
-        loginApi(loginForm)
-            .then((res) => {
-                if (res.status === 200) {
-                    dispatch(setToken(res.data.token));
-                }
-            })
-            .catch((error) => {
-                console.error("Login failed:", error);
-            });
-
-        const res = {
-            status: 200,
-            data: {
-                token: "sample-token"
-            }
-        }
-        if (res.status === 200) {
-            dispatch(setToken(res.data.token));
+        const res = await loginApi(loginForm)
+        if (res.code === 200) {
+            dispatch(setToken({
+                token: res.data.token,
+                tokenType: res.data.tokenType,
+            }));
+            dispatch(setUserInfo(res.data.userInfoVO));
+        } else {
+            throw new Error(res.message || "登录失败");
         }
     }
 }
@@ -55,24 +48,12 @@ const fetchLogin = (loginForm: loginByPasswordType | loginByEmailType) => {
 const fetchUserInfo = () => {
     return async (dispatch: any) => {
         getUserInfoApi().then((res) => {
-            if (res.status === 200) {
-                dispatch(setUserInfo(res.data.userInfo));
+            if (res.code === 200 && res.data.id) {
+                dispatch(setUserInfo(res.data));
             }
         }).catch((error) => {
-            console.error("Failed to fetch user info:", error);
+            console.log("Failed to fetch user info:", error);
         });
-        const res = {
-            status: 200,
-            data: {
-                userInfo: {
-                    username: "Wt Sama",
-                    email: ""
-                }
-            }
-        }
-        if (res.status === 200) {
-            dispatch(setUserInfo(res.data.userInfo));
-        }
     }
 }
 
@@ -81,15 +62,14 @@ const sendSms = (loginForm: loginByEmailType) => {
     return async () => {
         sendEmailCodeApi(email)
             .then((res) => {
-                if (res.status === 200) {
+                if (res.code === 200) {
                     return true;
                 }
                 return false;
             }).catch((error) => {
-                console.error("Failed to send email code:", error);
+                console.log("Failed to send email code:", error);
                 return false;
             });
-        return true;
     }
 }
 
