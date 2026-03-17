@@ -1,0 +1,32 @@
+.home-masonry {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 5px;
+
+    .home-column {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .home-column.home-column-side {
+        flex: 1;
+    }
+
+    .home-column.home-column-center {
+        flex: 3;
+    }
+
+    .my-card {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .my-card:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .my-card.custom {
+        background-color: #f0f0f0;
+    }
+}

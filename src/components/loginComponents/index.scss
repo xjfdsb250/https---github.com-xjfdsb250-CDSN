@@ -79,6 +79,18 @@
         outline: none;
     }
 
+    .ant-input:-webkit-autofill,
+    .ant-input:-webkit-autofill:hover,
+    .ant-input:-webkit-autofill:focus,
+    .ant-input-password input:-webkit-autofill,
+    .ant-input-password input:-webkit-autofill:hover,
+    .ant-input-password input:-webkit-autofill:focus {
+        -webkit-text-fill-color: inherit;
+        -webkit-box-shadow: 0 0 0 1000px #fff inset;
+        box-shadow: 0 0 0 1000px #fff inset;
+        transition: background-color 9999s ease-in-out 0s;
+    }
+
     .ant-input-prefix {
         display: flex;
         align-items: center;

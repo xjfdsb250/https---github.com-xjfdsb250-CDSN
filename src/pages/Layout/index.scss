@@ -1,5 +1,30 @@
+:root {
+    --layout-bg: #f5f5f5;
+    --content-bg: #f5f5f5;
+    --header-bg: #001529;
+    --footer-bg: #f5f5f5;
+    --text-color: #1f1f1f;
+    --icon-bg: transparent;
+    --icon-color: #faad14;
+}
+
+:root[data-theme="dark"] {
+    --layout-bg: #111827;
+    --content-bg: #111827;
+    --header-bg: #0b1120;
+    --footer-bg: #111827;
+    --text-color: #f3f4f6;
+    --icon-bg: transparent;
+    --icon-color: #a5b4fc;
+}
+
+body,
+#root,
 .ant-layout {
     min-height: 100vh;
+    background-color: var(--layout-bg);
+    color: var(--text-color);
+    transition: background-color 0.35s ease, color 0.35s ease;
 
     .logo {
         display: flex;
@@ -15,6 +40,8 @@
         align-items: center;
         padding-left: 9%;
         padding-right: 10%;
+        background-color: var(--header-bg);
+        transition: background-color 0.35s ease;
 
         .ant-menu {
             flex: 1;
@@ -45,6 +72,57 @@
             align-items: center;
             color: white;
 
+            .theme-toggle {
+                margin-right: 14px;
+            }
+
+            .theme-toggle-btn {
+                width: 36px;
+                height: 36px;
+                border: none;
+                border-radius: 999px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+                overflow: hidden;
+                cursor: pointer;
+                background: var(--icon-bg);
+                transition: background-color 0.35s ease, transform 0.25s ease;
+            }
+
+            .theme-toggle-btn:hover {
+                transform: scale(1.3);
+            }
+
+            .theme-icon {
+                position: absolute;
+                font-size: 18px;
+                line-height: 1;
+                color: var(--icon-color);
+                transition: transform 0.35s ease, opacity 0.35s ease;
+            }
+
+            .theme-toggle-btn.light .theme-icon-sun {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+
+            .theme-toggle-btn.light .theme-icon-moon {
+                opacity: 0;
+                transform: translateY(120%) rotate(45deg);
+            }
+
+            .theme-toggle-btn.dark .theme-icon-sun {
+                opacity: 0;
+                transform: translateY(-120%) rotate(-45deg);
+            }
+
+            .theme-toggle-btn.dark .theme-icon-moon {
+                opacity: 1;
+                transform: translateY(0) rotate(-45deg);
+            }
+
             .user-info-box {
                 display: flex;
             }
@@ -65,9 +143,14 @@
     .ant-layout-content {
         padding-left: 10%;
         padding-right: 10%;
+        background-color: var(--content-bg);
+        transition: background-color 0.35s ease;
     }
 
     .ant-layout-footer {
         text-align: center;
+        background-color: var(--footer-bg);
+        color: var(--text-color);
+        transition: background-color 0.35s ease, color 0.35s ease;
     }
 }
