@@ -1,10 +1,16 @@
 import type { CardSize } from "antd/es/card/Card";
 import type { ReactNode, CSSProperties } from "react";
 
+export type HomeCardColumn = "left" | "center" | "right";
+export type HomeCardComponentType = "my-card";
+
 export type cardItemType = {
-    key: number;
-    column: 'left' | 'center' | 'right';
-    data: any;
+    id: number;
+    component: HomeCardComponentType;
+    column: HomeCardColumn;
+    order: number;
+    visible: boolean;
+    props: MyCardProps;
 };
 
 export type MyCardProps = {
