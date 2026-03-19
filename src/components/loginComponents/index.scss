@@ -151,3 +151,85 @@
         justify-content: center;
     }
 }
+
+:root[data-theme="dark"] {
+    .ant-modal .ant-modal-content {
+        background-color: #111827;
+    }
+
+    .ant-modal .ant-modal-close {
+        color: #cbd5e1;
+    }
+
+    .login-tab {
+        .login-tab-item {
+            color: #cbd5e1;
+        }
+
+        .login-tab-item:hover,
+        .login-tab-item.active {
+            color: #60a5fa;
+        }
+
+        .login-tab-split {
+            background-color: #334155;
+        }
+    }
+
+    .login-pwd,
+    .login-sms {
+        .ant-input-affix-wrapper,
+        .ant-input,
+        .ant-input-password {
+            background-color: #1f2937;
+            color: #e5e7eb;
+            border-color: #374151;
+        }
+
+        .ant-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .ant-input-prefix {
+            color: #cbd5e1;
+        }
+
+        .ant-input-affix-wrapper:focus,
+        .ant-input-affix-wrapper:focus-within,
+        .ant-input-affix-wrapper-focused,
+        .ant-input-affix-wrapper:hover,
+        .ant-input-password:hover,
+        .ant-input:hover {
+            border-color: #4b5563 !important;
+            box-shadow: none !important;
+        }
+
+        .ant-input:-webkit-autofill,
+        .ant-input:-webkit-autofill:hover,
+        .ant-input:-webkit-autofill:focus,
+        .ant-input-password input:-webkit-autofill,
+        .ant-input-password input:-webkit-autofill:hover,
+        .ant-input-password input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #e5e7eb;
+            -webkit-box-shadow: 0 0 0 1000px #1f2937 inset;
+            box-shadow: 0 0 0 1000px #1f2937 inset;
+        }
+
+        .login-send-code-btn:disabled,
+        .login-send-code-btn[disabled] {
+            color: #64748b;
+        }
+
+        .login-first-input-item {
+            .ant-input-affix-wrapper {
+                border-bottom-color: #334155;
+            }
+        }
+
+        .login-second-input-item {
+            .ant-input-affix-wrapper {
+                border-top-color: #334155;
+            }
+        }
+    }
+}

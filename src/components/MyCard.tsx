@@ -1,4 +1,4 @@
-import { Card, ConfigProvider, theme } from "antd";
+import { Card } from "antd";
 import type { MyCardProps } from "@/type";
 
 function MyCard(props: MyCardProps) {

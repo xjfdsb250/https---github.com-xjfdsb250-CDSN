@@ -1,23 +1,25 @@
 import type { CardSize } from "antd/es/card/Card";
+import type { ReactNode, CSSProperties } from "react";
 
 export type cardItemType = {
     key: number;
-    column: 0 | 1 | 2;
+    column: 'left' | 'center' | 'right';
     data: any;
 };
 
 export type MyCardProps = {
-    title: string;
-    content: string;
-    style?: React.CSSProperties;
+    title: ReactNode;
+    content: ReactNode;
+    style?: CSSProperties;
     classname?: string;
-    actions?: Array<React.ReactNode>;
-    extra?: React.ReactNode;
+    actions?: Array<ReactNode>;
+    extra?: ReactNode;
     hoverable?: boolean;
     size?: CardSize;
     meta?: {
-        avatar?: React.ReactNode;
-        title?: React.ReactNode;
-        description?: React.ReactNode;
+        avatar?: ReactNode;
+        title?: ReactNode;
+        description?: ReactNode;
+        style?: CSSProperties;
     };
 };
