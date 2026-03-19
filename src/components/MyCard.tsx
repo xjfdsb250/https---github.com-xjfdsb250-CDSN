@@ -1,9 +1,28 @@
-import { Card } from "antd";
+import { DownOutlined, UpOutlined } from "@ant-design/icons";
+import { Button, Card } from "antd";
+import { useState } from "react";
 import type { MyCardProps } from "@/type";
+import "./MyCard.scss";
 
 function MyCard(props: MyCardProps) {
-    const cardClassName = ["my-card", props.classname].filter(Boolean).join(" ");
-    const extra = props.extra ? <div className="my-card-setting">{props.extra}</div> : undefined;
+    const [isCollapsed, setIsCollapsed] = useState(false);
+    const cardClassName = ["my-card", props.classname, isCollapsed ? "is-collapsed" : ""].filter(Boolean).join(" ");
+
+    const collapseExtra = (
+        <Button
+            type="text"
+            size="small"
+            className="my-card-toggle-btn"
+            icon={isCollapsed ? <DownOutlined /> : <UpOutlined />}
+            aria-label={isCollapsed ? "展开" : "收起"}
+            onClick={(event) => {
+                event.stopPropagation();
+                setIsCollapsed((previous) => !previous);
+            }}
+        />
+    );
+
+    const hasMeta = Boolean(props.meta);
 
     return (<>
         <Card
@@ -12,11 +31,13 @@ function MyCard(props: MyCardProps) {
             style={{ ...props.style }}
             className={cardClassName}
             hoverable={props.hoverable ?? true}
-            extra={props.extra ?? extra}
+            extra={props.extra ?? collapseExtra}
             actions={props.actions ?? undefined}
         >
-            <Card.Meta {...props.meta} />
-            {props.content}
+            <div className="my-card-body-content">
+                {hasMeta ? <Card.Meta {...props.meta} /> : null}
+                {props.content}
+            </div>
         </Card>
     </>)
 }

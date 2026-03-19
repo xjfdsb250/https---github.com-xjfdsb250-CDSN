@@ -1,0 +1,67 @@
+.my-card {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    // padding: 10px;
+
+    .my-card-toggle-btn {
+        color: #a6afbb;
+        min-width: 20px;
+        height: 20px;
+        padding: 0;
+
+        .anticon {
+            font-size: 10px;
+        }
+    }
+
+    .my-card-body-content {
+        min-height: 0;
+        overflow: hidden;
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 0.2s ease, transform 0.28s ease;
+    }
+
+    .ant-card-body {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.28s ease, padding 0.25s ease, opacity 0.2s ease;
+    }
+
+    .ant-card-actions {
+        max-height: 56px;
+        opacity: 1;
+        overflow: hidden;
+        transform: scaleY(1);
+        transform-origin: top;
+        transition: max-height 0.28s ease, opacity 0.2s ease, transform 0.28s ease, border-top-color 0.25s ease;
+    }
+}
+
+.my-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.my-card.custom {
+    background-color: #f0f0f0;
+}
+
+.my-card.is-collapsed {
+    .my-card-body-content {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    .ant-card-body {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .ant-card-actions {
+        max-height: 0;
+        opacity: 0;
+        transform: scaleY(0);
+        border-top-color: transparent;
+    }
+}

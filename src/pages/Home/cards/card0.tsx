@@ -7,10 +7,9 @@ const card0: cardItemType = {
     order: 0,
     visible: true,
     props: {
-        title: null,
+        title: "Card 0",
         content: "Content of card 0",
         style: {
-            height: 200,
         },
         meta: {
             title: "Meta Title",

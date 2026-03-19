@@ -23,7 +23,7 @@ const card1: cardItemType = {
             minHeight: "50vh",
         },
         size: "default",
-        extra: <a href="#">More</a>,
+        extra: <></>,
     },
 };
 

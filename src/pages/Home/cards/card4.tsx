@@ -9,7 +9,7 @@ const card4: cardItemType = {
     props: {
         title: "Card 4",
         content: "Content of card 4",
-        style: { height: 200 },
+        style: {},
     },
 };
 
