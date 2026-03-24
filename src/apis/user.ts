@@ -1,12 +1,22 @@
 import { request } from "@/utils";
 import type { loginByEmailType, emailType, loginByPasswordType } from "@/type";
 
-export function loginApi(loginInfo: loginByPasswordType | loginByEmailType) {
-    const url = "username" in loginInfo ? "/user/login" : "/user/login-by-email";
+export const apiBase = "/api";
+
+export function loginApi(loginInfo: loginByPasswordType) {
+    return request({
+        method: "post",
+        url: "user/login",
+        data: loginInfo,
+    })
+}
+
+export function registerApi(registerInfo: loginByEmailType) {
+    const url = "/user/register";
     return request({
         method: "post",
         url: url,
-        data: loginInfo,
+        data: registerInfo,
     })
 }
 
@@ -20,7 +30,7 @@ export function getUserInfoApi() {
 export function sendEmailCodeApi(email: emailType) {
     return request({
         method: "post",
-        url: "/send-email-code",
+        url: "/user/send-email-code",
         data: email,
     })
 }

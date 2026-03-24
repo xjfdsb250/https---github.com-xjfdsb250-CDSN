@@ -1,11 +1,13 @@
-import Home from "@/pages/Home";
 import NotFound from "@/components/NotFound";
 import AuthRoute from "@/components/AuthRoute";
 import { createBrowserRouter } from "react-router-dom";
-import Layout from "@/pages/Layout";
-import Friends from "@/pages/Friends";
-import Profile from "@/pages/Profile";
+import Loading from "@/components/Loading";
+import { lazy, Suspense } from "react";
 
+const Home = lazy(() => import("@/pages/Home"));
+const Layout = lazy(() => import("@/pages/Layout"));
+const Friends = lazy(() => import("@/pages/Friends"));
+const Profile = lazy(() => import("@/pages/Profile"));
 
 const router = createBrowserRouter([
     {
@@ -14,18 +16,22 @@ const router = createBrowserRouter([
         children: [
             {
                 index: true,
-                element: <Home />
+                element: <Suspense fallback={<Loading />}><Home /></Suspense>
             },
             {
                 path: "/friends",
-                element: <AuthRoute><Friends /></AuthRoute>
+                element: <Suspense fallback={<Loading />}><AuthRoute><Friends /></AuthRoute></Suspense>
             },
 
             {
                 path: "/profile",
-                element: <AuthRoute><Profile /></AuthRoute>
+                element: <Suspense fallback={<Loading />}><AuthRoute><Profile /></AuthRoute></Suspense>
             },
         ]
+    },
+    {
+        path: "/loading",
+        element: <Loading />
     },
     {
         path: "*",

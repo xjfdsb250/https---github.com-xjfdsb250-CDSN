@@ -5,7 +5,7 @@ type loginByPasswordType = {
 
 type loginByEmailType = {
     email: string;
-    sms: string;
+    code: string;
 }
 
 type emailType = {

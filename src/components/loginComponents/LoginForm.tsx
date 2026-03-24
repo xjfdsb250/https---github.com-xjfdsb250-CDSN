@@ -65,7 +65,7 @@ function LoginForm({ onSuccess, isSubmitting }: { onSuccess: (values: loginByPas
 
                     <Form.Item<loginByEmailType>
                         className="login-second-input-item"
-                        name="sms"
+                        name="code"
                     >
                         <Input
                             prefix={<span>验证码</span>}

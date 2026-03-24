@@ -1,7 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
 import type { loginByPasswordType, loginByEmailType } from "@/type";
-import { loginApi, getUserInfoApi, sendEmailCodeApi } from "@/apis/user";
+import { loginApi, getUserInfoApi, sendEmailCodeApi, registerApi } from "@/apis/user";
+import { message } from "antd";
 
 const userSlice = createSlice({
     name: "user",
@@ -30,7 +31,7 @@ const userSlice = createSlice({
 const { setToken, setUserInfo, clearUserInfo } = userSlice.actions;
 const userReducer = userSlice.reducer;
 
-const fetchLogin = (loginForm: loginByPasswordType | loginByEmailType) => {
+const fetchLogin = (loginForm: loginByPasswordType) => {
     return async (dispatch: any) => {
         const res = await loginApi(loginForm)
         if (res.code === 200) {
@@ -38,41 +39,51 @@ const fetchLogin = (loginForm: loginByPasswordType | loginByEmailType) => {
                 token: res.data.token,
                 tokenType: res.data.tokenType,
             }));
-            dispatch(setUserInfo(res.data.userInfoVO));
+            message.success(res.message || "登录成功");
         } else {
             throw new Error(res.message || "登录失败");
         }
     }
 }
 
+const fetchResgister = (registerForm: loginByEmailType) => {
+    return async (dispatch: any) => {
+        const res = await registerApi(registerForm);
+        if (res.code === 200) {
+            dispatch(setToken({
+                token: res.data.token,
+                tokenType: res.data.tokenType,
+            }));
+            message.success(res.message || "注册成功");
+        } else {
+            throw new Error(res.message || "注册失败");
+        }
+    }
+}
+
 const fetchUserInfo = () => {
     return async (dispatch: any) => {
-        getUserInfoApi().then((res) => {
-            if (res.code === 200 && res.data.id) {
-                dispatch(setUserInfo(res.data));
-            }
-        }).catch((error) => {
-            console.log("Failed to fetch user info:", error);
-        });
+        const res = await getUserInfoApi()
+        if (res.code === 200) {
+            dispatch(setUserInfo(res.data));
+        } else {
+            throw new Error(res.message || "获取用户信息失败");
+        }
     }
 }
 
 const sendSms = (loginForm: loginByEmailType) => {
     const email = { "email": loginForm.email };
     return async () => {
-        sendEmailCodeApi(email)
-            .then((res) => {
-                if (res.code === 200) {
-                    return true;
-                }
-                return false;
-            }).catch((error) => {
-                console.log("Failed to send email code:", error);
-                return false;
-            });
+        const res = await sendEmailCodeApi(email);
+        if (res.code === 200) {
+            return true;
+        }
+        return false;
+
     }
 }
 
-export { setToken, setUserInfo, clearUserInfo, fetchLogin, fetchUserInfo, sendSms };
+export { setToken, setUserInfo, clearUserInfo, fetchLogin, fetchUserInfo, sendSms, fetchResgister };
 
 export default userReducer;

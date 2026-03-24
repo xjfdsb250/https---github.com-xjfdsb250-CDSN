@@ -10,7 +10,7 @@ const useMenuNavigate = () => {
     const navgate = useNavigate();
     const currentPath = useLocation().pathname;
     const dispatch = useDispatch();
-    const { userInfo } = useSelector((state: any) => state.user);
+    const { userInfo, token } = useSelector((state: any) => state.user);
 
 
     const handleMenuClick = (values: any) => {
@@ -67,7 +67,8 @@ const useMenuNavigate = () => {
         navs,
         currentPath,
         menuItems,
-        userInfo
+        userInfo,
+        token
     }
 }
 

@@ -14,7 +14,7 @@ function useLoginForm(isSubmitting: boolean) {
     const username = Form.useWatch("username", passwordForm);
     const password = Form.useWatch("password", passwordForm);
     const email = Form.useWatch("email", emailForm);
-    const sms = Form.useWatch("sms", emailForm);
+    const sms = Form.useWatch("code", emailForm);
     const [countdown, setCountdown] = useState(0);
     const [hasSentCode, setHasSentCode] = useState(false);
 
@@ -49,11 +49,11 @@ function useLoginForm(isSubmitting: boolean) {
             return;
         }
         sendSms(values)()
-            .then((success?) => {
+            .then((success) => {
                 if (success) {
                     message.success("验证码已发送");
                 } else {
-                    message.error("验证码发送失败，请稍后再试");
+                    message.error("验证码发送失败");
                 }
             }).catch(() => {
                 message.error("验证码发送失败，请稍后再试");

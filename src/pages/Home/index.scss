@@ -18,4 +18,25 @@
         flex: 3;
     }
 
+    .ant-card-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        .ant-card-meta-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            .ant-card-meta-title {}
+
+            .ant-card-meta-description {}
+        }
+
+        .ant-card-meta-avatar {
+            display: flex;
+            padding-right: 0;
+        }
+    }
 }

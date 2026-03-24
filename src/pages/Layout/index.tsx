@@ -4,7 +4,6 @@ import { Layout as AntdLayout, Dropdown, Menu, ConfigProvider, theme as antdThem
 import { logo } from "@/assets";
 import useMenuNavigate from "@/hooks/useMenuNavgate";
 import { useEffect } from "react";
-import { _getToken } from "@/utils";
 import { fetchUserInfo } from "@/store/modules/user";
 import LoginWindow from "@/components/loginComponents/LoginWindow";
 import { useSelector } from "react-redux";
@@ -12,15 +11,15 @@ import { toggleTheme } from "@/store/modules/theme";
 
 function Layout() {
     const { Header, Content, Footer } = AntdLayout;
-    const { handleMenuClick, navgate, dispatch, navs, currentPath, menuItems, userInfo } = useMenuNavigate();
+    const { handleMenuClick, navgate, dispatch, navs, currentPath, menuItems, userInfo, token } = useMenuNavigate();
     const { theme } = useSelector((state: any) => state.theme);
 
 
     useEffect(() => {
-        if (_getToken()) {
+        if (token && !userInfo) {
             fetchUserInfo()(dispatch);
         }
-    }, [_getToken()]);
+    }, [dispatch, token, userInfo]);
 
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme);
@@ -60,7 +59,7 @@ function Layout() {
                         <div className="user-info-box" style={{ display: userInfo ? "block" : "none" }}>
                             <div>
                                 <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }}>
-                                    <span className="user-name">{userInfo?.nickName || userInfo?.username}</span>
+                                    <span className="user-name">{userInfo?.nickname || userInfo?.username}</span>
                                 </Dropdown>
                             </div>
                         </div>
