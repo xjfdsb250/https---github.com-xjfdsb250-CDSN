@@ -1,18 +1,31 @@
 import { getUserInfo } from "@/utils";
 import type { cardItemType } from "@/type";
+import { UNLOGIN, WORK_SPACE_TITLE } from "@/constants";
+import "./MyWorkSpace.scss";
+import { SettingTwoTone } from "@ant-design/icons";
 
 const WorkspaceMetaAvatar = () => {
     const { avatarSrc, ifLogin } = getUserInfo();
-    return ifLogin ? <img
-        src={avatarSrc || undefined}
-        alt="avatar"
-        style={{ width: 60, height: 60, borderRadius: "50%" }}
-    /> : <></>;
+    if (!ifLogin) {
+        return <></>;
+    }
+
+    return (
+        <a className="workspace-avatar-link" href="/profile" aria-label="进入个人首页">
+            <img
+                className="workspace-avatar-image"
+                src={avatarSrc || undefined}
+                alt="avatar"
+            />
+        </a>
+    );
 };
 
 const WorkspaceMetaTitle = () => {
     const { nickname, ifLogin } = getUserInfo();
-    return ifLogin ? <span style={{ marginLeft: 8 }}>{nickname}</span> : <span style={{ marginLeft: 8 }}>未登录</span>;
+    return ifLogin
+        ? <span className="workspace-meta-title-text" style={{ marginLeft: 8 }}>{nickname}</span>
+        : <span className="workspace-meta-title-text" style={{ marginLeft: 8 }}>{UNLOGIN}</span>;
 }
 
 const WorkspaceMetaDescription = () => {
@@ -23,7 +36,8 @@ const WorkspaceMetaDescription = () => {
 const WorkspaceTitle = () => {
     return <>
         <div style={{ display: "flex", alignItems: "center" }}>
-            <span style={{ marginLeft: 8 }}>我的工作台</span>
+            <SettingTwoTone />
+            <span style={{ marginLeft: 8 }}>{WORK_SPACE_TITLE}</span>
         </div>
     </>;
 };

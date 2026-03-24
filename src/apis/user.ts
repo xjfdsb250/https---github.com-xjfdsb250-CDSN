@@ -1,8 +1,6 @@
 import { request } from "@/utils";
 import type { loginByEmailType, emailType, loginByPasswordType } from "@/type";
 
-export const apiBase = "/api";
-
 export function loginApi(loginInfo: loginByPasswordType) {
     return request({
         method: "post",

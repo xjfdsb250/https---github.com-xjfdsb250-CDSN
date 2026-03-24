@@ -1,9 +1,9 @@
 import axios from "axios";
 import { _clearToken, _getToken, _getTokenType } from "@/utils";
-import { apiBase } from "@/apis";
+import { API_BASE_URL } from "@/constants";
 
 const request = axios.create({
-    baseURL: apiBase,
+    baseURL: API_BASE_URL,
     timeout: 5000,
 });
 

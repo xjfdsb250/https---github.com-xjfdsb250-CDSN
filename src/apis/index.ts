@@ -1,10 +1,9 @@
-import { loginApi, getUserInfoApi, sendEmailCodeApi, logoutApi, registerApi, apiBase } from "./user";
+import { loginApi, getUserInfoApi, sendEmailCodeApi, logoutApi, registerApi } from "./user";
 
 export {
     loginApi,
     getUserInfoApi,
     sendEmailCodeApi,
     logoutApi,
-    registerApi,
-    apiBase,
+    registerApi
 };
