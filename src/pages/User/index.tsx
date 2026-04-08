@@ -1,8 +1,12 @@
+import { useParams } from "react-router-dom";
 import "./index.scss";
 
 function User() {
+
+    const { id } = useParams();
+
     return (<>
-        <div>个人空间</div>
+        <div>{id}的个人空间</div>
     </>)
 }
 

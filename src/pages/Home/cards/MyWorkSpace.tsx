@@ -5,13 +5,15 @@ import "./MyWorkSpace.scss";
 import { SettingTwoTone } from "@ant-design/icons";
 
 const WorkspaceMetaAvatar = () => {
-    const { avatarSrc, ifLogin } = getUserInfo();
+    const { avatarSrc, ifLogin, userId } = getUserInfo();
     if (!ifLogin) {
         return <></>;
     }
 
+    const userHomePath = userId ? `/user/${userId}` : "/user/settings";
+
     return (
-        <a className="workspace-avatar-link" href="/user" aria-label="进入个人空间">
+        <a className="workspace-avatar-link" href={userHomePath} aria-label="进入个人空间">
             <img
                 className="workspace-avatar-image"
                 src={avatarSrc || undefined}

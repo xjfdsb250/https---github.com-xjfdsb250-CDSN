@@ -48,7 +48,7 @@ const useMenuNavigate = () => {
 
     const menuItems: MenuProps["items"] = [
         {
-            key: "/user",
+            key: `/user/${userInfo?.userId || "settings"}`,
             label: "个人空间",
         },
         {

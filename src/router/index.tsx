@@ -1,6 +1,6 @@
 import NotFound from "@/components/NotFound";
 import AuthRoute from "@/components/AuthRoute";
-import { createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter } from "react-router-dom";
 import Loading from "@/components/Loading";
 import { lazy, Suspense } from "react";
 
@@ -25,8 +25,17 @@ const router = createBrowserRouter([
 
             {
                 path: "/user",
+                element: <Navigate to="/user/:id" replace />,
+            },
+            {
+                path: "/user/settings",
                 element: <Suspense fallback={<Loading />}><AuthRoute><User /></AuthRoute></Suspense>
             },
+            {
+                path: "/user/:id",
+                element: <Suspense fallback={<Loading />}><AuthRoute><User /></AuthRoute></Suspense>
+            },
+
         ]
     },
     {
