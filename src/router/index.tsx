@@ -7,7 +7,7 @@ import { lazy, Suspense } from "react";
 const Home = lazy(() => import("@/pages/Home"));
 const Layout = lazy(() => import("@/pages/Layout"));
 const Friends = lazy(() => import("@/pages/Friends"));
-const Profile = lazy(() => import("@/pages/Profile"));
+const User = lazy(() => import("@/pages/User"));
 
 const router = createBrowserRouter([
     {
@@ -24,8 +24,8 @@ const router = createBrowserRouter([
             },
 
             {
-                path: "/profile",
-                element: <Suspense fallback={<Loading />}><AuthRoute><Profile /></AuthRoute></Suspense>
+                path: "/user",
+                element: <Suspense fallback={<Loading />}><AuthRoute><User /></AuthRoute></Suspense>
             },
         ]
     },

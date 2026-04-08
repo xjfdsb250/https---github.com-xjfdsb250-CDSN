@@ -11,7 +11,7 @@ const WorkspaceMetaAvatar = () => {
     }
 
     return (
-        <a className="workspace-avatar-link" href="/profile" aria-label="进入个人首页">
+        <a className="workspace-avatar-link" href="/user" aria-label="进入个人空间">
             <img
                 className="workspace-avatar-image"
                 src={avatarSrc || undefined}

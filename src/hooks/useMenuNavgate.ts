@@ -48,8 +48,8 @@ const useMenuNavigate = () => {
 
     const menuItems: MenuProps["items"] = [
         {
-            key: "/profile",
-            label: "个人中心",
+            key: "/user",
+            label: "个人空间",
         },
         {
             type: "divider",
