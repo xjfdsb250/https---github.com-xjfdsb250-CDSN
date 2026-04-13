@@ -5,6 +5,9 @@ import type {
 	HomeCardColumn,
 	HomeCardComponentType,
 } from "./modules/cardItemType";
+import type { userInfoType } from "./modules/userInfoType";
+
+export type { userInfoType };
 
 export type { cardItemType, MyCardProps, HomeCardColumn, HomeCardComponentType };
 

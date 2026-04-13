@@ -39,3 +39,10 @@ export function logoutApi() {
         url: "/user/logout",
     })
 }
+
+export function getInfoByIdApi(id: string) {
+    return request({
+        method: "get",
+        url: `/user/${id}`,
+    })
+}

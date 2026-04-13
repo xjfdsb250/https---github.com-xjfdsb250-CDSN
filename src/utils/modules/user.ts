@@ -12,6 +12,7 @@ export const getUserInfo = () => {
         avatarSrc,
         nickname,
         userId,
-        ifLogin
+        ifLogin,
+        userInfo
     };
 }
