@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import "./index.scss";
 import { getUserInfo } from "@/utils/modules/user";
-import useUserSpace from "@/hooks/useUserSapce";
+import useUserSpace from "@/hooks/useUserSpace";
 import { message } from "antd";
 import { useState, useEffect } from "react";
 import type { userInfoType } from "@/type";
