@@ -3,6 +3,7 @@ import type { cardItemType } from "@/type";
 import { UNLOGIN, WORK_SPACE_TITLE } from "@/constants";
 import "./MyWorkSpace.scss";
 import { SettingTwoTone } from "@ant-design/icons";
+import { Link } from "react-router-dom";
 
 const WorkspaceMetaAvatar = () => {
     const { avatarSrc, ifLogin, userId } = getUserInfo();
@@ -13,13 +14,13 @@ const WorkspaceMetaAvatar = () => {
     const userHomePath = `/user/${userId}`;
 
     return (
-        <a className="workspace-avatar-link" href={userHomePath} aria-label="进入个人空间">
+        <Link className="workspace-avatar-link" to={userHomePath} aria-label="进入个人空间">
             <img
                 className="workspace-avatar-image"
                 src={avatarSrc || undefined}
                 alt="avatar"
             />
-        </a>
+        </Link>
     );
 };
 
