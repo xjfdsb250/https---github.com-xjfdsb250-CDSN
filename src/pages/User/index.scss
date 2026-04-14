@@ -1,0 +1,185 @@
+.user-page {
+    padding: 18px 0 28px;
+    color: #222;
+
+    .user-profile-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        flex-direction: column;
+    }
+
+    .user-profile-cover {
+        height: 100px;
+        background:
+            radial-gradient(circle at 10% 40%, rgba(255, 255, 255, 0.08) 0 2px, transparent 3px),
+            linear-gradient(135deg, #2e3b54 0%, #32415d 60%, #2a344a 100%);
+        background-size: 52px 52px, cover;
+    }
+
+    .user-profile-header {
+        display: flex;
+        padding: 0 22px 0;
+        position: relative;
+
+        .user-avatar-wrap {
+            position: relative;
+            margin-top: -50px;
+            width: 94px;
+            flex: 0 0 94px;
+
+            .user-avatar {
+                width: 100px;
+                height: 100px;
+                object-fit: cover;
+                background: transparent;
+                overflow: hidden;
+            }
+
+            .user-avatar-fallback {
+                display: grid;
+                place-items: center;
+                font-size: 40px;
+            }
+        }
+
+        .user-right-action {
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+            min-width: 120px;
+            padding-top: 18px;
+            margin-left: auto;
+        }
+
+    }
+
+
+    .user-profile-main {
+        flex: 1;
+        min-width: 0;
+        padding: 0 22px 0;
+
+        .user-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            h2 {
+                margin: 0;
+                font-size: 28px;
+                font-weight: 700;
+                line-height: 1.1;
+            }
+        }
+
+        .user-account {
+            margin-top: 6px;
+            color: #9399a3;
+            font-size: 16px;
+        }
+
+        .user-stat-row {
+            margin-top: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eceff4;
+            display: flex;
+            gap: 30px;
+
+            .user-stat-item {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+
+                strong {
+                    font-size: 20px;
+                    font-weight: 700;
+                    line-height: 1;
+                    color: #222;
+                    margin-left: auto;
+                }
+
+                span {
+                    font-size: 14px;
+                    color: #8f96a3;
+                }
+            }
+        }
+
+        .user-join-time {
+            margin-top: 14px;
+            color: #8f96a3;
+            font-size: 15px;
+        }
+
+    }
+
+    .user-message-board {
+        margin: 14px 22px 18px;
+        width: calc(100% - 44px);
+        border: 1px solid #ffd8cc;
+        border-radius: 10px;
+        background: #fff4f0;
+        color: #ff6a43;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        font-size: 15px;
+        cursor: default;
+
+        .user-message-count {
+            font-weight: 600;
+        }
+    }
+
+
+
+    .user-content {
+        // background: #fff;
+        // margin-top: 14px;
+        border-radius: 10px;
+        // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        min-height: 360px;
+        display: grid;
+        place-items: center;
+    }
+}
+
+:root[data-theme="dark"] .user-page {
+    color: #e5e7eb;
+
+    .user-profile-card,
+    .user-empty-content {
+        background: #161f2f;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .user-profile-cover {
+        background:
+            radial-gradient(circle at 10% 40%, rgba(255, 255, 255, 0.08) 0 2px, transparent 3px),
+            linear-gradient(135deg, #202c43 0%, #273752 60%, #1a2233 100%);
+    }
+
+    .user-name-row h2,
+    .user-stat-item strong {
+        color: #f3f4f6;
+    }
+
+    .user-account,
+    .user-join-time,
+    .user-stat-item span {
+        color: #9da7bd;
+    }
+
+    .user-stat-row {
+        border-color: #2a3448;
+    }
+
+    .user-message-board {
+        background: rgba(255, 106, 67, 0.16);
+        border-color: rgba(255, 106, 67, 0.42);
+    }
+}

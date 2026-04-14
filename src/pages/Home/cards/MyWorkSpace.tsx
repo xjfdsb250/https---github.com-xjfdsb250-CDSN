@@ -10,7 +10,7 @@ const WorkspaceMetaAvatar = () => {
         return <></>;
     }
 
-    const userHomePath = userId ? `/user/${userId}` : "/user/settings";
+    const userHomePath = `/user/${userId}`;
 
     return (
         <a className="workspace-avatar-link" href={userHomePath} aria-label="进入个人空间">

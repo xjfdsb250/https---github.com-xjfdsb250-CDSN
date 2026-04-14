@@ -5,6 +5,12 @@ export type userInfoType = {
     avatar?: string;
     email?: string;
     phone?: string;
+    createTime?: string;
+    visitCount?: number;
+    originalCount?: number;
+    fansCount?: number;
+    followCount?: number;
+    level?: number;
     token?: string;
     tokenType?: string;
 }
