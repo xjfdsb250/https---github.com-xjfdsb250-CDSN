@@ -1,0 +1,105 @@
+.settings-security {
+    border: 1px solid #dbe6fa;
+    border-radius: 16px;
+    padding: 18px 20px 22px;
+
+    .settings-security-block {
+        border: 1px solid #dbe6fa;
+        border-radius: 14px;
+        margin-bottom: 16px;
+        overflow: hidden;
+
+        .settings-security-block-title {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #dbe6fa;
+            font-size: 17px;
+            font-weight: 600;
+            color: #2d3850;
+        }
+
+        .settings-security-row {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            strong {
+                font-size: 16px;
+                color: #2f3a52;
+            }
+
+            p {
+                margin: 6px 0 0;
+                color: #8f96a3;
+                font-size: 12px;
+            }
+
+            &.between {
+                justify-content: space-between;
+            }
+        }
+
+        .settings-security-form-row {
+            padding: 10px 16px;
+            display: grid;
+            grid-template-columns: 90px 1fr;
+            gap: 10px;
+            align-items: center;
+
+            label {
+                color: #5f6676;
+                font-size: 14px;
+                text-align: right;
+            }
+        }
+
+        .settings-security-actions {
+            padding: 8px 16px 16px 116px;
+        }
+    }
+}
+
+:root[data-theme="dark"] .settings-security {
+    border-color: #324d75;
+
+    .settings-security-tag {
+        background: #2a3448;
+        color: #c7d1e8;
+    }
+
+    h2 {
+        color: #eff3fb;
+    }
+
+    >p {
+        color: #aeb8d1;
+    }
+
+    .settings-security-block {
+        border-color: #324d75;
+
+        .settings-security-block-title {
+            border-bottom-color: #324d75;
+            color: #e9eef9;
+        }
+
+        .settings-security-row {
+            strong {
+                color: #ecf1fb;
+            }
+
+            p {
+                color: #9ca6bf;
+            }
+        }
+
+        .settings-security-form-row {
+            label {
+                color: #b2bdd5;
+            }
+        }
+    }
+}

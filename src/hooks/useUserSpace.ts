@@ -65,7 +65,7 @@ const useUserSpace = () => {
     ];
 
     const goUserSetting = () => {
-        navigate("/user/settings");
+        navigate("/user/settings/profile");
     };
 
     return {

@@ -8,6 +8,9 @@ const Home = lazy(() => import("@/pages/Home"));
 const Layout = lazy(() => import("@/pages/Layout"));
 const Friends = lazy(() => import("@/pages/Friends"));
 const User = lazy(() => import("@/pages/User"));
+const Settings = lazy(() => import("@/pages/Settings"));
+const SettingsProfile = lazy(() => import("@/pages/Settings/profile"));
+const SettingsSecurity = lazy(() => import("@/pages/Settings/security"));
 
 const router = createBrowserRouter([
     {
@@ -25,11 +28,25 @@ const router = createBrowserRouter([
 
             {
                 path: "/user",
-                element: <Navigate to="/user/:id" replace />,
+                element: <Navigate to="/user/settings/profile" replace />,
             },
             {
                 path: "/user/settings",
-                element: <Suspense fallback={<Loading />}><AuthRoute><User /></AuthRoute></Suspense>
+                element: <Suspense fallback={<Loading />}><AuthRoute><Settings /></AuthRoute></Suspense>,
+                children: [
+                    {
+                        index: true,
+                        element: <Navigate to="/user/settings/profile" replace />,
+                    },
+                    {
+                        path: "profile",
+                        element: <Suspense fallback={<Loading />}><SettingsProfile /></Suspense>,
+                    },
+                    {
+                        path: "security",
+                        element: <Suspense fallback={<Loading />}><SettingsSecurity /></Suspense>,
+                    }
+                ]
             },
             {
                 path: "/user/:id",
