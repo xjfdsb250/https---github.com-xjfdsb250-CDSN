@@ -39,7 +39,7 @@ function Settings() {
         <section className="settings-page">
             <aside className="settings-side-card">
                 <div className="settings-side-cover">
-                    <Avatar size={80} src={avatarSrc || undefined} />
+                    <Avatar size={64} src={avatarSrc || undefined} />
                     <h3>{displayName}</h3>
                     <p>@{displayAccount}</p>
                 </div>

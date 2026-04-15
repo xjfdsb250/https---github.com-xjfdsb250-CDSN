@@ -24,14 +24,10 @@
         position: relative;
 
         .user-avatar-wrap {
-            position: relative;
-            margin-top: -50px;
-            width: 94px;
-            flex: 0 0 94px;
+            transform: translateY(-50%);
+            position: absolute;
 
             .user-avatar {
-                width: 100px;
-                height: 100px;
                 object-fit: cover;
                 background: transparent;
                 overflow: hidden;
@@ -68,7 +64,7 @@
 
             h2 {
                 margin: 0;
-                font-size: 28px;
+                font-size: 26px;
                 font-weight: 700;
                 line-height: 1.1;
             }

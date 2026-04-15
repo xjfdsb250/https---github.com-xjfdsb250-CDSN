@@ -1,7 +1,12 @@
 import {
     loginApi, getUserInfoApi, sendEmailCodeApi, logoutApi,
-    registerApi, getInfoByIdApi, updateProfileApi, updatePasswordApi
+    registerApi, getInfoByIdApi
 } from "./user";
+
+import {
+    updateProfileApi, updatePasswordApi,
+    uploadAvatarApi, setDefaultAvatarApi, getDefaultAvatarsApi, getAvatarHistoryByIdApi
+} from "./settings";
 
 export {
     loginApi,
@@ -12,4 +17,8 @@ export {
     getInfoByIdApi,
     updateProfileApi,
     updatePasswordApi,
+    uploadAvatarApi,
+    setDefaultAvatarApi,
+    getDefaultAvatarsApi,
+    getAvatarHistoryByIdApi,
 };

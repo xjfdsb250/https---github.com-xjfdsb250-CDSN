@@ -25,7 +25,7 @@ function User() {
                 <div className="user-profile-header">
                     <div className="user-avatar-wrap">
                         {avatarSrc ? (
-                            <Avatar shape="circle" className="user-avatar" src={avatarSrc} alt="avatar" />
+                            <Avatar className="user-avatar" src={avatarSrc} alt="avatar" size={90} />
                         ) : (
                             <div className="user-avatar user-avatar-fallback">👤</div>
                         )}

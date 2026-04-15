@@ -1,0 +1,52 @@
+import { request } from "@/utils";
+import type { updatePasswordType, updateProfileType } from "@/type";
+
+export function updateProfileApi(profileData: updateProfileType) {
+    return request({
+        method: "post",
+        url: "/user/update-info",
+        data: profileData,
+    })
+}
+
+export function updatePasswordApi(passwordData: updatePasswordType) {
+    return request({
+        method: "post",
+        url: "/user/update-password",
+        data: passwordData,
+    })
+}
+
+export function uploadAvatarApi(formData: FormData) {
+    return request({
+        method: "post",
+        url: "/user/upload-avatar",
+        data: formData,
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+    })
+}
+
+export function setDefaultAvatarApi(avatarData: { avatarUrl: string }) {
+    return request({
+        method: "post",
+        url: "/user/select-default-avatar",
+        data: avatarData,
+    })
+}
+
+export function getDefaultAvatarsApi() {
+    return request({
+        method: "get",
+        url: "/user/default-avatars",
+    })
+}
+
+export function getAvatarHistoryByIdApi(id: string) {
+    return request({
+        method: "get",
+        url: `/user/${id}/avatar-history`,
+    })
+}
+

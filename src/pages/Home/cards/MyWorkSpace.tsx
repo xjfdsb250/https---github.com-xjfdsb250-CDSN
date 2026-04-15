@@ -4,6 +4,7 @@ import { UNLOGIN, WORK_SPACE_TITLE } from "@/constants";
 import "./MyWorkSpace.scss";
 import { SettingTwoTone } from "@ant-design/icons";
 import { Link } from "react-router-dom";
+import { Avatar } from "antd";
 
 const WorkspaceMetaAvatar = () => {
     const { avatarSrc, ifLogin, userId } = getUserInfo();
@@ -15,10 +16,11 @@ const WorkspaceMetaAvatar = () => {
 
     return (
         <Link className="workspace-avatar-link" to={userHomePath} aria-label="进入个人空间">
-            <img
+            <Avatar
                 className="workspace-avatar-image"
                 src={avatarSrc || undefined}
                 alt="avatar"
+                size={80}
             />
         </Link>
     );
@@ -27,8 +29,8 @@ const WorkspaceMetaAvatar = () => {
 const WorkspaceMetaTitle = () => {
     const { nickname, ifLogin } = getUserInfo();
     return ifLogin
-        ? <span className="workspace-meta-title-text" style={{ marginLeft: 8 }}>{nickname}</span>
-        : <span className="workspace-meta-title-text" style={{ marginLeft: 8 }}>{UNLOGIN}</span>;
+        ? <span className="workspace-meta-title-text">{nickname}</span>
+        : <span className="workspace-meta-title-text">{UNLOGIN}</span>;
 }
 
 const WorkspaceMetaDescription = () => {

@@ -46,7 +46,7 @@ function ProfileSetting() {
 
             <div className="settings-profile-preview">
                 <div className="settings-profile-avatar-block">
-                    <Avatar size={128} src={avatarSrc || undefined} icon={!avatarSrc ? <UserOutlined /> : undefined} />
+                    <Avatar size={100} src={avatarSrc || undefined} icon={!avatarSrc ? <UserOutlined /> : undefined} />
                     <small>{PROFILE_TEXT.avatarHint}</small>
                 </div>
 
