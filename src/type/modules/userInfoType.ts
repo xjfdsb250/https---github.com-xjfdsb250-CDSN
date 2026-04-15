@@ -25,3 +25,9 @@ export type updatePasswordType = {
     oldPassword: string;
     newPassword: string;
 }
+
+export type AvatarTabKey = "default" | "history";
+
+export type AvatarSelection =
+    | { source: "default" | "history"; path: string; previewUrl: string }
+    | { source: "upload"; file: File; previewUrl: string };

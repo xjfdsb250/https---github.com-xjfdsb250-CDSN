@@ -33,6 +33,15 @@
         align-items: center;
         gap: 10px;
         color: #8f96a3;
+        cursor: pointer;
+        border-radius: 14px;
+        padding: 10px;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+
+        &:hover {
+            background: #f4f8ff;
+            transform: translateY(-1px);
+        }
 
         small {
             text-align: center;
@@ -162,6 +171,10 @@
         span {
             color: #d4dbeb;
         }
+
+        &:hover {
+            background: rgba(47, 98, 255, 0.12);
+        }
     }
 
     .settings-profile-cards {
@@ -217,6 +230,246 @@
                     color: #74829d;
                 }
             }
+        }
+    }
+}
+
+.settings-avatar-modal {
+    .ant-modal-body {
+        padding-top: 12px;
+    }
+
+    .settings-avatar-modal-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+        gap: 20px;
+        width: 100%;
+    }
+
+    .settings-avatar-modal-left,
+    .settings-avatar-modal-right {
+        min-width: 0;
+    }
+
+    .settings-avatar-file-input {
+        display: none;
+    }
+
+    .ant-tabs-nav {
+        margin-bottom: 16px;
+    }
+
+    .settings-avatar-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 12px;
+    }
+
+    .settings-avatar-option {
+        position: relative;
+        border: 1px solid #dbe6fa;
+        border-radius: 14px;
+        background: #fff;
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        padding: 0;
+
+        &:hover {
+            border-color: #7ea7ff;
+            transform: translateY(-1px);
+        }
+
+        &.is-selected {
+            border-color: #2f62ff;
+            box-shadow: 0 0 0 3px rgba(47, 98, 255, 0.14);
+        }
+
+        &.is-current::after {
+            content: "";
+            position: absolute;
+            inset: auto 8px 8px auto;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #52c41a;
+            box-shadow: 0 0 0 2px #fff;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    }
+
+    .settings-avatar-upload-entry {
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px;
+        color: #4a5568;
+
+        strong {
+            font-size: 14px;
+        }
+
+        small {
+            color: #8f96a3;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+    }
+
+
+    .settings-avatar-empty {
+        grid-column: 1 / -1;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed #dbe6fa;
+        border-radius: 14px;
+        color: #8f96a3;
+        font-size: 13px;
+        background: #fafcff;
+    }
+
+    .settings-avatar-modal-right {
+        border: 1px solid #dbe6fa;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #fafcff 0%, #f5f8ff 100%);
+        padding: 18px;
+    }
+
+    .settings-avatar-preview-title {
+        color: #263249;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .settings-avatar-preview-hint {
+        margin: 8px 0 16px;
+        color: #8f96a3;
+        font-size: 13px;
+    }
+
+    .settings-avatar-preview-panel {
+        min-height: 280px;
+        border-radius: 18px;
+        border: 1px dashed #cddcff;
+        background: radial-gradient(circle at top, rgba(47, 98, 255, 0.1), transparent 55%), #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 16px;
+
+        img {
+            max-width: 100%;
+            max-height: 248px;
+            border-radius: 16px;
+            object-fit: contain;
+            display: block;
+        }
+    }
+
+    .settings-avatar-preview-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: #8f96a3;
+        text-align: center;
+
+        .anticon {
+            font-size: 28px;
+            color: #7ea7ff;
+        }
+    }
+
+    .settings-avatar-preview-current {
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.78);
+
+        span {
+            color: #5f6676;
+            font-size: 14px;
+        }
+    }
+}
+
+:root[data-theme="dark"] .settings-avatar-modal {
+    .settings-avatar-option {
+        background: #101a2b;
+        border-color: #324d75;
+
+        &.is-selected {
+            border-color: #4d82ff;
+            box-shadow: 0 0 0 3px rgba(77, 130, 255, 0.2);
+        }
+
+        &.is-current::after {
+            box-shadow: 0 0 0 2px #101a2b;
+        }
+    }
+
+    .settings-avatar-upload-entry {
+        color: #d8e1f3;
+
+        small {
+            color: #95a4c1;
+        }
+    }
+
+    .settings-avatar-upload-icon {
+        span {
+            background: #7ea7ff;
+        }
+    }
+
+    .settings-avatar-empty {
+        background: #101a2b;
+        border-color: #324d75;
+        color: #95a4c1;
+    }
+
+    .settings-avatar-modal-right {
+        background: linear-gradient(180deg, #1a2740 0%, #142033 100%);
+        border-color: #324d75;
+    }
+
+    .settings-avatar-preview-title {
+        color: #ecf1fb;
+    }
+
+    .settings-avatar-preview-hint {
+        color: #9ca6bf;
+    }
+
+    .settings-avatar-preview-panel {
+        background: radial-gradient(circle at top, rgba(77, 130, 255, 0.14), transparent 55%), #101a2b;
+        border-color: #324d75;
+    }
+
+    .settings-avatar-preview-empty {
+        color: #95a4c1;
+    }
+
+    .settings-avatar-preview-current {
+        background: rgba(16, 26, 43, 0.78);
+
+        span {
+            color: #c4cce0;
         }
     }
 }

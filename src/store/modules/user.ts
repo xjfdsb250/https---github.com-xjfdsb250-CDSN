@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
-import type { loginByPasswordType, loginByEmailType } from "@/type";
+import type { loginByPasswordType, loginByEmailType, ApiResponse } from "@/type";
 import { loginApi, getUserInfoApi, sendEmailCodeApi, registerApi } from "@/apis/user";
 import { message } from "antd";
 
@@ -33,11 +33,11 @@ const userReducer = userSlice.reducer;
 
 const fetchLogin = (loginForm: loginByPasswordType) => {
     return async (dispatch: any) => {
-        const res = await loginApi(loginForm)
+        const res = await loginApi(loginForm) as ApiResponse<{ token: string; tokenType: string }>;
         if (res.code === 200) {
             dispatch(setToken({
-                token: res.data.token,
-                tokenType: res.data.tokenType,
+                token: res.data?.token,
+                tokenType: res.data?.tokenType,
             }));
             message.success(res.message || "登录成功");
         } else {
@@ -48,11 +48,11 @@ const fetchLogin = (loginForm: loginByPasswordType) => {
 
 const fetchResgister = (registerForm: loginByEmailType) => {
     return async (dispatch: any) => {
-        const res = await registerApi(registerForm);
+        const res = await registerApi(registerForm) as ApiResponse<{ token: string; tokenType: string }>;
         if (res.code === 200) {
             dispatch(setToken({
-                token: res.data.token,
-                tokenType: res.data.tokenType,
+                token: res.data?.token,
+                tokenType: res.data?.tokenType,
             }));
             message.success(res.message || "注册成功");
         } else {
@@ -63,7 +63,7 @@ const fetchResgister = (registerForm: loginByEmailType) => {
 
 const fetchUserInfo = () => {
     return async (dispatch: any) => {
-        const res = await getUserInfoApi()
+        const res = await getUserInfoApi() as ApiResponse<any>;
         if (res.code === 200) {
             dispatch(setUserInfo(res.data));
         } else {
@@ -75,7 +75,7 @@ const fetchUserInfo = () => {
 const sendSms = (loginForm: loginByEmailType) => {
     const email = { "email": loginForm.email };
     return async () => {
-        const res = await sendEmailCodeApi(email);
+        const res = await sendEmailCodeApi(email) as ApiResponse<any>;
         if (res.code === 200) {
             return true;
         }

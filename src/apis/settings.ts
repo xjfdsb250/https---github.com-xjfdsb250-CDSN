@@ -28,18 +28,18 @@ export function uploadAvatarApi(formData: FormData) {
     })
 }
 
+export function getDefaultAvatarsApi() {
+    return request({
+        method: "get",
+        url: "/user/default-avatars",
+    })
+}
+
 export function setDefaultAvatarApi(avatarData: { avatarUrl: string }) {
     return request({
         method: "post",
         url: "/user/select-default-avatar",
         data: avatarData,
-    })
-}
-
-export function getDefaultAvatarsApi() {
-    return request({
-        method: "get",
-        url: "/user/default-avatars",
     })
 }
 
@@ -50,3 +50,10 @@ export function getAvatarHistoryByIdApi(id: string) {
     })
 }
 
+export function setHistoryAvatarApi(avatarData: { avatarUrl: string }) {
+    return request({
+        method: "post",
+        url: "/user/select-history-avatar",
+        data: avatarData,
+    })
+}

@@ -1,6 +1,6 @@
-import { Avatar, Button, Form, Input } from "antd";
-import { UserOutlined } from "@ant-design/icons";
-import { useEffect } from "react";
+import { Avatar, Button, Form, Input, Modal, Spin, Tabs } from "antd";
+import { PlusOutlined, UserOutlined } from "@ant-design/icons";
+import { useEffect, useRef, type ChangeEvent } from "react";
 import useSettingsProfile from "@/hooks/useSettingsProfile";
 import { PROFILE_TEXT } from "@/constants";
 import "./profile.scss";
@@ -9,15 +9,32 @@ import type { updateProfileType } from "@/type";
 function ProfileSetting() {
     const {
         avatarSrc,
+        currentAvatarPath,
         initialValues,
         buildProfileCards,
         checkHasChanges,
         saving,
         saveProfile,
+        isAvatarModalOpen,
+        avatarTabKey,
+        defaultAvatarPaths,
+        historyAvatarPaths,
+        avatarLoading,
+        avatarSubmitting,
+        selectedAvatar,
+        openAvatarModal,
+        closeAvatarModal,
+        changeAvatarTab,
+        selectDefaultAvatar,
+        selectHistoryAvatar,
+        selectLocalAvatarFile,
+        applySelectedAvatar,
         goUserHome,
+        buildAvatarUrl,
     } = useSettingsProfile();
 
     const [form] = Form.useForm<updateProfileType>();
+    const uploadInputRef = useRef<HTMLInputElement | null>(null);
     const formValues = Form.useWatch([], form) as Partial<updateProfileType> | undefined;
 
     useEffect(() => {
@@ -26,10 +43,72 @@ function ProfileSetting() {
 
     const hasChanges = checkHasChanges(formValues);
     const profileCards = buildProfileCards(formValues);
+    const avatarPreviewSrc = selectedAvatar?.previewUrl || avatarSrc;
 
     const onSubmit = async (values: updateProfileType) => {
         await saveProfile(values);
     };
+
+    const onPickLocalAvatar = () => {
+        uploadInputRef.current?.click();
+    };
+
+    const onLocalFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const [file] = event.target.files || [];
+        selectLocalAvatarFile(file);
+        event.target.value = "";
+    };
+
+    const avatarTabItems = [
+        {
+            key: "default",
+            label: PROFILE_TEXT.avatarDefaultTab,
+            children: (
+                <div className="settings-avatar-grid">
+                    {defaultAvatarPaths.map((path) => (
+                        <button
+                            key={path}
+                            type="button"
+                            className={`settings-avatar-option${selectedAvatar?.source === "default" && selectedAvatar.path === path ? " is-selected" : ""}${currentAvatarPath === path ? " is-current" : ""}`}
+                            onClick={() => selectDefaultAvatar(path)}
+                        >
+                            <img src={buildAvatarUrl(path)} alt={PROFILE_TEXT.avatarDefaultTab} />
+                        </button>
+                    ))}
+                    {!defaultAvatarPaths.length && <div className="settings-avatar-empty">{PROFILE_TEXT.avatarDefaultEmpty}</div>}
+                </div>
+            ),
+        },
+        {
+            key: "history",
+            label: PROFILE_TEXT.avatarHistoryTab,
+            children: (
+                <div className="settings-avatar-grid">
+                    <button
+                        type="button"
+                        className={`settings-avatar-option settings-avatar-upload-entry${selectedAvatar?.source === "upload" ? " is-selected" : ""}`}
+                        onClick={onPickLocalAvatar}
+                    >
+                        <strong>{PROFILE_TEXT.avatarUploadTile}</strong>
+                        <small>{PROFILE_TEXT.avatarUploadHint}</small>
+                    </button>
+
+                    {historyAvatarPaths.map((path) => (
+                        <button
+                            key={path}
+                            type="button"
+                            className={`settings-avatar-option${selectedAvatar?.source === "history" && selectedAvatar.path === path ? " is-selected" : ""}${currentAvatarPath === path ? " is-current" : ""}`}
+                            onClick={() => selectHistoryAvatar(path)}
+                        >
+                            <img src={buildAvatarUrl(path)} alt={PROFILE_TEXT.avatarHistoryTab} />
+                        </button>
+                    ))}
+
+                    {!historyAvatarPaths.length && <div className="settings-avatar-empty">{PROFILE_TEXT.avatarHistoryEmpty}</div>}
+                </div>
+            ),
+        },
+    ];
 
     return (
         <section className="settings-profile">
@@ -45,7 +124,7 @@ function ProfileSetting() {
             </div>
 
             <div className="settings-profile-preview">
-                <div className="settings-profile-avatar-block">
+                <div className="settings-profile-avatar-block" onClick={openAvatarModal}>
                     <Avatar size={100} src={avatarSrc || undefined} icon={!avatarSrc ? <UserOutlined /> : undefined} />
                     <small>{PROFILE_TEXT.avatarHint}</small>
                 </div>
@@ -89,7 +168,7 @@ function ProfileSetting() {
                 autoComplete="off"
             >
                 <div className="settings-profile-form-header">
-                    <UserOutlined></UserOutlined>
+                    <UserOutlined />
                     <span>{PROFILE_TEXT.formHeader}</span>
                 </div>
 
@@ -120,6 +199,59 @@ function ProfileSetting() {
                     <Input placeholder={PROFILE_TEXT.emailPlaceholder} disabled />
                 </Form.Item>
             </Form>
+
+            <Modal
+                className="settings-avatar-modal"
+                open={isAvatarModalOpen}
+                title={PROFILE_TEXT.avatarModalTitle}
+                onCancel={closeAvatarModal}
+                width={920}
+                footer={[
+                    <Button key="cancel" onClick={closeAvatarModal}>
+                        {PROFILE_TEXT.avatarCancelButton}
+                    </Button>,
+                    <Button key="confirm" type="primary" loading={avatarSubmitting} onClick={applySelectedAvatar}>
+                        {PROFILE_TEXT.avatarUseButton}
+                    </Button>,
+                ]}
+            >
+                <div className="settings-avatar-modal-body">
+                    <div className="settings-avatar-modal-left">
+                        <input
+                            ref={uploadInputRef}
+                            className="settings-avatar-file-input"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            onChange={onLocalFileChange}
+                        />
+
+                        <Spin spinning={avatarLoading}>
+                            <Tabs activeKey={avatarTabKey} items={avatarTabItems} onChange={changeAvatarTab} />
+                        </Spin>
+                    </div>
+
+                    <div className="settings-avatar-modal-right">
+                        <div className="settings-avatar-preview-title">{PROFILE_TEXT.avatarPreviewTitle}</div>
+                        <p className="settings-avatar-preview-hint">{PROFILE_TEXT.avatarPreviewHint}</p>
+
+                        <div className="settings-avatar-preview-panel">
+                            {avatarPreviewSrc ? (
+                                <img src={avatarPreviewSrc} alt={PROFILE_TEXT.avatarPreviewTitle} />
+                            ) : (
+                                <div className="settings-avatar-preview-empty">
+                                    <PlusOutlined />
+                                    <span>{PROFILE_TEXT.avatarPreviewEmpty}</span>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="settings-avatar-preview-current">
+                            <span>{PROFILE_TEXT.avatarCurrentLabel}</span>
+                            <Avatar size={72} src={avatarPreviewSrc || undefined} icon={!avatarPreviewSrc ? <UserOutlined /> : undefined} />
+                        </div>
+                    </div>
+                </div>
+            </Modal>
         </section>
     );
 }

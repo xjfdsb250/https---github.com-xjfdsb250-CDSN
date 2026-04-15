@@ -5,7 +5,7 @@ import {
 
 import {
     updateProfileApi, updatePasswordApi,
-    uploadAvatarApi, setDefaultAvatarApi, getDefaultAvatarsApi, getAvatarHistoryByIdApi
+    uploadAvatarApi, setDefaultAvatarApi, getDefaultAvatarsApi, getAvatarHistoryByIdApi, setHistoryAvatarApi
 } from "./settings";
 
 export {
@@ -21,4 +21,5 @@ export {
     setDefaultAvatarApi,
     getDefaultAvatarsApi,
     getAvatarHistoryByIdApi,
+    setHistoryAvatarApi
 };

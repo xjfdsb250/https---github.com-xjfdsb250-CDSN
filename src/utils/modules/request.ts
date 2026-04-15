@@ -9,7 +9,9 @@ const request = axios.create({
 
 request.interceptors.request.use(
     (config) => {
-        config.headers['Content-Type'] = 'application/json';
+        if (!(config.data instanceof FormData)) {
+            config.headers['Content-Type'] = 'application/json';
+        }
         const token = _getToken();
         const tokenType = _getTokenType();
         if (token) {
