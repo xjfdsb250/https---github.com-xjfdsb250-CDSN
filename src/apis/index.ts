@@ -1,4 +1,4 @@
-import { loginApi, getUserInfoApi, sendEmailCodeApi, logoutApi, registerApi, getInfoByIdApi } from "./user";
+import { loginApi, getUserInfoApi, sendEmailCodeApi, logoutApi, registerApi, getInfoByIdApi, updateProfileApi } from "./user";
 
 export {
     loginApi,
@@ -6,5 +6,6 @@ export {
     sendEmailCodeApi,
     logoutApi,
     registerApi,
-    getInfoByIdApi
+    getInfoByIdApi,
+    updateProfileApi
 };

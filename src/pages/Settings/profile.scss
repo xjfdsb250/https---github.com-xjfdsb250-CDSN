@@ -92,6 +92,7 @@
         border: 1px solid #dbe6fa;
         border-radius: 14px;
         overflow: hidden;
+        padding-bottom: 4px;
 
         .settings-profile-form-header {
             padding: 12px 16px;
@@ -102,17 +103,29 @@
             color: #2d3850;
         }
 
-        .settings-profile-form-row {
+        .settings-profile-form-item {
             padding: 12px 16px;
-            display: grid;
-            grid-template-columns: 90px 1fr auto;
-            gap: 10px;
-            align-items: center;
+            margin-bottom: 0;
 
-            label {
-                color: #5f6676;
-                font-size: 15px;
-                text-align: right;
+            .ant-form-item-row {
+                align-items: center;
+            }
+
+            .ant-form-item-label {
+                >label {
+                    color: #5f6676;
+                    font-size: 14px;
+                    justify-content: flex-end;
+                    height: auto;
+                }
+            }
+
+            .ant-form-item-control-input {
+                min-height: auto;
+            }
+
+            .ant-input {
+                min-height: 30px;
             }
         }
     }
@@ -169,9 +182,25 @@
             color: #e9eef9;
         }
 
-        .settings-profile-form-row {
-            label {
-                color: #b2bdd5;
+        .settings-profile-form-item {
+            &:not(:last-child) {
+                border-bottom-color: #324d75;
+            }
+
+            .ant-form-item-label {
+                >label {
+                    color: #b2bdd5;
+                }
+            }
+
+            .ant-input {
+                background: #111b2b;
+                border-color: #324d75;
+                color: #e9eef9;
+
+                &::placeholder {
+                    color: #74829d;
+                }
             }
         }
     }

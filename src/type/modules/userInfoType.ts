@@ -14,3 +14,9 @@ export type userInfoType = {
     token?: string;
     tokenType?: string;
 }
+
+export type updateProfileType = {
+    username?: string;
+    nickname?: string;
+    email?: string;
+}
