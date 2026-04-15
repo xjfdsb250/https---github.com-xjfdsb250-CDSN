@@ -83,6 +83,12 @@
                     color: #263249;
                     font-size: 16px;
                 }
+
+                &.is-warning {
+                    strong {
+                        color: #cf1322;
+                    }
+                }
             }
         }
     }
@@ -169,6 +175,12 @@
 
             strong {
                 color: #ecf1fb;
+            }
+
+            &.is-warning {
+                strong {
+                    color: #ff7875;
+                }
             }
         }
     }
