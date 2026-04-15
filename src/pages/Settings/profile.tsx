@@ -81,14 +81,17 @@ function ProfileSetting() {
                 form={form}
                 className="settings-profile-form"
                 initialValues={initialValues}
-                labelCol={{ flex: "90px" }}
+                labelCol={{ flex: "100px" }}
                 wrapperCol={{ flex: "1 1 0" }}
                 colon={false}
                 requiredMark={false}
                 onFinish={onSubmit}
                 autoComplete="off"
             >
-                <div className="settings-profile-form-header">{PROFILE_TEXT.formHeader}</div>
+                <div className="settings-profile-form-header">
+                    <UserOutlined></UserOutlined>
+                    <span>{PROFILE_TEXT.formHeader}</span>
+                </div>
 
                 <Form.Item
                     className="settings-profile-form-item"

@@ -20,3 +20,8 @@ export type updateProfileType = {
     nickname?: string;
     email?: string;
 }
+
+export type updatePasswordType = {
+    oldPassword: string;
+    newPassword: string;
+}

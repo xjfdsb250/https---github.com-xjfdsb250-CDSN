@@ -1,69 +1,127 @@
-import { Button, Input } from "antd";
+import { Button, Form, Input } from "antd";
 import { LockOutlined, MobileOutlined } from "@ant-design/icons";
 import useSettingsSecurity from "@/hooks/useSettingsSecurity";
+import { SECURITY_TEXT } from "@/constants";
+import type { updatePasswordType } from "@/type";
 import "./security.scss";
+
+type SecurityFormValues = updatePasswordType & {
+    confirmPassword: string;
+};
 
 function SecuritySetting() {
     const {
         phone,
         isPhoneBound,
-        oldPassword,
-        newPassword,
-        confirmPassword,
-        setOldPassword,
-        setNewPassword,
-        setConfirmPassword,
+        submitting,
         bindPhoneNow,
         changePassword,
     } = useSettingsSecurity();
 
+    const [form] = Form.useForm<SecurityFormValues>();
+
+    const onSubmit = async (values: SecurityFormValues) => {
+        const success = await changePassword({
+            oldPassword: values.oldPassword,
+            newPassword: values.newPassword,
+        });
+
+        if (success) {
+            form.resetFields();
+        }
+    };
+
     return (
         <section className="settings-security">
             <div className="settings-security-top">
-                <div className="settings-tag">账号安全</div>
+                <div className="settings-tag">{SECURITY_TEXT.sectionTag}</div>
             </div>
             <div className="settings-title">
-                <h2>安全与绑定</h2>
-                <p>手机号绑定和密码管理放在单独区域，和资料展示设置彻底分开。</p>
+                <h2>{SECURITY_TEXT.title}</h2>
+                <p>{SECURITY_TEXT.description}</p>
             </div>
 
             <div className="settings-security-block">
                 <div className="settings-security-block-title">
                     <MobileOutlined />
-                    <span>手机号绑定</span>
+                    <span>{SECURITY_TEXT.phoneBindTitle}</span>
                 </div>
 
                 <div className="settings-security-row between">
                     <div>
-                        <strong>{isPhoneBound ? phone : "未绑定手机号"}</strong>
-                        <p>绑定手机号后可使用社区发帖、聊天室和私信功能。</p>
+                        <strong>{isPhoneBound ? phone : SECURITY_TEXT.phoneUnbound}</strong>
+                        <p>{SECURITY_TEXT.phoneHint}</p>
                     </div>
-                    <Button type="primary" onClick={bindPhoneNow} disabled>{isPhoneBound ? "更换绑定" : "立即绑定"}</Button>
+                    <Button type="primary" onClick={bindPhoneNow} disabled>
+                        {isPhoneBound ? SECURITY_TEXT.phoneReplace : SECURITY_TEXT.phoneBindNow}
+                    </Button>
                 </div>
             </div>
 
             <div className="settings-security-block">
                 <div className="settings-security-block-title">
                     <LockOutlined />
-                    <span>修改密码</span>
+                    <span>{SECURITY_TEXT.passwordTitle}</span>
                 </div>
 
-                <div className="settings-security-form-row">
-                    <label>原密码</label>
-                    <Input.Password value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} placeholder="请输入原密码" />
-                </div>
-                <div className="settings-security-form-row">
-                    <label>新密码</label>
-                    <Input.Password value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="请输入新密码（至少6位）" />
-                </div>
-                <div className="settings-security-form-row">
-                    <label>确认新密码</label>
-                    <Input.Password value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="请再次输入新密码" />
-                </div>
+                <Form<SecurityFormValues>
+                    form={form}
+                    className="settings-security-form"
+                    labelCol={{ flex: "90px" }}
+                    wrapperCol={{ flex: "1 1 0" }}
+                    colon={false}
+                    requiredMark={false}
+                    onFinish={onSubmit}
+                    autoComplete="off"
+                >
+                    <Form.Item
+                        className="settings-security-form-item"
+                        label={SECURITY_TEXT.oldPasswordLabel}
+                        name="oldPassword"
+                        rules={[{ required: true, whitespace: true, message: SECURITY_TEXT.oldPasswordRequired }]}
+                    >
+                        <Input.Password placeholder={SECURITY_TEXT.oldPasswordPlaceholder} />
+                    </Form.Item>
 
-                <div className="settings-security-actions">
-                    <Button type="primary" onClick={changePassword}>修改密码</Button>
-                </div>
+                    <Form.Item
+                        className="settings-security-form-item"
+                        label={SECURITY_TEXT.newPasswordLabel}
+                        name="newPassword"
+                        rules={[
+                            { required: true, whitespace: true, message: SECURITY_TEXT.newPasswordRequired },
+                            { min: 6, message: SECURITY_TEXT.newPasswordMin },
+                        ]}
+                    >
+                        <Input.Password placeholder={SECURITY_TEXT.newPasswordPlaceholder} />
+                    </Form.Item>
+
+                    <Form.Item
+                        className="settings-security-form-item"
+                        label={SECURITY_TEXT.confirmPasswordLabel}
+                        name="confirmPassword"
+                        dependencies={["newPassword"]}
+                        rules={[
+                            { required: true, whitespace: true, message: SECURITY_TEXT.confirmPasswordRequired },
+                            ({ getFieldValue }) => ({
+                                validator(_, value) {
+                                    if (!value || getFieldValue("newPassword") === value) {
+                                        return Promise.resolve();
+                                    }
+
+                                    return Promise.reject(new Error(SECURITY_TEXT.confirmPasswordMismatch));
+                                },
+                            }),
+                        ]}
+                    >
+                        <Input.Password placeholder={SECURITY_TEXT.confirmPasswordPlaceholder} />
+                    </Form.Item>
+
+                    <div className="settings-security-actions">
+                        <Button type="primary" htmlType="submit" loading={submitting}>
+                            {SECURITY_TEXT.submitButton}
+                        </Button>
+                    </div>
+                </Form>
             </div>
         </section>
     );

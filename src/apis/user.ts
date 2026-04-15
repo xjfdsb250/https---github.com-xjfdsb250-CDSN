@@ -1,5 +1,5 @@
 import { request } from "@/utils";
-import type { loginByEmailType, emailType, loginByPasswordType, updateProfileType } from "@/type";
+import type { loginByEmailType, emailType, loginByPasswordType, updateProfileType, updatePasswordType } from "@/type";
 
 export function loginApi(loginInfo: loginByPasswordType) {
     return request({
@@ -52,5 +52,13 @@ export function updateProfileApi(profileData: updateProfileType) {
         method: "post",
         url: "/user/update-info",
         data: profileData,
+    })
+}
+
+export function updatePasswordApi(passwordData: updatePasswordType) {
+    return request({
+        method: "post",
+        url: "/user/update-password",
+        data: passwordData,
     })
 }
