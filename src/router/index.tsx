@@ -51,7 +51,7 @@ const router = createBrowserRouter([
             {
                 path: "/user/:id",
                 element: <Suspense fallback={<Loading />}><AuthRoute><User /></AuthRoute></Suspense>
-            },
+            }
 
         ]
     },

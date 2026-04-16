@@ -1,7 +1,3 @@
-import { message } from "antd";
-import { useDispatch } from "react-redux";
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
     getAvatarHistoryByIdApi,
     getDefaultAvatarsApi,
@@ -12,11 +8,14 @@ import {
     uploadAvatarApi,
 } from "@/apis";
 import { API_BASE_URL, PROFILE_TEXT } from "@/constants";
+import type { AppDispatch } from "@/store";
 import { setUserInfo } from "@/store/modules/user";
 import type { updateProfileType, ApiResponse, AvatarTabKey, AvatarSelection } from "@/type";
-import { getUserInfo } from "@/utils/modules/user";
-
-
+import { useUserInfo } from "@/utils/modules/user";
+import { message } from "antd";
+import { useDispatch } from "react-redux";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function normalizeProfileValues(values?: Partial<updateProfileType>) {
     return {
@@ -62,8 +61,8 @@ function buildAvatarUrl(path: string) {
 }
 
 function useSettingsProfile() {
-    const { userInfo, nickname, userId } = getUserInfo();
-    const dispatch = useDispatch();
+    const { userInfo, nickname, userId } = useUserInfo();
+    const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
     const [saving, setSaving] = useState(false);
     const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);

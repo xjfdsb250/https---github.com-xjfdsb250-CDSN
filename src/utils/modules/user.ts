@@ -1,8 +1,9 @@
-import { useSelector } from "react-redux";
 import { API_BASE_URL } from "@/constants";
+import type { RootState } from "@/store";
+import { useSelector } from "react-redux";
 
-export const getUserInfo = () => {
-    const { userInfo } = useSelector((state: any) => state.user);
+export const useUserInfo = () => {
+    const { userInfo } = useSelector((state: RootState) => state.user);
     const avatarSrc = userInfo?.avatar ? `${API_BASE_URL}${userInfo.avatar}` : "";
     const nickname = userInfo?.nickname || userInfo?.username;
     const userId = userInfo?.userId;
@@ -15,4 +16,4 @@ export const getUserInfo = () => {
         ifLogin,
         userInfo
     };
-}
+};

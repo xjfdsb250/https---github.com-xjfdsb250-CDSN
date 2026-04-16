@@ -1,19 +1,20 @@
+import LoginWindow from "@/components/loginComponents/LoginWindow";
+import { logo } from "@/assets";
+import { COMMON_TEXT, LAYOUT_TEXT } from "@/constants";
+import useMenuNavigate from "@/hooks/useMenuNavgate";
+import type { RootState } from "@/store";
+import { fetchUserInfo } from "@/store/modules/user";
+import { toggleTheme } from "@/store/modules/theme";
+import { ConfigProvider, Dropdown, Layout as AntdLayout, Menu, theme as antdTheme } from "antd";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
 import { Outlet } from "react-router-dom";
 import "./index.scss";
-import { Layout as AntdLayout, Dropdown, Menu, ConfigProvider, theme as antdTheme } from "antd";
-import { logo } from "@/assets";
-import useMenuNavigate from "@/hooks/useMenuNavgate";
-import { useEffect } from "react";
-import { fetchUserInfo } from "@/store/modules/user";
-import LoginWindow from "@/components/loginComponents/LoginWindow";
-import { useSelector } from "react-redux";
-import { toggleTheme } from "@/store/modules/theme";
 
 function Layout() {
     const { Header, Content, Footer } = AntdLayout;
     const { handleMenuClick, navgate, dispatch, navs, currentPath, menuItems, userInfo, token } = useMenuNavigate();
-    const { theme } = useSelector((state: any) => state.theme);
-
+    const { theme } = useSelector((state: RootState) => state.theme);
 
     useEffect(() => {
         if (token && !userInfo) {
@@ -25,7 +26,7 @@ function Layout() {
         document.documentElement.setAttribute("data-theme", theme);
     }, [theme]);
 
-    return (<>
+    return (
         <ConfigProvider
             theme={{
                 algorithm: theme === "light" ? antdTheme.defaultAlgorithm : antdTheme.darkAlgorithm
@@ -34,7 +35,7 @@ function Layout() {
             <AntdLayout>
                 <Header>
                     <div className="logo">
-                        <img src={logo} alt="logo" onClick={() => navgate("/")} />
+                        <img src={logo} alt={COMMON_TEXT.logoAlt} onClick={() => navgate("/")} />
                     </div>
                     <Menu
                         theme="dark"
@@ -48,14 +49,14 @@ function Layout() {
                             <button
                                 type="button"
                                 className={`theme-toggle-btn ${theme}`}
-                                onClick={() => (dispatch as any)(toggleTheme())}
-                                aria-label={theme === "light" ? "切换到暗色主题" : "切换到亮色主题"}
+                                onClick={() => dispatch(toggleTheme())}
+                                aria-label={theme === "light" ? LAYOUT_TEXT.switchToDarkTheme : LAYOUT_TEXT.switchToLightTheme}
                             >
                                 <span className="theme-icon theme-icon-sun">☀</span>
                                 <span className="theme-icon theme-icon-moon">☾</span>
                             </button>
                         </div>
-                        <LoginWindow trigger={<span className="user-login" style={{ display: userInfo ? "none" : "block" }}>登录</span>} />
+                        <LoginWindow trigger={<span className="user-login" style={{ display: userInfo ? "none" : "block" }}>{LAYOUT_TEXT.loginTrigger}</span>} />
                         <div className="user-info-box" style={{ display: userInfo ? "block" : "none" }}>
                             <div>
                                 <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }}>
@@ -68,10 +69,9 @@ function Layout() {
                 <Content>
                     <Outlet />
                 </Content>
-                <Footer>React Demo ©2026 Created by Wt Sama</Footer>
+                <Footer>{LAYOUT_TEXT.footer}</Footer>
             </AntdLayout>
         </ConfigProvider>
-    </>
     );
 }
 

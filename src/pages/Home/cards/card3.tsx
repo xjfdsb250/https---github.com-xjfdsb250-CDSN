@@ -1,3 +1,4 @@
+import { HOME_TEXT } from "@/constants";
 import type { cardItemType } from "@/type";
 
 const card3: cardItemType = {
@@ -7,8 +8,8 @@ const card3: cardItemType = {
     order: 0,
     visible: true,
     props: {
-        title: "Card 3",
-        content: "Content of card 3",
+        title: HOME_TEXT.card3Title,
+        content: HOME_TEXT.card3Content,
         style: {},
     },
 };

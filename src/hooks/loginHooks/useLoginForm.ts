@@ -1,8 +1,9 @@
+import { AUTH_TEXT } from "@/constants";
 import useLoginToggle from "@/hooks/loginHooks/useLoginToggle";
-import { useEffect, useState } from "react";
-import { Form, message } from "antd";
-import type { loginByPasswordType, loginByEmailType } from "@/type";
 import { sendSms } from "@/store/modules/user";
+import type { loginByPasswordType, loginByEmailType } from "@/type";
+import { Form, message } from "antd";
+import { useEffect, useState } from "react";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -51,12 +52,12 @@ function useLoginForm(isSubmitting: boolean) {
         sendSms(values)()
             .then((success) => {
                 if (success) {
-                    message.success("验证码已发送");
+                    message.success(AUTH_TEXT.codeSentSuccess);
                 } else {
-                    message.error("验证码发送失败");
+                    message.error(AUTH_TEXT.codeSendFailed);
                 }
             }).catch(() => {
-                message.error("验证码发送失败，请稍后再试");
+                message.error(AUTH_TEXT.codeSendRetryFailed);
             });
         setHasSentCode(true);
         setCountdown(60);
@@ -75,10 +76,10 @@ function useLoginForm(isSubmitting: boolean) {
     };
 
     const sendCodeText = countdown > 0
-        ? `重新发送(${countdown}s)`
+        ? AUTH_TEXT.resendCodeCountdown(countdown)
         : hasSentCode
-            ? "重新发送"
-            : "发送验证码";
+            ? AUTH_TEXT.resendCode
+            : AUTH_TEXT.sendCode;
 
     return {
         passwordForm,

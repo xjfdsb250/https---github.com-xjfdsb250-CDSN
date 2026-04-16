@@ -1,3 +1,4 @@
+import type { AppDispatch, RootState } from "@/store";
 import { createSlice } from "@reduxjs/toolkit";
 
 const themeStore = createSlice({
@@ -14,7 +15,7 @@ const { setTheme } = themeStore.actions;
 const themeReducer = themeStore.reducer;
 
 function toggleTheme() {
-    return (dispatch: any, getState: any) => {
+    return (dispatch: AppDispatch, getState: () => RootState) => {
         const currentTheme = getState().theme.theme;
         const newTheme = currentTheme === "light" ? "dark" : "light";
         dispatch(setTheme(newTheme));

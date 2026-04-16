@@ -1,12 +1,12 @@
-import { message } from "antd";
-import { useState } from "react";
 import { updatePasswordApi } from "@/apis";
 import { SECURITY_TEXT } from "@/constants";
 import type { updatePasswordType } from "@/type";
-import { getUserInfo } from "@/utils/modules/user";
+import { useUserInfo } from "@/utils/modules/user";
+import { message } from "antd";
+import { useState } from "react";
 
 function useSettingsSecurity() {
-    const { userInfo } = getUserInfo();
+    const { userInfo } = useUserInfo();
     const [submitting, setSubmitting] = useState(false);
 
     const phone = userInfo?.phone || "";

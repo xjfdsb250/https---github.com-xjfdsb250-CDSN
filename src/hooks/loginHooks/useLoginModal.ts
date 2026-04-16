@@ -1,9 +1,18 @@
-import { message } from "antd";
-import { useDispatch } from "react-redux";
+import { COMMON_TEXT } from "@/constants";
 import { fetchLogin, fetchResgister, fetchUserInfo } from "@/store/modules/user";
 import type { loginByPasswordType, loginByEmailType } from "@/type";
+import { message } from "antd";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+
+type ErrorWithResponse = {
+    response?: {
+        data?: {
+            message?: string;
+        };
+    };
+};
 
 function useLogin() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,16 +25,17 @@ function useLogin() {
     };
 
     const getErrorMessage = (error: unknown) => {
+        const responseError = error as ErrorWithResponse;
         if (error instanceof Error) {
             return error.message;
         }
-        if ((error as any)?.response?.data?.message) {
-            return (error as any).response.data.message;
+        if (responseError.response?.data?.message) {
+            return responseError.response.data.message;
         }
         if (typeof error === "string") {
             return error;
         }
-        return "请求失败，请稍后再试";
+        return COMMON_TEXT.requestFailed;
     };
 
     const runAuthFlow = async (submitAction: () => Promise<void>) => {

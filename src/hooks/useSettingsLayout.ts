@@ -1,14 +1,14 @@
+import { API_BASE_URL, COMMON_TEXT, PROFILE_TEXT, SECURITY_TEXT } from "@/constants";
+import { useUserInfo } from "@/utils/modules/user";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getUserInfo } from "@/utils/modules/user";
-import { API_BASE_URL } from "@/constants";
 
 function useSettingsLayout() {
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const { userInfo, nickname } = getUserInfo();
+    const { userInfo, nickname } = useUserInfo();
 
-    const displayName = nickname || "游客";
-    const displayAccount = userInfo?.username || "guest";
+    const displayName = nickname || COMMON_TEXT.guestDisplayName;
+    const displayAccount = userInfo?.username || COMMON_TEXT.guestAccount;
     const avatarSrc = userInfo?.avatar ? `${API_BASE_URL}${userInfo.avatar}` : "";
 
     const selectedKey = pathname.includes("/security") ? "security" : "profile";
@@ -16,11 +16,11 @@ function useSettingsLayout() {
     const menuItems = [
         {
             key: "profile",
-            label: "基础资料"
+            label: PROFILE_TEXT.sectionTag
         },
         {
             key: "security",
-            label: "账号安全"
+            label: SECURITY_TEXT.sectionTag
         },
     ];
 

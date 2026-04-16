@@ -1,6 +1,6 @@
-import axios from "axios";
+import { API_BASE_URL, COMMON_TEXT } from "@/constants";
 import { _clearToken, _getToken, _getTokenType } from "@/utils";
-import { API_BASE_URL } from "@/constants";
+import axios from "axios";
 
 const request = axios.create({
     baseURL: API_BASE_URL,
@@ -10,17 +10,16 @@ const request = axios.create({
 request.interceptors.request.use(
     (config) => {
         if (!(config.data instanceof FormData)) {
-            config.headers['Content-Type'] = 'application/json';
+            config.headers["Content-Type"] = "application/json";
         }
         const token = _getToken();
         const tokenType = _getTokenType();
         if (token) {
-            config.headers['Authorization'] = `${tokenType} ${token}`;
+            config.headers["Authorization"] = `${tokenType} ${token}`;
         }
         return config;
     },
     (error) => {
-        // 处理请求错误
         return Promise.reject(error);
     }
 );
@@ -37,7 +36,7 @@ request.interceptors.response.use(
             window.dispatchEvent(new Event("open-login-modal"));
         }
         if (status === 500) {
-            return Promise.reject(new Error("服务器错误，请稍后再试"));
+            return Promise.reject(new Error(COMMON_TEXT.serverError));
         }
         return Promise.reject(error);
     }

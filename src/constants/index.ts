@@ -1,11 +1,20 @@
-import { API_BASE_URL, WORK_SPACE_TITLE, UNLOGIN } from "./constants";
+import { AUTH_TEXT } from "./auth";
+import { CARD_TEXT, COMMON_TEXT, LOADING_TEXT, API_BASE_URL } from "./common";
+import { HOME_TEXT } from "./home";
+import { LAYOUT_TEXT } from "./layout";
 import { PROFILE_TEXT } from "./profile";
 import { SECURITY_TEXT } from "./security";
+import { USER_SPACE_TEXT } from "./userSpace";
 
 export {
     API_BASE_URL,
+    AUTH_TEXT,
+    CARD_TEXT,
+    COMMON_TEXT,
+    HOME_TEXT,
+    LAYOUT_TEXT,
+    LOADING_TEXT,
     PROFILE_TEXT,
     SECURITY_TEXT,
-    WORK_SPACE_TITLE,
-    UNLOGIN
+    USER_SPACE_TEXT,
 };

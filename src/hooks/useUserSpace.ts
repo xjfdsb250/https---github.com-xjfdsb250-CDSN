@@ -1,14 +1,14 @@
+import { getInfoByIdApi } from "@/apis/user";
+import { API_BASE_URL, COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
+import type { userInfoType } from "@/type";
+import { useUserInfo } from "@/utils/modules/user";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getInfoByIdApi } from "@/apis/user";
-import { getUserInfo } from "@/utils/modules/user";
-import { API_BASE_URL } from "@/constants";
-import type { userInfoType } from "@/type";
 
 const useUserSpace = () => {
     const navigate = useNavigate();
     const { id } = useParams();
-    const { userId, userInfo } = getUserInfo();
+    const { userId, userInfo } = useUserInfo();
     const [loading, setLoading] = useState(false);
     const [nowUserInfo, setNowUserInfo] = useState<userInfoType | null>(userInfo ?? null);
 
@@ -18,35 +18,54 @@ const useUserSpace = () => {
 
     useEffect(() => {
         if (!id || isSelfSpace) {
-            setNowUserInfo(userInfo ?? null);
             return;
         }
 
-        setLoading(true);
+        let cancelled = false;
+
+        void Promise.resolve().then(() => {
+            if (!cancelled) {
+                setLoading(true);
+            }
+        });
+
         getInfoByIdApi(id)
-            .then((response: any) => {
-                if (response?.code === 200) {
-                    setNowUserInfo(response.data);
+            .then((response: { code?: number; data?: userInfoType; message?: string }) => {
+                if (cancelled) {
                     return;
                 }
-                throw new Error(response?.message || "获取用户信息失败");
+                if (response?.code === 200) {
+                    setNowUserInfo(response.data ?? null);
+                    return;
+                }
+                throw new Error(response?.message || COMMON_TEXT.fetchUserInfoFailed);
             })
             .catch(() => {
-                setNowUserInfo(null);
+                if (!cancelled) {
+                    setNowUserInfo(null);
+                }
             })
             .finally(() => {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             });
-    }, [id, isSelfSpace, userInfo]);
 
-    const displayName = nowUserInfo?.nickname || nowUserInfo?.username || "游客";
-    const displayAccount = nowUserInfo?.username || "guest";
-    const avatarSrc = nowUserInfo?.avatar ? `${API_BASE_URL}${nowUserInfo.avatar}` : "";
-    const userLevel = nowUserInfo?.level ?? 0;
-    const originalCount = nowUserInfo?.originalCount ?? 0;
+        return () => {
+            cancelled = true;
+        };
+    }, [id, isSelfSpace]);
+
+    const resolvedUserInfo = !id || isSelfSpace ? userInfo ?? null : nowUserInfo;
+
+    const displayName = resolvedUserInfo?.nickname || resolvedUserInfo?.username || COMMON_TEXT.guestDisplayName;
+    const displayAccount = resolvedUserInfo?.username || COMMON_TEXT.guestAccount;
+    const avatarSrc = resolvedUserInfo?.avatar ? `${API_BASE_URL}${resolvedUserInfo.avatar}` : "";
+    const userLevel = resolvedUserInfo?.level ?? 0;
+    const originalCount = resolvedUserInfo?.originalCount ?? 0;
 
     const joinDate = useMemo(() => {
-        const sourceValue = nowUserInfo?.createTime;
+        const sourceValue = resolvedUserInfo?.createTime;
         if (!sourceValue) {
             return "--";
         }
@@ -55,13 +74,13 @@ const useUserSpace = () => {
             return String(sourceValue).slice(0, 10);
         }
         return date.toISOString().slice(0, 10);
-    }, [nowUserInfo]);
+    }, [resolvedUserInfo]);
 
     const stats = [
-        { label: "总访问量", value: nowUserInfo?.visitCount ?? 0 },
-        { label: "原创", value: nowUserInfo?.originalCount ?? 0 },
-        { label: "粉丝", value: nowUserInfo?.fansCount ?? 0 },
-        { label: "关注", value: nowUserInfo?.followCount ?? 0 },
+        { label: USER_SPACE_TEXT.visitCount, value: resolvedUserInfo?.visitCount ?? 0 },
+        { label: USER_SPACE_TEXT.original, value: resolvedUserInfo?.originalCount ?? 0 },
+        { label: USER_SPACE_TEXT.fans, value: resolvedUserInfo?.fansCount ?? 0 },
+        { label: USER_SPACE_TEXT.follow, value: resolvedUserInfo?.followCount ?? 0 },
     ];
 
     const goUserSetting = () => {
@@ -74,7 +93,7 @@ const useUserSpace = () => {
         isSelfSpace,
         showSettingButton: isSelfSpace,
         loading,
-        nowUserInfo,
+        nowUserInfo: resolvedUserInfo,
         displayName,
         displayAccount,
         avatarSrc,

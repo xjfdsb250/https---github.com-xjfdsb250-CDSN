@@ -1,7 +1,9 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
-import type { loginByPasswordType, loginByEmailType, ApiResponse } from "@/type";
 import { loginApi, getUserInfoApi, sendEmailCodeApi, registerApi } from "@/apis/user";
+import { AUTH_TEXT, COMMON_TEXT } from "@/constants";
+import type { AppDispatch } from "@/store";
+import type { loginByPasswordType, loginByEmailType, ApiResponse } from "@/type";
+import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
+import { createSlice } from "@reduxjs/toolkit";
 import { message } from "antd";
 
 const userSlice = createSlice({
@@ -32,57 +34,56 @@ const { setToken, setUserInfo, clearUserInfo } = userSlice.actions;
 const userReducer = userSlice.reducer;
 
 const fetchLogin = (loginForm: loginByPasswordType) => {
-    return async (dispatch: any) => {
+    return async (dispatch: AppDispatch) => {
         const res = await loginApi(loginForm) as ApiResponse<{ token: string; tokenType: string }>;
         if (res.code === 200) {
             dispatch(setToken({
                 token: res.data?.token,
                 tokenType: res.data?.tokenType,
             }));
-            message.success(res.message || "登录成功");
+            message.success(res.message || AUTH_TEXT.loginSuccess);
         } else {
-            throw new Error(res.message || "登录失败");
+            throw new Error(res.message || AUTH_TEXT.loginFailed);
         }
-    }
-}
+    };
+};
 
 const fetchResgister = (registerForm: loginByEmailType) => {
-    return async (dispatch: any) => {
+    return async (dispatch: AppDispatch) => {
         const res = await registerApi(registerForm) as ApiResponse<{ token: string; tokenType: string }>;
         if (res.code === 200) {
             dispatch(setToken({
                 token: res.data?.token,
                 tokenType: res.data?.tokenType,
             }));
-            message.success(res.message || "注册成功");
+            message.success(res.message || AUTH_TEXT.registerSuccess);
         } else {
-            throw new Error(res.message || "注册失败");
+            throw new Error(res.message || AUTH_TEXT.registerFailed);
         }
-    }
-}
+    };
+};
 
 const fetchUserInfo = () => {
-    return async (dispatch: any) => {
-        const res = await getUserInfoApi() as ApiResponse<any>;
+    return async (dispatch: AppDispatch) => {
+        const res = await getUserInfoApi() as ApiResponse<unknown>;
         if (res.code === 200) {
             dispatch(setUserInfo(res.data));
         } else {
-            throw new Error(res.message || "获取用户信息失败");
+            throw new Error(res.message || COMMON_TEXT.fetchUserInfoFailed);
         }
-    }
-}
+    };
+};
 
 const sendSms = (loginForm: loginByEmailType) => {
-    const email = { "email": loginForm.email };
+    const email = { email: loginForm.email };
     return async () => {
-        const res = await sendEmailCodeApi(email) as ApiResponse<any>;
+        const res = await sendEmailCodeApi(email) as ApiResponse<unknown>;
         if (res.code === 200) {
             return true;
         }
         return false;
-
-    }
-}
+    };
+};
 
 export { setToken, setUserInfo, clearUserInfo, fetchLogin, fetchUserInfo, sendSms, fetchResgister };
 

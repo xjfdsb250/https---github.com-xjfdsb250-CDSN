@@ -1,7 +1,8 @@
-import { Modal, Button } from "antd";
-import useLogin from "@/hooks/loginHooks/useLoginModal";
 import LoginForm from "@/components/loginComponents/LoginForm";
+import useLogin from "@/hooks/loginHooks/useLoginModal";
+import { AUTH_TEXT } from "@/constants";
 import type { loginByPasswordType, loginByEmailType } from "@/type";
+import { Button, Modal } from "antd";
 import { useEffect, type ReactNode } from "react";
 import "./index.scss";
 
@@ -20,33 +21,34 @@ const LoginWindow = ({ trigger }: { trigger?: ReactNode }) => {
         };
     }, [showModal]);
 
-    return (<>
-        {trigger ? (
-            <span onClick={showModal}>{trigger}</span>
-        ) : (
-            <Button type="primary" onClick={showModal}>
-                登录
-            </Button>
-        )}
-        <Modal
-            open={isModalOpen}
-            footer={null}
-            centered={true}
-            onCancel={handleCancel}
-            destroyOnHidden
-            maskClosable={!isSubmitting}
-            closable={!isSubmitting}
-            keyboard={!isSubmitting}
-        >
-            <LoginForm
-                isSubmitting={isSubmitting}
-                onSuccess={(values: loginByPasswordType | loginByEmailType) => {
-                    handleOk(values);
-                }}
-            />
-        </Modal>
-    </>)
-
-}
+    return (
+        <>
+            {trigger ? (
+                <span onClick={showModal}>{trigger}</span>
+            ) : (
+                <Button type="primary" onClick={showModal}>
+                    {AUTH_TEXT.loginButton}
+                </Button>
+            )}
+            <Modal
+                open={isModalOpen}
+                footer={null}
+                centered={true}
+                onCancel={handleCancel}
+                destroyOnHidden
+                maskClosable={!isSubmitting}
+                closable={!isSubmitting}
+                keyboard={!isSubmitting}
+            >
+                <LoginForm
+                    isSubmitting={isSubmitting}
+                    onSuccess={(values: loginByPasswordType | loginByEmailType) => {
+                        handleOk(values);
+                    }}
+                />
+            </Modal>
+        </>
+    );
+};
 
 export default LoginWindow;

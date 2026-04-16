@@ -1,13 +1,14 @@
-import "./index.scss";
+import type { RootState } from "@/store";
+import type { cardItemType } from "@/type";
 import { homeColumns } from "@/pages/Home/cards";
 import { homeCardRegistry } from "@/pages/Home/cards/registry";
 import { useSelector } from "react-redux";
-import type { cardItemType } from "@/type";
+import "./index.scss";
 
 function Home() {
-    const { items } = useSelector((state: any) => state.homeDashboard);
+    const { items } = useSelector((state: RootState) => state.homeDashboard);
 
-    return (<>
+    return (
         <div className="home-masonry">
             {homeColumns.map((column) => (
                 <div
@@ -24,7 +25,7 @@ function Home() {
                 </div>
             ))}
         </div>
-    </>)
+    );
 }
 
 export default Home;

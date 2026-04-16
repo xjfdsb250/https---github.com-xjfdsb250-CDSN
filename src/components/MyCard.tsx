@@ -1,7 +1,8 @@
+import { CARD_TEXT } from "@/constants";
+import type { MyCardProps } from "@/type";
 import { DownOutlined, UpOutlined } from "@ant-design/icons";
 import { Button, Card } from "antd";
 import { useState } from "react";
-import type { MyCardProps } from "@/type";
 import "./MyCard.scss";
 
 function MyCard(props: MyCardProps) {
@@ -14,7 +15,7 @@ function MyCard(props: MyCardProps) {
             size="small"
             className="my-card-toggle-btn"
             icon={isCollapsed ? <DownOutlined /> : <UpOutlined />}
-            aria-label={isCollapsed ? "展开" : "收起"}
+            aria-label={isCollapsed ? CARD_TEXT.expand : CARD_TEXT.collapse}
             onClick={(event) => {
                 event.stopPropagation();
                 setIsCollapsed((previous) => !previous);
@@ -24,7 +25,7 @@ function MyCard(props: MyCardProps) {
 
     const hasMeta = Boolean(props.meta);
 
-    return (<>
+    return (
         <Card
             size={props.size ?? "small"}
             title={props.title}
@@ -39,7 +40,7 @@ function MyCard(props: MyCardProps) {
                 {props.content}
             </div>
         </Card>
-    </>)
+    );
 }
 
 export default MyCard;

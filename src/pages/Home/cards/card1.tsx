@@ -1,3 +1,4 @@
+import { COMMON_TEXT, HOME_TEXT } from "@/constants";
 import type { cardItemType } from "@/type";
 
 const card1: cardItemType = {
@@ -11,13 +12,13 @@ const card1: cardItemType = {
             <div style={{ display: "flex", alignItems: "center" }}>
                 <img
                     src="https://joeschmoe.io/api/v1/random"
-                    alt="avatar"
+                    alt={COMMON_TEXT.avatarAlt}
                     style={{ width: 30, height: 30, borderRadius: "50%", marginRight: 8 }}
                 />
-                <span>Card 1</span>
+                <span>{HOME_TEXT.card1Title}</span>
             </div>
         ),
-        content: "Content of card 1",
+        content: HOME_TEXT.card1Content,
         style: {
             height: "100%",
             minHeight: "50vh",
