@@ -22,7 +22,7 @@ export type updateProfileType = {
 }
 
 export type updatePasswordType = {
-    oldPassword: string;
+    oldPassword?: string;
     newPassword: string;
 }
 

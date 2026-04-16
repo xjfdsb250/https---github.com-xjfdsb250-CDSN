@@ -22,7 +22,7 @@ function SecuritySetting() {
 
     const onSubmit = async (values: SecurityFormValues) => {
         const success = await changePassword({
-            oldPassword: values.oldPassword,
+            oldPassword: values.oldPassword?.trim() || "",
             newPassword: values.newPassword,
         });
 
@@ -78,7 +78,6 @@ function SecuritySetting() {
                         className="settings-security-form-item"
                         label={SECURITY_TEXT.oldPasswordLabel}
                         name="oldPassword"
-                        rules={[{ required: true, whitespace: true, message: SECURITY_TEXT.oldPasswordRequired }]}
                     >
                         <Input.Password placeholder={SECURITY_TEXT.oldPasswordPlaceholder} />
                     </Form.Item>
