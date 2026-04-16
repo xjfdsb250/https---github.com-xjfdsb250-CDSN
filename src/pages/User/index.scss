@@ -22,8 +22,11 @@
         display: flex;
         padding: 0 22px 0;
         position: relative;
+        min-height: 48px;
 
         .user-avatar-wrap {
+            top: 0;
+            left: 22px;
             transform: translateY(-50%);
             position: absolute;
 
@@ -42,10 +45,9 @@
 
         .user-right-action {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: flex-end;
             min-width: 120px;
-            padding-top: 18px;
             margin-left: auto;
         }
 
@@ -128,6 +130,15 @@
 
         .user-message-count {
             font-weight: 600;
+        }
+
+        &:hover {
+            background: #f5937b;
+            color: #fff4f0;
+
+            .user-message-count {
+                color: #fff4f0;
+            }
         }
     }
 
