@@ -1,3 +1,4 @@
+import { getGuestMessagesNumApi } from "@/apis";
 import { getInfoByIdApi } from "@/apis/user";
 import { API_BASE_URL, COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
 import type { userInfoType } from "@/type";
@@ -5,12 +6,26 @@ import { useUserInfo } from "@/utils/modules/user";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+const getNumberValue = (value: unknown): number | undefined => {
+    if (typeof value === "number" && Number.isFinite(value)) {
+        return value;
+    }
+
+    if (typeof value === "string" && value.trim()) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : undefined;
+    }
+
+    return undefined;
+};
+
 const useUserSpace = () => {
     const navigate = useNavigate();
     const { id } = useParams();
     const { userId, userInfo } = useUserInfo();
     const [loading, setLoading] = useState(false);
     const [nowUserInfo, setNowUserInfo] = useState<userInfoType | null>(userInfo ?? null);
+    const [guestMessageCount, setGuestMessageCount] = useState(0);
 
     const normalizedUserId = userId ? String(userId) : "";
     const normalizedRouteId = id ? String(id) : "";
@@ -57,6 +72,43 @@ const useUserSpace = () => {
     }, [id, isSelfSpace]);
 
     const resolvedUserInfo = !id || isSelfSpace ? userInfo ?? null : nowUserInfo;
+    const resolvedProfileUserId = getNumberValue(resolvedUserInfo?.userId ?? normalizedRouteId);
+
+    useEffect(() => {
+        if (!resolvedProfileUserId) {
+            return;
+        }
+
+        let cancelled = false;
+
+        getGuestMessagesNumApi(resolvedProfileUserId)
+            .then((response: { code?: number; data?: unknown }) => {
+                if (cancelled || response?.code !== 200) {
+                    return;
+                }
+
+                const rawData = response.data;
+                const count =
+                    getNumberValue(rawData)
+                    ?? (rawData && typeof rawData === "object"
+                        ? getNumberValue((rawData as Record<string, unknown>).count
+                            ?? (rawData as Record<string, unknown>).total
+                            ?? (rawData as Record<string, unknown>).messageCount)
+                        : undefined)
+                    ?? 0;
+
+                setGuestMessageCount(count);
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setGuestMessageCount(0);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [resolvedProfileUserId]);
 
     const displayName = resolvedUserInfo?.nickname || resolvedUserInfo?.username || COMMON_TEXT.guestDisplayName;
     const displayAccount = resolvedUserInfo?.username || COMMON_TEXT.guestAccount;
@@ -87,6 +139,10 @@ const useUserSpace = () => {
         navigate("/user/settings/profile");
     };
 
+    const goGuestBook = () => {
+        navigate(`/user/guestbook/${normalizedRouteId}`);
+    };
+
     return {
         id: normalizedRouteId,
         userId: normalizedUserId,
@@ -101,7 +157,9 @@ const useUserSpace = () => {
         stats,
         userLevel,
         originalCount,
+        guestMessageCount: resolvedProfileUserId ? guestMessageCount : 0,
         goUserSetting,
+        goGuestBook,
     };
 };
 

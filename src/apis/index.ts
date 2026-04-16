@@ -7,6 +7,18 @@ import {
     updateProfileApi, updatePasswordApi,
     uploadAvatarApi, setDefaultAvatarApi, getDefaultAvatarsApi, getAvatarHistoryByIdApi, setHistoryAvatarApi
 } from "./settings";
+import {
+    publishGuestBookMessageApi,
+    getGuestBookMessagesByPageApi,
+    getMessagesReplyByPageApi,
+    getGuestMessageDetailApi,
+    getGuestMessagesNumApi
+} from "./guestBook";
+
+
+export {
+    publishGuestBookMessageApi, getGuestBookMessagesByPageApi, getMessagesReplyByPageApi, getGuestMessageDetailApi, getGuestMessagesNumApi
+}
 
 export {
     loginApi,
@@ -21,5 +33,5 @@ export {
     setDefaultAvatarApi,
     getDefaultAvatarsApi,
     getAvatarHistoryByIdApi,
-    setHistoryAvatarApi
+    setHistoryAvatarApi,
 };

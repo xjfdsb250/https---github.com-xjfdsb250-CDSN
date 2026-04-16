@@ -14,7 +14,9 @@ function User() {
         showSettingButton,
         userLevel,
         originalCount,
+        guestMessageCount,
         goUserSetting,
+        goGuestBook,
     } = useUserSpace();
 
 
@@ -56,10 +58,10 @@ function User() {
 
                     <div className="user-join-time">加入时间：{joinDate}</div>
                 </div>
-                <button type="button" className="user-message-board">
+                <button type="button" className="user-message-board" onClick={goGuestBook}>
                     <MessageOutlined />
                     <span style={{ fontWeight: "bold" }}>留言板</span>
-                    <span className="user-message-count">0</span>
+                    <span className="user-message-count">{guestMessageCount}</span>
                     <span style={{ fontWeight: "bold" }}>条</span>
                 </button>
             </div>

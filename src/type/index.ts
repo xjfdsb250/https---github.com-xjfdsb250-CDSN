@@ -9,6 +9,8 @@ import type { userInfoType, updateProfileType, updatePasswordType, AvatarTabKey,
 
 import type { ApiResponse } from "./modules/apiType";
 
+import type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage } from "./modules/guestBookType";
+
 export type { ApiResponse };
 export type { AvatarTabKey, AvatarSelection };
 export type { userInfoType, updateProfileType, updatePasswordType };
@@ -16,3 +18,5 @@ export type { userInfoType, updateProfileType, updatePasswordType };
 export type { cardItemType, MyCardProps, HomeCardColumn, HomeCardComponentType };
 
 export type { loginByPasswordType, loginByEmailType, emailType };
+
+export type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage };
