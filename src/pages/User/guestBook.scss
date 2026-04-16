@@ -5,6 +5,29 @@
     --guest-book-text: #233043;
     --guest-book-subtle: #9aa5b5;
     --guest-book-border: #ebedf3;
+    --guest-book-reply-body: #4e5a6d;
+    --guest-book-reply-action: #9aa5b5;
+    --guest-book-reply-action-hover: #ff7b4b;
+    --guest-book-reply-action-active: #ff6f61;
+    --guest-book-reply-composer-bg: rgba(255, 152, 109, 0.08);
+    --guest-book-reply-composer-border: rgba(255, 152, 109, 0.18);
+    --guest-book-reply-input-bg: #fff;
+    --guest-book-reply-input-border: #d9d9d9;
+    --guest-book-reply-input-text: #233043;
+    --comment-thread-body-color: #465264;
+    --comment-thread-item-background-gradient: linear-gradient(135deg, rgba(255, 152, 109, 0.08) 0%, rgba(255, 255, 255, 0.96) 45%);
+    --comment-thread-action-color: #9aa5b5;
+    --comment-thread-action-hover-color: #ff7b4b;
+    --comment-thread-action-active-color: #ff6f61;
+    --comment-thread-toggle-color: #fb7f53;
+    --comment-thread-toggle-hover-color: #e76638;
+    --comment-thread-reply-wrap-background: var(--guest-book-cream);
+    --comment-thread-reply-wrap-border: rgba(255, 152, 109, 0.16);
+    --comment-thread-composer-background: rgba(255, 152, 109, 0.08);
+    --comment-thread-composer-border-color: rgba(255, 152, 109, 0.18);
+    --comment-thread-input-background: #fff;
+    --comment-thread-input-border-color: #d9d9d9;
+    --comment-thread-input-text-color: #233043;
     padding: 18px 0 28px;
     color: var(--guest-book-text);
     display: flex;
@@ -127,317 +150,6 @@
     .guest-book-list-card {
         min-height: 320px;
     }
-
-    .guest-book-message-list {
-        padding: 14px 34px 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
-
-    .guest-book-message-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 16px;
-        padding: 16px 20px;
-        border: 1px solid var(--guest-book-border);
-        border-radius: 16px;
-        background:
-            linear-gradient(135deg, rgba(255, 152, 109, 0.08) 0%, rgba(255, 255, 255, 0.96) 45%),
-            #fff;
-    }
-
-    .guest-book-message-avatar {
-        flex: 0 0 auto;
-
-        .ant-avatar {
-            background: linear-gradient(135deg, #ffd5c1 0%, #ffad87 100%);
-            color: #9a4022;
-            font-weight: 700;
-        }
-    }
-
-    .guest-book-message-content {
-        flex: 1;
-        min-width: 0;
-
-        p {
-            margin: 6px 0 0;
-            color: #465264;
-            font-size: 15px;
-            line-height: 1.75;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-    }
-
-    .guest-book-reply-panel {
-        margin-top: 14px;
-    }
-
-    .guest-book-reply-list-collapse,
-    .guest-book-reply-composer-collapse {
-        display: grid;
-        grid-template-rows: 0fr;
-        opacity: 0;
-        transform: translateY(-8px);
-        pointer-events: none;
-        transition:
-            grid-template-rows 240ms ease,
-            opacity 220ms ease,
-            transform 220ms ease,
-            margin-top 240ms ease;
-
-        &.is-open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-    }
-
-    .guest-book-reply-list-collapse {
-        margin-top: 0;
-
-        &.is-open {
-            margin-top: 14px;
-        }
-    }
-
-    .guest-book-reply-list-collapse-inner,
-    .guest-book-reply-composer-collapse-inner {
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    .guest-book-reply-composer-collapse {
-        margin-top: 0;
-
-        &.is-open {
-            margin-top: 14px;
-        }
-    }
-
-    .guest-book-reply-composer-collapse-nested {
-        &.is-open {
-            margin-top: 12px;
-        }
-    }
-
-    .guest-book-reply-toggle {
-        border: 0;
-        padding: 0;
-        background: transparent;
-        color: #fb7f53;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: color 160ms ease;
-
-        &:hover {
-            color: #e76638;
-        }
-    }
-
-    .guest-book-reply-list-wrap {
-        padding: 16px 18px;
-        border-radius: 14px;
-        background: var(--guest-book-cream);
-        border: 1px solid rgba(255, 152, 109, 0.16);
-    }
-
-    .guest-book-reply-list {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
-
-    .guest-book-reply-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-    }
-
-    .guest-book-reply-content {
-        flex: 1;
-        min-width: 0;
-
-        p {
-            margin: 6px 0 0;
-            color: #4e5a6d;
-            font-size: 14px;
-            line-height: 1.7;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-    }
-
-    .guest-book-reply-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 12px;
-        align-items: baseline;
-        justify-content: space-between;
-
-        strong {
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        span {
-            font-size: 12px;
-            color: var(--guest-book-subtle);
-        }
-    }
-
-    .guest-book-reply-meta-main {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 12px;
-        align-items: baseline;
-    }
-
-    .guest-book-reply-actions {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin-left: auto;
-    }
-
-    .guest-book-reply-empty {
-        .ant-empty {
-            margin-block: 8px 0;
-        }
-
-        .ant-empty-description {
-            font-size: 13px;
-        }
-    }
-
-    .guest-book-pagination,
-    .guest-book-reply-pagination {
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    .guest-book-pagination {
-        padding: 0 34px 24px;
-    }
-
-    .guest-book-reply-pagination {
-        margin-top: 14px;
-    }
-
-    .guest-book-message-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px 14px;
-        align-items: baseline;
-        justify-content: space-between;
-
-        .guest-book-message-meta-main {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 14px;
-            align-items: baseline;
-        }
-
-        strong {
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        span {
-            font-size: 13px;
-            color: var(--guest-book-subtle);
-        }
-    }
-
-    .guest-book-message-actions {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin-left: auto;
-    }
-
-    .guest-book-message-action {
-        border: 0;
-        background: transparent;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: #9aa5b5;
-        font-size: 13px;
-        cursor: pointer;
-        transition: color 160ms ease, transform 160ms ease;
-
-        &:hover:not(:disabled) {
-            color: #ff7b4b;
-            transform: translateY(-1px);
-        }
-
-        &:disabled {
-            cursor: not-allowed;
-            opacity: 0.65;
-        }
-
-        &.is-active {
-            color: #ff6f61;
-        }
-
-        .anticon {
-            font-size: 15px;
-        }
-    }
-
-    .guest-book-message-action-sm {
-        font-size: 12px;
-        gap: 5px;
-
-        .anticon {
-            font-size: 14px;
-        }
-    }
-
-    .guest-book-reply-composer {
-        padding: 14px;
-        border-radius: 14px;
-        background: rgba(255, 152, 109, 0.08);
-        border: 1px solid rgba(255, 152, 109, 0.18);
-
-        .ant-input {
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 14px;
-        }
-    }
-
-    .guest-book-reply-composer-nested {
-        margin-left: 2px;
-        padding: 12px;
-    }
-
-    .guest-book-reply-composer-actions {
-        margin-top: 10px;
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    .guest-book-empty {
-        min-height: 290px;
-        display: grid;
-        place-items: center;
-        padding: 20px;
-
-        .ant-empty-description {
-            color: #b0bccd;
-            font-size: 15px;
-        }
-    }
 }
 
 :root[data-theme="dark"] .guest-book-page {
@@ -445,6 +157,29 @@
     --guest-book-text: #edf2f7;
     --guest-book-subtle: #97a4b8;
     --guest-book-border: #2b3648;
+    --guest-book-reply-body: #d6dde8;
+    --guest-book-reply-action: #94a3b8;
+    --guest-book-reply-action-hover: #ffab85;
+    --guest-book-reply-action-active: #ff9b7a;
+    --guest-book-reply-composer-bg: rgba(255, 255, 255, 0.04);
+    --guest-book-reply-composer-border: rgba(255, 152, 109, 0.2);
+    --guest-book-reply-input-bg: #0f1724;
+    --guest-book-reply-input-border: #314056;
+    --guest-book-reply-input-text: #edf2f7;
+    --comment-thread-body-color: #d2d9e4;
+    --comment-thread-item-background-gradient: linear-gradient(135deg, rgba(255, 152, 109, 0.12) 0%, rgba(22, 31, 47, 0.98) 48%);
+    --comment-thread-action-color: #94a3b8;
+    --comment-thread-action-hover-color: #ffab85;
+    --comment-thread-action-active-color: #ff9b7a;
+    --comment-thread-toggle-color: #ffab85;
+    --comment-thread-toggle-hover-color: #ffc2a5;
+    --comment-thread-reply-wrap-background: rgba(255, 255, 255, 0.03);
+    --comment-thread-reply-wrap-border: rgba(255, 152, 109, 0.18);
+    --comment-thread-composer-background: rgba(255, 255, 255, 0.04);
+    --comment-thread-composer-border-color: rgba(255, 152, 109, 0.2);
+    --comment-thread-input-background: #0f1724;
+    --comment-thread-input-border-color: #314056;
+    --comment-thread-input-text-color: #edf2f7;
 
     .guest-book-hero-card,
     .guest-book-card {
@@ -466,69 +201,6 @@
         border-color: #314056;
         color: #edf2f7;
     }
-
-    .guest-book-message-item {
-        background:
-            linear-gradient(135deg, rgba(255, 152, 109, 0.12) 0%, rgba(22, 31, 47, 0.98) 48%),
-            #161f2f;
-    }
-
-    .guest-book-message-content p {
-        color: #d2d9e4;
-    }
-
-    .guest-book-reply-toggle {
-        color: #ffab85;
-
-        &:hover {
-            color: #ffc2a5;
-        }
-    }
-
-    .guest-book-reply-list-wrap {
-        background: rgba(255, 255, 255, 0.03);
-        border-color: rgba(255, 152, 109, 0.18);
-    }
-
-    .guest-book-reply-content p {
-        color: #d6dde8;
-    }
-
-    .guest-book-reply-meta strong,
-    .guest-book-reply-meta span {
-        color: inherit;
-    }
-
-    .guest-book-reply-meta span {
-        color: var(--guest-book-subtle);
-    }
-
-    .guest-book-message-action {
-        color: #94a3b8;
-
-        &:hover:not(:disabled) {
-            color: #ffab85;
-        }
-
-        &.is-active {
-            color: #ff9b7a;
-        }
-    }
-
-    .guest-book-reply-composer {
-        background: rgba(255, 255, 255, 0.04);
-        border-color: rgba(255, 152, 109, 0.2);
-
-        .ant-input {
-            background: #0f1724;
-            border-color: #314056;
-            color: #edf2f7;
-        }
-    }
-
-    .guest-book-empty .ant-empty-description {
-        color: #94a3b8;
-    }
 }
 
 @media (max-width: 768px) {
@@ -547,17 +219,6 @@
             padding: 22px 20px 0;
         }
 
-        .guest-book-editor-body,
-        .guest-book-message-list {
-            padding-left: 20px;
-            padding-right: 20px;
-        }
-
-        .guest-book-pagination {
-            padding-left: 20px;
-            padding-right: 20px;
-        }
-
         .guest-book-editor-actions {
             flex-direction: column;
             align-items: stretch;
@@ -567,35 +228,9 @@
             }
         }
 
-        .guest-book-message-item {
-            padding: 16px;
-        }
-
         .guest-book-list-header {
             flex-direction: column;
             align-items: flex-start;
-        }
-
-        .guest-book-message-meta {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .guest-book-message-actions {
-            margin-left: 0;
-        }
-
-        .guest-book-reply-meta {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .guest-book-reply-actions {
-            margin-left: 0;
-        }
-
-        .guest-book-reply-list-wrap {
-            padding: 14px;
         }
     }
 }
