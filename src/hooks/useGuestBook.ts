@@ -1,4 +1,10 @@
-import { getGuestBookMessagesByPageApi, getMessagesReplyByPageApi, publishGuestBookMessageApi } from "@/apis";
+import {
+    getGuestBookMessagesByPageApi,
+    getMessagesReplyByPageApi,
+    publishGuestBookMessageApi,
+    setMessageLikedApi,
+    setMessageUnlikedApi,
+} from "@/apis";
 import { getInfoByIdApi } from "@/apis/user";
 import { API_BASE_URL, COMMON_TEXT, GUEST_BOOK_TEXT } from "@/constants";
 import type { ApiResponse, GuestBookMessage, GuestBookPageResult, GuestBookReply, userInfoType } from "@/type";
@@ -247,6 +253,10 @@ const useGuestBook = () => {
         createEmptyPageResult<GuestBookMessage>(GUEST_BOOK_TEXT.pageSize)
     );
     const [replyStateMap, setReplyStateMap] = useState<Record<number, ReplyPanelState>>({});
+    const [messageLikeLoadingMap, setMessageLikeLoadingMap] = useState<Record<number, boolean>>({});
+    const [replyDraftMap, setReplyDraftMap] = useState<Record<number, string>>({});
+    const [replyComposerOpenMap, setReplyComposerOpenMap] = useState<Record<number, boolean>>({});
+    const [replySubmittingMap, setReplySubmittingMap] = useState<Record<number, boolean>>({});
 
     const normalizedUserId = userId ? String(userId) : "";
     const normalizedRouteId = id ? String(id) : "";
@@ -333,8 +343,24 @@ const useGuestBook = () => {
         return messagePageState.items;
     }, [messagePageState.items]);
 
+    const updateMessageItem = useCallback((messageId: number, updater: (currentMessage: GuestBookMessage) => GuestBookMessage) => {
+        setMessagePageState((currentState) => ({
+            ...currentState,
+            items: currentState.items.map((currentMessage) => (
+                currentMessage.id === messageId ? updater(currentMessage) : currentMessage
+            )),
+        }));
+    }, []);
+
     const updateDraft = (value: string) => {
         setDraft(value);
+    };
+
+    const updateReplyDraft = (messageId: number, value: string) => {
+        setReplyDraftMap((currentMap) => ({
+            ...currentMap,
+            [messageId]: value,
+        }));
     };
 
     const submitMessage = async () => {
@@ -415,6 +441,116 @@ const useGuestBook = () => {
         }
     };
 
+    const toggleMessageLike = async (messageId: number) => {
+        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+
+        if (!currentMessage || messageLikeLoadingMap[messageId]) {
+            return;
+        }
+
+        setMessageLikeLoadingMap((currentMap) => ({
+            ...currentMap,
+            [messageId]: true,
+        }));
+
+        try {
+            const response = currentMessage.likedByMe
+                ? await setMessageUnlikedApi(messageId) as ApiResponse<unknown>
+                : await setMessageLikedApi(messageId) as ApiResponse<unknown>;
+
+            if (response?.code !== 200) {
+                throw new Error(
+                    response?.message || (currentMessage.likedByMe ? GUEST_BOOK_TEXT.unlikeFailed : GUEST_BOOK_TEXT.likeFailed)
+                );
+            }
+
+            updateMessageItem(messageId, (message) => ({
+                ...message,
+                likedByMe: !message.likedByMe,
+                likeCount: Math.max(0, message.likeCount + (message.likedByMe ? -1 : 1)),
+            }));
+        } catch (error) {
+            message.error(
+                error instanceof Error
+                    ? error.message
+                    : currentMessage.likedByMe
+                        ? GUEST_BOOK_TEXT.unlikeFailed
+                        : GUEST_BOOK_TEXT.likeFailed
+            );
+        } finally {
+            setMessageLikeLoadingMap((currentMap) => ({
+                ...currentMap,
+                [messageId]: false,
+            }));
+        }
+    };
+
+    const toggleReplyComposer = async (messageId: number) => {
+        const nextOpen = !replyComposerOpenMap[messageId];
+
+        setReplyComposerOpenMap((currentMap) => ({
+            ...currentMap,
+            [messageId]: nextOpen,
+        }));
+
+        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+        if (nextOpen && currentMessage && currentMessage.replyCount > 0 && !replyStateMap[messageId]?.loaded) {
+            await loadReplies(messageId);
+        }
+    };
+
+    const submitReply = async (messageId: number) => {
+        const draftValue = replyDraftMap[messageId] ?? "";
+
+        if (!boardOwnerId || !draftValue.trim() || replySubmittingMap[messageId]) {
+            return false;
+        }
+
+        setReplySubmittingMap((currentMap) => ({
+            ...currentMap,
+            [messageId]: true,
+        }));
+
+        try {
+            const response = await publishGuestBookMessageApi({
+                boardOwnerId,
+                parentId: messageId,
+                content: draftValue.trim(),
+            }) as ApiResponse<unknown>;
+
+            if (response?.code !== 200) {
+                throw new Error(response?.message || GUEST_BOOK_TEXT.replyPublishFailed);
+            }
+
+            setReplyDraftMap((currentMap) => ({
+                ...currentMap,
+                [messageId]: "",
+            }));
+
+            setReplyComposerOpenMap((currentMap) => ({
+                ...currentMap,
+                [messageId]: false,
+            }));
+
+            updateMessageItem(messageId, (currentMessage) => ({
+                ...currentMessage,
+                replyCount: currentMessage.replyCount + 1,
+            }));
+
+            message.success(GUEST_BOOK_TEXT.replyPublishSuccess);
+            await loadReplies(messageId, DEFAULT_REPLY_PAGE, replyStateMap[messageId]?.size || GUEST_BOOK_TEXT.replyPageSize);
+            return true;
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : GUEST_BOOK_TEXT.replyPublishFailed);
+            return false;
+        } finally {
+            setReplySubmittingMap((currentMap) => ({
+                ...currentMap,
+                [messageId]: false,
+            }));
+        }
+    };
+
     const toggleReplies = async (messageId: number) => {
         const currentState = replyStateMap[messageId];
 
@@ -477,9 +613,17 @@ const useGuestBook = () => {
         messagePageSize: messagePageState.size,
         messageTotal: messagePageState.total,
         replyStateMap,
+        messageLikeLoadingMap,
+        replyDraftMap,
+        replyComposerOpenMap,
+        replySubmittingMap,
         currentUserAvatar: avatarSrc,
         updateDraft,
+        updateReplyDraft,
         submitMessage,
+        toggleMessageLike,
+        toggleReplyComposer,
+        submitReply,
         toggleReplies,
         changeMessagePage,
         changeReplyPage,

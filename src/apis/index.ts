@@ -12,13 +12,23 @@ import {
     getGuestBookMessagesByPageApi,
     getMessagesReplyByPageApi,
     getGuestMessageDetailApi,
-    getGuestMessagesNumApi
+    getGuestMessagesNumApi,
+    setMessageLikedApi,
+    setMessageUnlikedApi,
+    deleteGuestMessageApi,
 } from "./guestBook";
 
 
 export {
-    publishGuestBookMessageApi, getGuestBookMessagesByPageApi, getMessagesReplyByPageApi, getGuestMessageDetailApi, getGuestMessagesNumApi
-}
+    publishGuestBookMessageApi,
+    getGuestBookMessagesByPageApi,
+    getMessagesReplyByPageApi,
+    getGuestMessageDetailApi,
+    getGuestMessagesNumApi,
+    setMessageLikedApi,
+    setMessageUnlikedApi,
+    deleteGuestMessageApi,
+};
 
 export {
     loginApi,

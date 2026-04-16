@@ -44,3 +44,24 @@ export const getGuestMessagesNumApi = (boardOwnerId: number) => {
         url: `/board/${boardOwnerId}/messages/count`,
     });
 }
+
+export const setMessageLikedApi = (messageId: number) => {
+    return request({
+        method: "post",
+        url: `/board/messages/${messageId}/like`
+    });
+};
+
+export const setMessageUnlikedApi = (messageId: number) => {
+    return request({
+        method: "delete",
+        url: `/board/messages/${messageId}/like`
+    });
+}
+
+export const deleteGuestMessageApi = (messageId: number) => {
+    return request({
+        method: "delete",
+        url: `/board/messages/${messageId}`,
+    });
+};

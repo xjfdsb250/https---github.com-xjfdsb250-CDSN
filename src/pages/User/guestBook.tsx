@@ -1,6 +1,6 @@
 import { GUEST_BOOK_TEXT } from "@/constants";
 import useGuestBook from "@/hooks/useGuestBook";
-import { DownOutlined, LeftOutlined, MessageOutlined, UpOutlined } from "@ant-design/icons";
+import { CommentOutlined, DownOutlined, HeartFilled, HeartOutlined, LeftOutlined, MessageOutlined, UpOutlined } from "@ant-design/icons";
 import { Avatar, Button, Empty, Input, Pagination, Spin } from "antd";
 import "./guestBook.scss";
 
@@ -21,8 +21,16 @@ function GuestBook() {
         messagePageSize,
         messageTotal,
         replyStateMap,
+        messageLikeLoadingMap,
+        replyDraftMap,
+        replyComposerOpenMap,
+        replySubmittingMap,
         updateDraft,
+        updateReplyDraft,
         submitMessage,
+        toggleMessageLike,
+        toggleReplyComposer,
+        submitReply,
         toggleReplies,
         changeMessagePage,
         changeReplyPage,
@@ -76,6 +84,10 @@ function GuestBook() {
                                 {messages.map((item) => {
                                     const replyState = replyStateMap[item.id];
                                     const hasReplies = item.replyCount > 0;
+                                    const isReplyComposerOpen = Boolean(replyComposerOpenMap[item.id]);
+                                    const replyDraft = replyDraftMap[item.id] ?? "";
+                                    const replySubmitting = Boolean(replySubmittingMap[item.id]);
+                                    const messageLikeLoading = Boolean(messageLikeLoadingMap[item.id]);
 
                                     return (
                                         <article key={item.id} className="guest-book-message-item">
@@ -88,10 +100,56 @@ function GuestBook() {
                                             </div>
                                             <div className="guest-book-message-content">
                                                 <div className="guest-book-message-meta">
-                                                    <strong>{item.authorName}</strong>
-                                                    <span>{item.createdAt}</span>
+                                                    <div className="guest-book-message-meta-main">
+                                                        <strong>{item.authorName}</strong>
+                                                        <span>{item.createdAt}</span>
+                                                    </div>
+                                                    <div className="guest-book-message-actions">
+                                                        <button
+                                                            type="button"
+                                                            className={`guest-book-message-action${item.likedByMe ? " is-active" : ""}`}
+                                                            onClick={() => void toggleMessageLike(item.id)}
+                                                            disabled={messageLikeLoading}
+                                                            aria-label={item.likedByMe ? GUEST_BOOK_TEXT.unlikeLabel : GUEST_BOOK_TEXT.likeLabel}
+                                                        >
+                                                            {item.likedByMe ? <HeartFilled /> : <HeartOutlined />}
+                                                            <span>{item.likeCount}</span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={`guest-book-message-action${isReplyComposerOpen ? " is-active" : ""}`}
+                                                            onClick={() => void toggleReplyComposer(item.id)}
+                                                            aria-label={GUEST_BOOK_TEXT.commentLabel}
+                                                        >
+                                                            <CommentOutlined />
+                                                            <span>{item.replyCount}</span>
+                                                        </button>
+                                                    </div>
                                                 </div>
                                                 <p>{item.content}</p>
+
+                                                {isReplyComposerOpen ? (
+                                                    <div className="guest-book-reply-composer">
+                                                        <Input.TextArea
+                                                            value={replyDraft}
+                                                            onChange={(event) => updateReplyDraft(item.id, event.target.value)}
+                                                            placeholder={GUEST_BOOK_TEXT.replyPlaceholder}
+                                                            autoSize={{ minRows: 2, maxRows: 4 }}
+                                                            maxLength={maxLength}
+                                                        />
+                                                        <div className="guest-book-reply-composer-actions">
+                                                            <Button
+                                                                type="primary"
+                                                                size="small"
+                                                                onClick={() => void submitReply(item.id)}
+                                                                loading={replySubmitting}
+                                                                disabled={!replyDraft.trim()}
+                                                            >
+                                                                {replySubmitting ? GUEST_BOOK_TEXT.replyingButton : GUEST_BOOK_TEXT.replyButton}
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+                                                ) : null}
 
                                                 {hasReplies ? (
                                                     <div className="guest-book-reply-panel">

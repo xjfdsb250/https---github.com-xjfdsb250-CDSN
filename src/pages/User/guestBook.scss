@@ -273,6 +273,14 @@
         flex-wrap: wrap;
         gap: 10px 14px;
         align-items: baseline;
+        justify-content: space-between;
+
+        .guest-book-message-meta-main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            align-items: baseline;
+        }
 
         strong {
             font-size: 16px;
@@ -283,6 +291,64 @@
             font-size: 13px;
             color: var(--guest-book-subtle);
         }
+    }
+
+    .guest-book-message-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+    }
+
+    .guest-book-message-action {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #9aa5b5;
+        font-size: 13px;
+        cursor: pointer;
+        transition: color 160ms ease, transform 160ms ease;
+
+        &:hover:not(:disabled) {
+            color: #ff7b4b;
+            transform: translateY(-1px);
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+
+        &.is-active {
+            color: #ff6f61;
+        }
+
+        .anticon {
+            font-size: 15px;
+        }
+    }
+
+    .guest-book-reply-composer {
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(255, 152, 109, 0.08);
+        border: 1px solid rgba(255, 152, 109, 0.18);
+
+        .ant-input {
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+    }
+
+    .guest-book-reply-composer-actions {
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
     }
 
     .guest-book-empty {
@@ -352,6 +418,29 @@
         color: #d6dde8;
     }
 
+    .guest-book-message-action {
+        color: #94a3b8;
+
+        &:hover:not(:disabled) {
+            color: #ffab85;
+        }
+
+        &.is-active {
+            color: #ff9b7a;
+        }
+    }
+
+    .guest-book-reply-composer {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 152, 109, 0.2);
+
+        .ant-input {
+            background: #0f1724;
+            border-color: #314056;
+            color: #edf2f7;
+        }
+    }
+
     .guest-book-empty .ant-empty-description {
         color: #94a3b8;
     }
@@ -400,6 +489,15 @@
         .guest-book-list-header {
             flex-direction: column;
             align-items: flex-start;
+        }
+
+        .guest-book-message-meta {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .guest-book-message-actions {
+            margin-left: 0;
         }
 
         .guest-book-reply-list-wrap {
