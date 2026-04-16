@@ -121,6 +121,27 @@ const formatDisplayDateTime = (value: unknown) => {
     return formatDateTime(parsedDate);
 };
 
+const getDateTimestamp = (value: unknown) => {
+    if (value instanceof Date) {
+        return value.getTime();
+    }
+
+    const rawValue = getStringValue(value);
+    if (!rawValue) {
+        return 0;
+    }
+
+    const parsedDate = new Date(rawValue);
+    if (!Number.isNaN(parsedDate.getTime())) {
+        return parsedDate.getTime();
+    }
+
+    const normalizedValue = rawValue.includes(" ") ? rawValue.replace(" ", "T") : rawValue;
+    const fallbackDate = new Date(normalizedValue);
+
+    return Number.isNaN(fallbackDate.getTime()) ? 0 : fallbackDate.getTime();
+};
+
 const resolveAuthorName = (record: UnknownRecord) => {
     const nestedUser = isRecord(record.user) ? record.user : undefined;
 
@@ -138,6 +159,33 @@ const resolveAuthorAvatar = (record: UnknownRecord) => {
     return normalizeAvatarUrl(
         record.authorAvatar
         ?? nestedUser?.avatar
+    );
+};
+
+const resolveReplyTargetName = (record: UnknownRecord) => {
+    const replyToUser = isRecord(record.replyToUser)
+        ? record.replyToUser
+        : isRecord(record.targetUser)
+            ? record.targetUser
+            : isRecord(record.toUser)
+                ? record.toUser
+                : isRecord(record.parentUser)
+                    ? record.parentUser
+                    : undefined;
+
+    return getStringValue(
+        record.replyToNickname
+        ?? record.replyToUsername
+        ?? record.targetNickname
+        ?? record.targetUsername
+        ?? record.toNickname
+        ?? record.toUsername
+        ?? record.parentAuthorNickname
+        ?? record.parentAuthorUsername
+        ?? record.parentNickname
+        ?? record.parentUsername
+        ?? replyToUser?.nickname
+        ?? replyToUser?.username
     );
 };
 
@@ -159,8 +207,8 @@ const normalizeMessageItem = (value: unknown): GuestBookMessage | null => {
         authorId: getNumberValue(value.authorId ?? value.userId ?? nestedUser?.userId),
         authorName: resolveAuthorName(value),
         authorAvatar: resolveAuthorAvatar(value),
-        parentId: getNumberValue(value.parentId),
-        rootId: getNumberValue(value.rootId),
+        parentId: getNumberValue(value.parentId ?? value.parent_id),
+        rootId: getNumberValue(value.rootId ?? value.root_id),
         content: getStringValue(value.content ?? value.messageContent ?? value.message),
         pinned: getBooleanValue(value.pinned),
         createdAt: formatDisplayDateTime(value.createdAt ?? value.createTime ?? value.gmtCreate ?? value.time),
@@ -177,23 +225,27 @@ const normalizeReplyItem = (value: unknown): GuestBookReply | null => {
     }
 
     const nestedUser = isRecord(value.user) ? value.user : undefined;
-    const id = getNumberValue(value.id ?? value.replyId);
+    const id = getNumberValue(value.id ?? value.replyId ?? value.messageId);
 
     if (!id) {
         return null;
     }
+
+    const createdAtValue = value.createdAt ?? value.createTime ?? value.gmtCreate ?? value.time;
 
     return {
         id,
         boardOwnerId: getNumberValue(value.boardOwnerId),
         authorId: getNumberValue(value.authorId ?? value.userId ?? nestedUser?.userId),
         authorName: resolveAuthorName(value),
+        replyToName: resolveReplyTargetName(value),
         authorAvatar: resolveAuthorAvatar(value),
-        parentId: getNumberValue(value.parentId),
-        rootId: getNumberValue(value.rootId),
+        parentId: getNumberValue(value.parentId ?? value.parent_id),
+        rootId: getNumberValue(value.rootId ?? value.root_id),
         content: getStringValue(value.content ?? value.messageContent ?? value.message),
         pinned: getBooleanValue(value.pinned),
-        createdAt: formatDisplayDateTime(value.createdAt ?? value.createTime ?? value.gmtCreate ?? value.time),
+        createdAt: formatDisplayDateTime(createdAtValue),
+        createdAtTimestamp: getDateTimestamp(createdAtValue),
         updatedAt: formatDisplayDateTime(value.updatedAt ?? value.updateTime ?? value.gmtModified),
         likeCount: getNumberValue(value.likeCount ?? value.likes ?? value.thumbsUpCount) ?? 0,
         likedByMe: getBooleanValue(value.likedByMe),
@@ -257,6 +309,10 @@ const useGuestBook = () => {
     const [replyDraftMap, setReplyDraftMap] = useState<Record<number, string>>({});
     const [replyComposerOpenMap, setReplyComposerOpenMap] = useState<Record<number, boolean>>({});
     const [replySubmittingMap, setReplySubmittingMap] = useState<Record<number, boolean>>({});
+    const [replyLikeLoadingMap, setReplyLikeLoadingMap] = useState<Record<number, boolean>>({});
+    const [nestedReplyDraftMap, setNestedReplyDraftMap] = useState<Record<number, string>>({});
+    const [nestedReplyComposerOpenMap, setNestedReplyComposerOpenMap] = useState<Record<number, boolean>>({});
+    const [nestedReplySubmittingMap, setNestedReplySubmittingMap] = useState<Record<number, boolean>>({});
 
     const normalizedUserId = userId ? String(userId) : "";
     const normalizedRouteId = id ? String(id) : "";
@@ -352,6 +408,29 @@ const useGuestBook = () => {
         }));
     }, []);
 
+    const updateReplyItem = useCallback((
+        messageId: number,
+        replyId: number,
+        updater: (currentReply: GuestBookReply) => GuestBookReply,
+    ) => {
+        setReplyStateMap((currentMap) => {
+            const currentState = currentMap[messageId];
+            if (!currentState) {
+                return currentMap;
+            }
+
+            return {
+                ...currentMap,
+                [messageId]: {
+                    ...currentState,
+                    items: currentState.items.map((currentReply) => (
+                        currentReply.id === replyId ? updater(currentReply) : currentReply
+                    )),
+                },
+            };
+        });
+    }, []);
+
     const updateDraft = (value: string) => {
         setDraft(value);
     };
@@ -360,6 +439,13 @@ const useGuestBook = () => {
         setReplyDraftMap((currentMap) => ({
             ...currentMap,
             [messageId]: value,
+        }));
+    };
+
+    const updateNestedReplyDraft = (replyId: number, value: string) => {
+        setNestedReplyDraftMap((currentMap) => ({
+            ...currentMap,
+            [replyId]: value,
         }));
     };
 
@@ -411,10 +497,15 @@ const useGuestBook = () => {
             const response = await getMessagesReplyByPageApi(messageId, page - 1, size) as ApiResponse<unknown>;
             if (response?.code === 200) {
                 const pageResult = normalizePageResult(response.data, page, size, normalizeReplyItem);
+                const sortedReplies = [...pageResult.items].sort((leftReply, rightReply) => (
+                    rightReply.createdAtTimestamp - leftReply.createdAtTimestamp || rightReply.id - leftReply.id
+                ));
+
                 setReplyStateMap((currentMap) => ({
                     ...currentMap,
                     [messageId]: {
                         ...pageResult,
+                        items: sortedReplies,
                         loading: false,
                         expanded: true,
                         loaded: true,
@@ -485,6 +576,50 @@ const useGuestBook = () => {
         }
     };
 
+    const toggleReplyLike = async (messageId: number, replyId: number) => {
+        const currentReply = replyStateMap[messageId]?.items.find((item) => item.id === replyId);
+
+        if (!currentReply || replyLikeLoadingMap[replyId]) {
+            return;
+        }
+
+        setReplyLikeLoadingMap((currentMap) => ({
+            ...currentMap,
+            [replyId]: true,
+        }));
+
+        try {
+            const response = currentReply.likedByMe
+                ? await setMessageUnlikedApi(replyId) as ApiResponse<unknown>
+                : await setMessageLikedApi(replyId) as ApiResponse<unknown>;
+
+            if (response?.code !== 200) {
+                throw new Error(
+                    response?.message || (currentReply.likedByMe ? GUEST_BOOK_TEXT.replyUnlikeFailed : GUEST_BOOK_TEXT.replyLikeFailed)
+                );
+            }
+
+            updateReplyItem(messageId, replyId, (reply) => ({
+                ...reply,
+                likedByMe: !reply.likedByMe,
+                likeCount: Math.max(0, reply.likeCount + (reply.likedByMe ? -1 : 1)),
+            }));
+        } catch (error) {
+            message.error(
+                error instanceof Error
+                    ? error.message
+                    : currentReply.likedByMe
+                        ? GUEST_BOOK_TEXT.replyUnlikeFailed
+                        : GUEST_BOOK_TEXT.replyLikeFailed
+            );
+        } finally {
+            setReplyLikeLoadingMap((currentMap) => ({
+                ...currentMap,
+                [replyId]: false,
+            }));
+        }
+    };
+
     const toggleReplyComposer = async (messageId: number) => {
         const nextOpen = !replyComposerOpenMap[messageId];
 
@@ -497,6 +632,23 @@ const useGuestBook = () => {
         if (nextOpen && currentMessage && currentMessage.replyCount > 0 && !replyStateMap[messageId]?.loaded) {
             await loadReplies(messageId);
         }
+    };
+
+    const toggleNestedReplyComposer = (replyId: number) => {
+        setNestedReplyComposerOpenMap((currentMap) => {
+            const nextOpen = !currentMap[replyId];
+
+            if (!nextOpen) {
+                return {
+                    ...currentMap,
+                    [replyId]: false,
+                };
+            }
+
+            return {
+                [replyId]: true,
+            };
+        });
     };
 
     const submitReply = async (messageId: number) => {
@@ -547,6 +699,58 @@ const useGuestBook = () => {
             setReplySubmittingMap((currentMap) => ({
                 ...currentMap,
                 [messageId]: false,
+            }));
+        }
+    };
+
+    const submitNestedReply = async (messageId: number, parentReplyId: number) => {
+        const draftValue = nestedReplyDraftMap[parentReplyId] ?? "";
+
+        if (!boardOwnerId || !draftValue.trim() || nestedReplySubmittingMap[parentReplyId]) {
+            return false;
+        }
+
+        setNestedReplySubmittingMap((currentMap) => ({
+            ...currentMap,
+            [parentReplyId]: true,
+        }));
+
+        try {
+            const response = await publishGuestBookMessageApi({
+                boardOwnerId,
+                parentId: parentReplyId,
+                content: draftValue.trim(),
+            }) as ApiResponse<unknown>;
+
+            if (response?.code !== 200) {
+                throw new Error(response?.message || GUEST_BOOK_TEXT.replyPublishFailed);
+            }
+
+            setNestedReplyDraftMap((currentMap) => ({
+                ...currentMap,
+                [parentReplyId]: "",
+            }));
+
+            setNestedReplyComposerOpenMap((currentMap) => ({
+                ...currentMap,
+                [parentReplyId]: false,
+            }));
+
+            updateMessageItem(messageId, (currentMessage) => ({
+                ...currentMessage,
+                replyCount: currentMessage.replyCount + 1,
+            }));
+
+            message.success(GUEST_BOOK_TEXT.replyPublishSuccess);
+            await loadReplies(messageId, DEFAULT_REPLY_PAGE, replyStateMap[messageId]?.size || GUEST_BOOK_TEXT.replyPageSize);
+            return true;
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : GUEST_BOOK_TEXT.replyPublishFailed);
+            return false;
+        } finally {
+            setNestedReplySubmittingMap((currentMap) => ({
+                ...currentMap,
+                [parentReplyId]: false,
             }));
         }
     };
@@ -617,13 +821,21 @@ const useGuestBook = () => {
         replyDraftMap,
         replyComposerOpenMap,
         replySubmittingMap,
+        replyLikeLoadingMap,
+        nestedReplyDraftMap,
+        nestedReplyComposerOpenMap,
+        nestedReplySubmittingMap,
         currentUserAvatar: avatarSrc,
         updateDraft,
         updateReplyDraft,
+        updateNestedReplyDraft,
         submitMessage,
         toggleMessageLike,
+        toggleReplyLike,
         toggleReplyComposer,
+        toggleNestedReplyComposer,
         submitReply,
+        submitNestedReply,
         toggleReplies,
         changeMessagePage,
         changeReplyPage,

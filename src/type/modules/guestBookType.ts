@@ -20,12 +20,14 @@ export type GuestBookReply = {
     boardOwnerId?: number;
     authorId?: number;
     authorName: string;
+    replyToName?: string;
     authorAvatar: string;
     parentId?: number;
     rootId?: number;
     content: string;
     pinned: boolean;
     createdAt: string;
+    createdAtTimestamp: number;
     updatedAt: string;
     likeCount: number;
     likedByMe: boolean;
