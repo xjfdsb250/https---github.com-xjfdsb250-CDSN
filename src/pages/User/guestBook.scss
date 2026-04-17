@@ -15,7 +15,9 @@
     --guest-book-reply-input-border: #d9d9d9;
     --guest-book-reply-input-text: #233043;
     --comment-thread-body-color: #465264;
+    --comment-thread-item-surface-color: #ffffff;
     --comment-thread-item-background-gradient: linear-gradient(135deg, rgba(255, 152, 109, 0.08) 0%, rgba(255, 255, 255, 0.96) 45%);
+    --comment-thread-item-shadow-color: 0 12px 28px rgba(15, 23, 42, 0.06);
     --comment-thread-action-color: #9aa5b5;
     --comment-thread-action-hover-color: #ff7b4b;
     --comment-thread-action-active-color: #ff6f61;
@@ -23,11 +25,13 @@
     --comment-thread-toggle-hover-color: #e76638;
     --comment-thread-reply-wrap-background: var(--guest-book-cream);
     --comment-thread-reply-wrap-border: rgba(255, 152, 109, 0.16);
+    --comment-thread-reply-wrap-shadow-color: inset 0 1px 0 rgba(255, 255, 255, 0.58);
     --comment-thread-composer-background: rgba(255, 152, 109, 0.08);
     --comment-thread-composer-border-color: rgba(255, 152, 109, 0.18);
     --comment-thread-input-background: #fff;
     --comment-thread-input-border-color: #d9d9d9;
     --comment-thread-input-text-color: #233043;
+    --comment-thread-empty-text-color: #b0bccd;
     padding: 18px 0 28px;
     color: var(--guest-book-text);
     display: flex;
@@ -167,19 +171,23 @@
     --guest-book-reply-input-border: #314056;
     --guest-book-reply-input-text: #edf2f7;
     --comment-thread-body-color: #d2d9e4;
-    --comment-thread-item-background-gradient: linear-gradient(135deg, rgba(255, 152, 109, 0.12) 0%, rgba(22, 31, 47, 0.98) 48%);
-    --comment-thread-action-color: #94a3b8;
-    --comment-thread-action-hover-color: #ffab85;
+    --comment-thread-item-surface-color: #182233;
+    --comment-thread-item-background-gradient: linear-gradient(140deg, rgba(255, 169, 119, 0.14) 0%, rgba(31, 43, 63, 0.98) 46%, rgba(18, 27, 41, 0.98) 100%);
+    --comment-thread-item-shadow-color: 0 14px 30px rgba(0, 0, 0, 0.22);
+    --comment-thread-action-color: #9db1c7;
+    --comment-thread-action-hover-color: #ffc09b;
     --comment-thread-action-active-color: #ff9b7a;
-    --comment-thread-toggle-color: #ffab85;
-    --comment-thread-toggle-hover-color: #ffc2a5;
-    --comment-thread-reply-wrap-background: rgba(255, 255, 255, 0.03);
-    --comment-thread-reply-wrap-border: rgba(255, 152, 109, 0.18);
-    --comment-thread-composer-background: rgba(255, 255, 255, 0.04);
-    --comment-thread-composer-border-color: rgba(255, 152, 109, 0.2);
-    --comment-thread-input-background: #0f1724;
-    --comment-thread-input-border-color: #314056;
+    --comment-thread-toggle-color: #ffb48d;
+    --comment-thread-toggle-hover-color: #ffd0b3;
+    --comment-thread-reply-wrap-background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.02) 100%);
+    --comment-thread-reply-wrap-border: rgba(255, 179, 133, 0.18);
+    --comment-thread-reply-wrap-shadow-color: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 24px rgba(0, 0, 0, 0.18);
+    --comment-thread-composer-background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.025) 100%);
+    --comment-thread-composer-border-color: rgba(255, 175, 124, 0.18);
+    --comment-thread-input-background: #0d1522;
+    --comment-thread-input-border-color: #2c3b53;
     --comment-thread-input-text-color: #edf2f7;
+    --comment-thread-empty-text-color: #8da0b8;
 
     .guest-book-hero-card,
     .guest-book-card {
@@ -200,6 +208,26 @@
         background: #0f1724;
         border-color: #314056;
         color: #edf2f7;
+    }
+
+    .guest-book-list-card {
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0) 18%),
+            #161f2f;
+    }
+
+    .guest-book-list-header {
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+        span {
+            color: #90a0b5;
+        }
+    }
+
+    .guest-book-back-button {
+        color: #a4b1c3;
     }
 }
 

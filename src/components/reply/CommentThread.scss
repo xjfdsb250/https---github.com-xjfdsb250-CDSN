@@ -3,8 +3,10 @@
     --comment-thread-border: var(--guest-book-border, #ebedf3);
     --comment-thread-cream: var(--guest-book-cream, #fff8f3);
     --comment-thread-body: var(--comment-thread-body-color, #465264);
+    --comment-thread-item-surface: var(--comment-thread-item-surface-color, #fff);
     --comment-thread-item-background:
         var(--comment-thread-item-background-gradient, linear-gradient(135deg, rgba(255, 152, 109, 0.08) 0%, rgba(255, 255, 255, 0.96) 45%));
+    --comment-thread-item-shadow: var(--comment-thread-item-shadow-color, 0 10px 24px rgba(15, 23, 42, 0.04));
     --comment-thread-action: var(--comment-thread-action-color, #9aa5b5);
     --comment-thread-action-hover: var(--comment-thread-action-hover-color, #ff7b4b);
     --comment-thread-action-active: var(--comment-thread-action-active-color, #ff6f61);
@@ -12,11 +14,13 @@
     --comment-thread-toggle-hover: var(--comment-thread-toggle-hover-color, #e76638);
     --comment-thread-reply-wrap-bg: var(--comment-thread-reply-wrap-background, var(--comment-thread-cream));
     --comment-thread-reply-wrap-border: var(--comment-thread-reply-wrap-border, rgba(255, 152, 109, 0.16));
+    --comment-thread-reply-wrap-shadow: var(--comment-thread-reply-wrap-shadow-color, inset 0 1px 0 rgba(255, 255, 255, 0.5));
     --comment-thread-composer-bg: var(--comment-thread-composer-background, rgba(255, 152, 109, 0.08));
     --comment-thread-composer-border: var(--comment-thread-composer-border-color, rgba(255, 152, 109, 0.18));
     --comment-thread-input-bg: var(--comment-thread-input-background, #fff);
     --comment-thread-input-border: var(--comment-thread-input-border-color, #d9d9d9);
     --comment-thread-input-text: var(--comment-thread-input-text-color, #233043);
+    --comment-thread-empty-text: var(--comment-thread-empty-text-color, #b0bccd);
     padding: 14px 34px 22px;
     display: flex;
     flex-direction: column;
@@ -30,7 +34,16 @@
     padding: 16px 20px;
     border: 1px solid var(--comment-thread-border);
     border-radius: 16px;
-    background: var(--comment-thread-item-background), #fff;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 22%),
+        var(--comment-thread-item-background),
+        var(--comment-thread-item-surface);
+    box-shadow: var(--comment-thread-item-shadow);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+
+    &:hover {
+        transform: translateY(-1px);
+    }
 }
 
 .comment-thread__message-avatar {
@@ -212,6 +225,7 @@
     border-radius: 14px;
     background: var(--comment-thread-reply-wrap-bg);
     border: 1px solid var(--comment-thread-reply-wrap-border);
+    box-shadow: var(--comment-thread-reply-wrap-shadow);
 }
 
 .comment-thread__reply-list {
@@ -251,7 +265,7 @@
     padding: 20px;
 
     .ant-empty-description {
-        color: #b0bccd;
+        color: var(--comment-thread-empty-text);
         font-size: 15px;
     }
 }

@@ -65,3 +65,17 @@ export const deleteGuestMessageApi = (messageId: number) => {
         url: `/board/messages/${messageId}`,
     });
 };
+
+export const pinGuestMessageApi = (messageId: number) => {
+    return request({
+        method: "post",
+        url: `/board/messages/${messageId}/pin`
+    });
+};
+
+export const unpinGuestMessageApi = (messageId: number) => {
+    return request({
+        method: "delete",
+        url: `/board/messages/${messageId}/pin`
+    });
+};
