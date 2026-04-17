@@ -152,7 +152,6 @@ function CommentThread({
                                                             onClick={() => onToggleMessagePinned(messageItem.id)}
                                                             disabled={messageManageLoading}
                                                             aria-label={messageItem.pinned ? "Unpin" : "Pin"}
-                                                            title={messageItem.pinned ? "Unpin" : "Pin"}
                                                         >
                                                             {messagePinLoading ? (
                                                                 <span className="comment-thread__message-manage-spinner" />
@@ -168,7 +167,6 @@ function CommentThread({
                                                             onClick={() => onDeleteMessage(messageItem.id)}
                                                             disabled={messageManageLoading}
                                                             aria-label="Delete"
-                                                            title="Delete"
                                                         >
                                                             {messageDeleteLoading ? <span className="comment-thread__message-manage-spinner" /> : <DeleteOutlined />}
                                                         </button>

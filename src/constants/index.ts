@@ -1,5 +1,6 @@
 import { AUTH_TEXT } from "./auth";
 import { CARD_TEXT, COMMON_TEXT, LOADING_TEXT, API_BASE_URL } from "./common";
+import { FRIENDS_MOCK_DATA, FRIENDS_TEXT } from "./friends";
 import { GUEST_BOOK_TEXT } from "./guestBook";
 import { HOME_TEXT } from "./home";
 import { LAYOUT_TEXT } from "./layout";
@@ -12,6 +13,8 @@ export {
     AUTH_TEXT,
     CARD_TEXT,
     COMMON_TEXT,
+    FRIENDS_MOCK_DATA,
+    FRIENDS_TEXT,
     GUEST_BOOK_TEXT,
     HOME_TEXT,
     LAYOUT_TEXT,

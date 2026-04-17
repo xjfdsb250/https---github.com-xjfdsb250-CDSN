@@ -10,6 +10,7 @@ import type { userInfoType, updateProfileType, updatePasswordType, AvatarTabKey,
 import type { ApiResponse } from "./modules/apiType";
 
 import type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage } from "./modules/guestBookType";
+import type { FriendRecord, FriendTabKey } from "./modules/friendsType";
 
 export type { ApiResponse };
 export type { AvatarTabKey, AvatarSelection };
@@ -20,3 +21,4 @@ export type { cardItemType, MyCardProps, HomeCardColumn, HomeCardComponentType }
 export type { loginByPasswordType, loginByEmailType, emailType };
 
 export type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage };
+export type { FriendRecord, FriendTabKey };
