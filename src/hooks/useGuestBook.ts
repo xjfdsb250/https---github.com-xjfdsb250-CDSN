@@ -623,10 +623,18 @@ const useGuestBook = () => {
     const toggleReplyComposer = async (messageId: number) => {
         const nextOpen = !replyComposerOpenMap[messageId];
 
-        setReplyComposerOpenMap((currentMap) => ({
-            ...currentMap,
-            [messageId]: nextOpen,
-        }));
+        setReplyComposerOpenMap((currentMap) => {
+            if (!nextOpen) {
+                return {
+                    ...currentMap,
+                    [messageId]: false,
+                };
+            }
+
+            return {
+                [messageId]: true,
+            };
+        });
 
         const currentMessage = messagePageState.items.find((item) => item.id === messageId);
         if (nextOpen && currentMessage && currentMessage.replyCount > 0 && !replyStateMap[messageId]?.loaded) {
