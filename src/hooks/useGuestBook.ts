@@ -1,9 +1,12 @@
 import {
+    deleteGuestMessageApi,
     getGuestBookMessagesByPageApi,
     getMessagesReplyByPageApi,
+    pinGuestMessageApi,
     publishGuestBookMessageApi,
     setMessageLikedApi,
     setMessageUnlikedApi,
+    unpinGuestMessageApi,
 } from "@/apis";
 import { getInfoByIdApi } from "@/apis/user";
 import { API_BASE_URL, COMMON_TEXT, GUEST_BOOK_TEXT } from "@/constants";
@@ -196,6 +199,7 @@ const normalizeMessageItem = (value: unknown): GuestBookMessage | null => {
 
     const nestedUser = isRecord(value.user) ? value.user : undefined;
     const id = getNumberValue(value.id ?? value.messageId);
+    const createdAtValue = value.createdAt ?? value.createTime ?? value.gmtCreate ?? value.time;
 
     if (!id) {
         return null;
@@ -211,12 +215,21 @@ const normalizeMessageItem = (value: unknown): GuestBookMessage | null => {
         rootId: getNumberValue(value.rootId ?? value.root_id),
         content: getStringValue(value.content ?? value.messageContent ?? value.message),
         pinned: getBooleanValue(value.pinned),
-        createdAt: formatDisplayDateTime(value.createdAt ?? value.createTime ?? value.gmtCreate ?? value.time),
+        createdAt: formatDisplayDateTime(createdAtValue),
+        createdAtTimestamp: getDateTimestamp(createdAtValue),
         updatedAt: formatDisplayDateTime(value.updatedAt ?? value.updateTime ?? value.gmtModified),
         replyCount: getNumberValue(value.replyCount ?? value.replyTotal ?? value.replyNum ?? value.childrenCount) ?? 0,
         likeCount: getNumberValue(value.likeCount ?? value.likes ?? value.thumbsUpCount) ?? 0,
         likedByMe: getBooleanValue(value.likedByMe),
     };
+};
+
+const sortMessages = (items: GuestBookMessage[]) => {
+    return [...items].sort((leftMessage, rightMessage) => (
+        Number(rightMessage.pinned) - Number(leftMessage.pinned)
+        || rightMessage.createdAtTimestamp - leftMessage.createdAtTimestamp
+        || rightMessage.id - leftMessage.id
+    ));
 };
 
 const normalizeReplyItem = (value: unknown): GuestBookReply | null => {
@@ -306,6 +319,8 @@ const useGuestBook = () => {
     );
     const [replyStateMap, setReplyStateMap] = useState<Record<number, ReplyPanelState>>({});
     const [messageLikeLoadingMap, setMessageLikeLoadingMap] = useState<Record<number, boolean>>({});
+    const [messagePinLoadingMap, setMessagePinLoadingMap] = useState<Record<number, boolean>>({});
+    const [messageDeleteLoadingMap, setMessageDeleteLoadingMap] = useState<Record<number, boolean>>({});
     const [replyDraftMap, setReplyDraftMap] = useState<Record<number, string>>({});
     const [replyComposerOpenMap, setReplyComposerOpenMap] = useState<Record<number, boolean>>({});
     const [replySubmittingMap, setReplySubmittingMap] = useState<Record<number, boolean>>({});
@@ -366,6 +381,7 @@ const useGuestBook = () => {
     const boardTitle = `${displayName}${GUEST_BOOK_TEXT.titleSuffix}`;
     const draftLength = draft.length;
     const canSubmit = Boolean(draft.trim()) && draftLength <= GUEST_BOOK_TEXT.maxLength && !submitting && Boolean(boardOwnerId);
+    const canManageMessages = Boolean(normalizedUserId) && (!normalizedRouteId || normalizedRouteId === normalizedUserId);
 
     const loadMessages = useCallback(async (page = DEFAULT_MESSAGE_PAGE, size = GUEST_BOOK_TEXT.pageSize) => {
         if (!boardOwnerId) {
@@ -378,7 +394,11 @@ const useGuestBook = () => {
         try {
             const response = await getGuestBookMessagesByPageApi(boardOwnerId, page - 1, size) as ApiResponse<unknown>;
             if (response?.code === 200) {
-                setMessagePageState(normalizePageResult(response.data, page, size, normalizeMessageItem));
+                const pageResult = normalizePageResult(response.data, page, size, normalizeMessageItem);
+                setMessagePageState({
+                    ...pageResult,
+                    items: sortMessages(pageResult.items),
+                });
                 return;
             }
 
@@ -402,9 +422,9 @@ const useGuestBook = () => {
     const updateMessageItem = useCallback((messageId: number, updater: (currentMessage: GuestBookMessage) => GuestBookMessage) => {
         setMessagePageState((currentState) => ({
             ...currentState,
-            items: currentState.items.map((currentMessage) => (
+            items: sortMessages(currentState.items.map((currentMessage) => (
                 currentMessage.id === messageId ? updater(currentMessage) : currentMessage
-            )),
+            ))),
         }));
     }, []);
 
@@ -620,6 +640,118 @@ const useGuestBook = () => {
         }
     };
 
+    const toggleMessagePinned = async (messageId: number) => {
+        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+
+        if (!currentMessage || messagePinLoadingMap[messageId]) {
+            return false;
+        }
+
+        setMessagePinLoadingMap((currentMap) => ({
+            ...currentMap,
+            [messageId]: true,
+        }));
+
+        try {
+            const response = currentMessage.pinned
+                ? await unpinGuestMessageApi(messageId) as ApiResponse<unknown>
+                : await pinGuestMessageApi(messageId) as ApiResponse<unknown>;
+
+            if (response?.code !== 200) {
+                throw new Error(response?.message || (currentMessage.pinned ? "取消置顶失败，请稍后再试" : "置顶失败，请稍后再试"));
+            }
+
+            updateMessageItem(messageId, (messageItem) => ({
+                ...messageItem,
+                pinned: !messageItem.pinned,
+            }));
+            return true;
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : (currentMessage.pinned ? "取消置顶失败，请稍后再试" : "置顶失败，请稍后再试"));
+            return false;
+        } finally {
+            setMessagePinLoadingMap((currentMap) => ({
+                ...currentMap,
+                [messageId]: false,
+            }));
+        }
+    };
+
+    const deleteMessage = async (messageId: number) => {
+        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+
+        if (!currentMessage || messageDeleteLoadingMap[messageId]) {
+            return false;
+        }
+
+        setMessageDeleteLoadingMap((currentMap) => ({
+            ...currentMap,
+            [messageId]: true,
+        }));
+
+        try {
+            const response = await deleteGuestMessageApi(messageId) as ApiResponse<unknown>;
+
+            if (response?.code !== 200) {
+                throw new Error(response?.message || "删除留言失败，请稍后再试");
+            }
+
+            const shouldFallbackPage = messagePageState.items.length === 1 && messagePageState.page > DEFAULT_MESSAGE_PAGE;
+
+            if (shouldFallbackPage) {
+                await loadMessages(messagePageState.page - 1, messagePageState.size || GUEST_BOOK_TEXT.pageSize);
+            } else {
+                setMessagePageState((currentState) => ({
+                    ...currentState,
+                    total: Math.max(0, currentState.total - 1),
+                    items: currentState.items.filter((messageItem) => messageItem.id !== messageId),
+                }));
+            }
+
+            setReplyStateMap((currentMap) => {
+                const nextMap = { ...currentMap };
+                delete nextMap[messageId];
+                return nextMap;
+            });
+
+            setReplyDraftMap((currentMap) => {
+                const nextMap = { ...currentMap };
+                delete nextMap[messageId];
+                return nextMap;
+            });
+
+            setReplyComposerOpenMap((currentMap) => {
+                const nextMap = { ...currentMap };
+                delete nextMap[messageId];
+                return nextMap;
+            });
+
+            setReplySubmittingMap((currentMap) => {
+                const nextMap = { ...currentMap };
+                delete nextMap[messageId];
+                return nextMap;
+            });
+
+            setMessageLikeLoadingMap((currentMap) => {
+                const nextMap = { ...currentMap };
+                delete nextMap[messageId];
+                return nextMap;
+            });
+
+            message.success("留言已删除");
+            return true;
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : "删除留言失败，请稍后再试");
+            return false;
+        } finally {
+            setMessageDeleteLoadingMap((currentMap) => {
+                const nextMap = { ...currentMap };
+                delete nextMap[messageId];
+                return nextMap;
+            });
+        }
+    };
+
     const toggleReplyComposer = async (messageId: number) => {
         const nextOpen = !replyComposerOpenMap[messageId];
 
@@ -820,12 +952,15 @@ const useGuestBook = () => {
         submitting,
         canSubmit,
         messagesLoading,
+        canManageMessages,
         messages: boardMessages,
         messagePage: messagePageState.page,
         messagePageSize: messagePageState.size,
         messageTotal: messagePageState.total,
         replyStateMap,
         messageLikeLoadingMap,
+        messagePinLoadingMap,
+        messageDeleteLoadingMap,
         replyDraftMap,
         replyComposerOpenMap,
         replySubmittingMap,
@@ -839,6 +974,8 @@ const useGuestBook = () => {
         updateNestedReplyDraft,
         submitMessage,
         toggleMessageLike,
+        toggleMessagePinned,
+        deleteMessage,
         toggleReplyLike,
         toggleReplyComposer,
         toggleNestedReplyComposer,

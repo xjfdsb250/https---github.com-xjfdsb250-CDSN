@@ -17,12 +17,15 @@ function GuestBook() {
         submitting,
         canSubmit,
         messagesLoading,
+        canManageMessages,
         messages,
         messagePage,
         messagePageSize,
         messageTotal,
         replyStateMap,
         messageLikeLoadingMap,
+        messagePinLoadingMap,
+        messageDeleteLoadingMap,
         replyDraftMap,
         replyComposerOpenMap,
         replySubmittingMap,
@@ -35,6 +38,8 @@ function GuestBook() {
         updateNestedReplyDraft,
         submitMessage,
         toggleMessageLike,
+        toggleMessagePinned,
+        deleteMessage,
         toggleReplyLike,
         toggleReplyComposer,
         toggleNestedReplyComposer,
@@ -93,8 +98,11 @@ function GuestBook() {
                     messageTotal={messageTotal}
                     maxLength={maxLength}
                     text={GUEST_BOOK_TEXT}
+                    canManageMessages={canManageMessages}
                     replyStateMap={replyStateMap}
                     messageLikeLoadingMap={messageLikeLoadingMap}
+                    messagePinLoadingMap={messagePinLoadingMap}
+                    messageDeleteLoadingMap={messageDeleteLoadingMap}
                     replyDraftMap={replyDraftMap}
                     replyComposerOpenMap={replyComposerOpenMap}
                     replySubmittingMap={replySubmittingMap}
@@ -103,6 +111,8 @@ function GuestBook() {
                     nestedReplyComposerOpenMap={nestedReplyComposerOpenMap}
                     nestedReplySubmittingMap={nestedReplySubmittingMap}
                     onToggleMessageLike={(messageId) => void toggleMessageLike(messageId)}
+                    onToggleMessagePinned={(messageId) => void toggleMessagePinned(messageId)}
+                    onDeleteMessage={(messageId) => void deleteMessage(messageId)}
                     onToggleReplyComposer={(messageId) => void toggleReplyComposer(messageId)}
                     onUpdateReplyDraft={updateReplyDraft}
                     onSubmitReply={(messageId) => void submitReply(messageId)}

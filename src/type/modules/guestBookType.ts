@@ -9,6 +9,7 @@ export type GuestBookMessage = {
     content: string;
     pinned: boolean;
     createdAt: string;
+    createdAtTimestamp: number;
     updatedAt: string;
     replyCount: number;
     likeCount: number;

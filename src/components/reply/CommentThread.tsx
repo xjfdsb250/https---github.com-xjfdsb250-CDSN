@@ -1,5 +1,5 @@
 import type { GuestBookMessage, GuestBookReply } from "@/type";
-import { CommentOutlined, DownOutlined, HeartFilled, HeartOutlined, MessageOutlined, UpOutlined } from "@ant-design/icons";
+import { CommentOutlined, DeleteOutlined, DownOutlined, HeartFilled, HeartOutlined, MessageOutlined, PushpinFilled, PushpinOutlined, UpOutlined } from "@ant-design/icons";
 import { Avatar, Button, Empty, Input, Pagination, Spin } from "antd";
 import ReplyItem from "./ReplyItem";
 import "./CommentThread.scss";
@@ -37,8 +37,11 @@ type CommentThreadProps = {
     messageTotal: number;
     maxLength: number;
     text: CommentThreadText;
+    canManageMessages: boolean;
     replyStateMap: Record<number, ReplyPanelData | undefined>;
     messageLikeLoadingMap: Record<number, boolean>;
+    messagePinLoadingMap: Record<number, boolean>;
+    messageDeleteLoadingMap: Record<number, boolean>;
     replyDraftMap: Record<number, string>;
     replyComposerOpenMap: Record<number, boolean>;
     replySubmittingMap: Record<number, boolean>;
@@ -47,6 +50,8 @@ type CommentThreadProps = {
     nestedReplyComposerOpenMap: Record<number, boolean>;
     nestedReplySubmittingMap: Record<number, boolean>;
     onToggleMessageLike: (messageId: number) => void;
+    onToggleMessagePinned: (messageId: number) => void;
+    onDeleteMessage: (messageId: number) => void;
     onToggleReplyComposer: (messageId: number) => void;
     onUpdateReplyDraft: (messageId: number, value: string) => void;
     onSubmitReply: (messageId: number) => void;
@@ -67,8 +72,11 @@ function CommentThread({
     messageTotal,
     maxLength,
     text,
+    canManageMessages,
     replyStateMap,
     messageLikeLoadingMap,
+    messagePinLoadingMap,
+    messageDeleteLoadingMap,
     replyDraftMap,
     replyComposerOpenMap,
     replySubmittingMap,
@@ -77,6 +85,8 @@ function CommentThread({
     nestedReplyComposerOpenMap,
     nestedReplySubmittingMap,
     onToggleMessageLike,
+    onToggleMessagePinned,
+    onDeleteMessage,
     onToggleReplyComposer,
     onUpdateReplyDraft,
     onSubmitReply,
@@ -110,6 +120,9 @@ function CommentThread({
                             const replyDraft = replyDraftMap[messageItem.id] ?? "";
                             const replySubmitting = Boolean(replySubmittingMap[messageItem.id]);
                             const messageLikeLoading = Boolean(messageLikeLoadingMap[messageItem.id]);
+                            const messagePinLoading = Boolean(messagePinLoadingMap[messageItem.id]);
+                            const messageDeleteLoading = Boolean(messageDeleteLoadingMap[messageItem.id]);
+                            const messageManageLoading = messagePinLoading || messageDeleteLoading;
                             const replyAuthorNameMap = new Map(
                                 (replyState?.items ?? []).map((reply) => [reply.id, reply.authorName])
                             );
@@ -128,27 +141,60 @@ function CommentThread({
                                             <div className="comment-thread__message-meta-main">
                                                 <strong>{messageItem.authorName}</strong>
                                                 <span>{messageItem.createdAt}</span>
+                                                {messageItem.pinned ? <span className="comment-thread__message-tag">置顶</span> : null}
                                             </div>
                                             <div className="comment-thread__message-actions">
-                                                <button
-                                                    type="button"
-                                                    className={`comment-thread__message-action${messageItem.likedByMe ? " is-active" : ""}`}
-                                                    onClick={() => onToggleMessageLike(messageItem.id)}
-                                                    disabled={messageLikeLoading}
-                                                    aria-label={messageItem.likedByMe ? text.unlikeLabel : text.likeLabel}
-                                                >
-                                                    {messageItem.likedByMe ? <HeartFilled /> : <HeartOutlined />}
-                                                    <span>{messageItem.likeCount}</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={`comment-thread__message-action${isReplyComposerOpen ? " is-active" : ""}`}
-                                                    onClick={() => onToggleReplyComposer(messageItem.id)}
-                                                    aria-label={text.commentLabel}
-                                                >
-                                                    <CommentOutlined />
-                                                    <span>{messageItem.replyCount}</span>
-                                                </button>
+                                                {canManageMessages ? (
+                                                    <div className="comment-thread__message-manage">
+                                                        <button
+                                                            type="button"
+                                                            className={`comment-thread__message-manage-action${messageItem.pinned ? " is-active" : ""}`}
+                                                            onClick={() => onToggleMessagePinned(messageItem.id)}
+                                                            disabled={messageManageLoading}
+                                                            aria-label={messageItem.pinned ? "Unpin" : "Pin"}
+                                                            title={messageItem.pinned ? "Unpin" : "Pin"}
+                                                        >
+                                                            {messagePinLoading ? (
+                                                                <span className="comment-thread__message-manage-spinner" />
+                                                            ) : messageItem.pinned ? (
+                                                                <PushpinFilled />
+                                                            ) : (
+                                                                <PushpinOutlined />
+                                                            )}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="comment-thread__message-manage-action is-danger"
+                                                            onClick={() => onDeleteMessage(messageItem.id)}
+                                                            disabled={messageManageLoading}
+                                                            aria-label="Delete"
+                                                            title="Delete"
+                                                        >
+                                                            {messageDeleteLoading ? <span className="comment-thread__message-manage-spinner" /> : <DeleteOutlined />}
+                                                        </button>
+                                                    </div>
+                                                ) : null}
+                                                <div className="comment-thread__message-actions-main">
+                                                    <button
+                                                        type="button"
+                                                        className={`comment-thread__message-action${messageItem.likedByMe ? " is-active" : ""}`}
+                                                        onClick={() => onToggleMessageLike(messageItem.id)}
+                                                        disabled={messageLikeLoading}
+                                                        aria-label={messageItem.likedByMe ? text.unlikeLabel : text.likeLabel}
+                                                    >
+                                                        {messageItem.likedByMe ? <HeartFilled /> : <HeartOutlined />}
+                                                        <span>{messageItem.likeCount}</span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={`comment-thread__message-action${isReplyComposerOpen ? " is-active" : ""}`}
+                                                        onClick={() => onToggleReplyComposer(messageItem.id)}
+                                                        aria-label={text.commentLabel}
+                                                    >
+                                                        <CommentOutlined />
+                                                        <span>{messageItem.replyCount}</span>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                         <p>{messageItem.content}</p>

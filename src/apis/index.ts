@@ -16,6 +16,8 @@ import {
     setMessageLikedApi,
     setMessageUnlikedApi,
     deleteGuestMessageApi,
+    pinGuestMessageApi,
+    unpinGuestMessageApi,
 } from "./guestBook";
 
 
@@ -28,6 +30,8 @@ export {
     setMessageLikedApi,
     setMessageUnlikedApi,
     deleteGuestMessageApi,
+    pinGuestMessageApi,
+    unpinGuestMessageApi,
 };
 
 export {
