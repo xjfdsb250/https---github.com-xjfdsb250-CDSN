@@ -46,3 +46,15 @@ export function getInfoByIdApi(id: string) {
         url: `/user/${id}`,
     })
 }
+
+export function searchUsersByPageApi(keyword: string, page: number, size: number) {
+    return request({
+        method: "get",
+        url: "/user/search",
+        params: {
+            keyword,
+            page,
+            size,
+        },
+    })
+}

@@ -1,6 +1,6 @@
 import {
     loginApi, getUserInfoApi, sendEmailCodeApi, logoutApi,
-    registerApi, getInfoByIdApi
+    registerApi, getInfoByIdApi, searchUsersByPageApi
 } from "./user";
 
 import {
@@ -20,6 +20,15 @@ import {
     unpinGuestMessageApi,
 } from "./guestBook";
 
+import {
+    followUserApi,
+    unfollowUserApi,
+    getFriendsApi,
+    getFollowingsApi,
+    getFollowersApi,
+    getRelationshipStatusApi,
+    getRelationsCountApi,
+} from "./social";
 
 export {
     publishGuestBookMessageApi,
@@ -48,4 +57,15 @@ export {
     getDefaultAvatarsApi,
     getAvatarHistoryByIdApi,
     setHistoryAvatarApi,
+    searchUsersByPageApi
 };
+
+export {
+    followUserApi,
+    unfollowUserApi,
+    getFriendsApi,
+    getFollowingsApi,
+    getFollowersApi,
+    getRelationshipStatusApi,
+    getRelationsCountApi,
+}

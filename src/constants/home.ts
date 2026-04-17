@@ -9,7 +9,7 @@ export const HOME_TEXT = {
     card1Content: "Content of card 1",
     card2Title: "Card 2",
     card2Content: "Content of card 2",
-    card3Title: "Card 3",
+    friendsSpaceTitle: "寻友空间",
     card3Content: "Content of card 3",
     card4Title: "Card 4",
     card4Content: "Content of card 4",
