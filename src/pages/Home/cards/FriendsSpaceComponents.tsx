@@ -101,9 +101,12 @@ export function FriendsSpaceContent() {
                                     <Button
                                         type="text"
                                         size="small"
-                                        loading={item.actionLoading}
                                         disabled={item.actionDisabled}
-                                        className={`friends-space__action friends-space__action--${item.actionType}`}
+                                        className={[
+                                            "friends-space__action",
+                                            `friends-space__action--${item.actionType}`,
+                                            item.actionLoading ? "is-loading" : "",
+                                        ].filter(Boolean).join(" ")}
                                         icon={
                                             item.actionType === "follow" || item.actionType === "followBack"
                                                 ? <PlusOutlined />

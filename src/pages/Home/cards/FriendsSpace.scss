@@ -45,6 +45,7 @@
 }
 
 .friends-space__item {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -70,10 +71,6 @@
 .friends-space__item--followed,
 .friends-space__item--mutual {
     border-color: rgba(34, 197, 94, 0.18);
-}
-
-.friends-space__item.is-transitioning {
-    animation: friends-space-card-pulse 480ms ease;
 }
 
 .friends-space__item--loading {
@@ -105,10 +102,16 @@
     min-width: 0;
 
     strong {
+        display: block;
+        width: 90px;
         font-size: 14px;
         line-height: 1.2;
         color: var(--friends-space-text);
         word-break: break-all;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
     }
 
     span {
@@ -142,6 +145,17 @@
     }
 }
 
+.friends-space__list .friends-space__action--follow:hover .ant-btn-icon,
+.friends-space__list .friends-space__action--follow:focus-visible .ant-btn-icon,
+.friends-space__list .friends-space__action--followBack:hover .ant-btn-icon,
+.friends-space__list .friends-space__action--followBack:focus-visible .ant-btn-icon {
+    animation: friends-space-plus-hover-spin 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.friends-space__list .friends-space__action.is-loading .ant-btn-icon {
+    animation: friends-space-plus-request-spin 1s linear infinite;
+}
+
 .friends-space__action--follow {
     background: var(--friends-space-accent-soft);
     color: var(--friends-space-accent);
@@ -159,18 +173,8 @@
     color: var(--friends-space-positive);
 }
 
-.friends-space__item.is-transitioning .friends-space__action {
-    transform: translateY(-1px) scale(1.04);
-    box-shadow: 0 6px 16px rgba(36, 50, 71, 0.12);
-}
-
-.friends-space__item.is-transitioning .friends-space__action .anticon {
-    transform: rotate(-8deg) scale(1.08);
-}
-
-.friends-space__action.ant-btn-text:not(:disabled):hover,
-.friends-space__action.ant-btn-text:not(:disabled):focus {
-    transform: translateY(-1px);
+.friends-space__item.is-transitioning .friends-space__action .ant-btn-icon {
+    animation: friends-space-action-settle 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .friends-space__empty {
@@ -229,22 +233,38 @@
     }
 }
 
-@keyframes friends-space-card-pulse {
+@keyframes friends-space-plus-hover-spin {
     0% {
-        transform: translateY(0) scale(1);
-        box-shadow: 0 0 0 rgba(36, 50, 71, 0);
-    }
-
-    40% {
-        transform: translateY(-2px) scale(1.01);
-        box-shadow: 0 14px 28px rgba(36, 50, 71, 0.12);
+        transform: rotate(0deg);
     }
 
     100% {
-        transform: translateY(0) scale(1);
-        box-shadow: 0 0 0 rgba(36, 50, 71, 0);
+        transform: rotate(180deg);
     }
 }
+
+@keyframes friends-space-plus-request-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes friends-space-action-settle {
+    0% {
+        transform: rotate(240deg) scale(0.9);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: rotate(360deg) scale(1);
+        opacity: 1;
+    }
+}
+
 
 @media (max-width: 768px) {
     .friends-space__item {

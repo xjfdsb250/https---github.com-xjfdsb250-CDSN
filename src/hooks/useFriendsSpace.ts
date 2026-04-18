@@ -253,9 +253,9 @@ function useFriendsSpace() {
                         ? FRIENDS_SPACE_TEXT.actionMutual
                         : actionType === "followed"
                             ? FRIENDS_SPACE_TEXT.actionFollowed
-                        : actionType === "followBack"
-                            ? FRIENDS_SPACE_TEXT.actionFollowBack
-                            : FRIENDS_SPACE_TEXT.actionFollow,
+                            : actionType === "followBack"
+                                ? FRIENDS_SPACE_TEXT.actionFollowBack
+                                : FRIENDS_SPACE_TEXT.actionFollow,
                 actionDisabled: false,
                 actionLoading: Boolean(actionLoadingMap[item.userId]),
                 isTransitioning: Boolean(actionTransitionMap[item.userId]),
