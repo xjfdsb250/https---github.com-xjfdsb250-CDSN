@@ -1,5 +1,5 @@
 export const FRIENDS_SPACE_TEXT = {
-    searchPlaceholder: "搜索用户名 / 昵称 / 用户ID",
+    searchPlaceholder: "用户名/昵称/ID",
     searchButton: "搜索",
     empty: "暂时没有找到匹配的用户",
     loading: "正在搜索用户...",

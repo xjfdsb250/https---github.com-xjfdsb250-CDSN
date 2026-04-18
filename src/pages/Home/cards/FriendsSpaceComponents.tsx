@@ -47,6 +47,7 @@ export function FriendsSpaceContent() {
         users,
         handleKeywordChange,
         handleSearch,
+        handleOpenUserSpace,
         handleToggleFollow,
     } = useFriendsSpace();
 
@@ -83,6 +84,9 @@ export function FriendsSpaceContent() {
                                 `friends-space__item--${item.actionType}`,
                                 item.isTransitioning ? "is-transitioning" : "",
                             ].filter(Boolean).join(" ")}
+                            onClick={() => {
+                                handleOpenUserSpace(item.userId);
+                            }}
                         >
                             <Avatar
                                 size={48}
@@ -112,7 +116,8 @@ export function FriendsSpaceContent() {
                                                 ? <PlusOutlined />
                                                 : <CheckOutlined />
                                         }
-                                        onClick={() => {
+                                        onClick={(event) => {
+                                            event.stopPropagation();
                                             void handleToggleFollow(item.userId);
                                         }}
                                     >

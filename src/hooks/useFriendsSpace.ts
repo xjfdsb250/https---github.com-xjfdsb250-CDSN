@@ -11,6 +11,7 @@ import type {
 import { useUserInfo } from "@/utils";
 import { message } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const normalizeNumber = (value: unknown) => {
     if (typeof value === "number" && Number.isFinite(value)) {
@@ -107,15 +108,18 @@ const mergeRelationState = (
 };
 
 function useFriendsSpace() {
+    const navigate = useNavigate();
     const { ifLogin, userId } = useUserInfo();
     const [draftKeyword, setDraftKeyword] = useState("");
     const [loading, setLoading] = useState(false);
     const [users, setUsers] = useState<FriendsSpaceUserItem[]>([]);
     const [actionLoadingMap, setActionLoadingMap] = useState<Record<number, boolean>>({});
     const [actionTransitionMap, setActionTransitionMap] = useState<Record<number, boolean>>({});
+    const searchKeywordRef = useRef("");
     const transitionTimeoutMapRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
 
     const loadUsers = async (nextKeyword: string) => {
+        searchKeywordRef.current = nextKeyword;
         setLoading(true);
 
         try {
@@ -140,8 +144,8 @@ function useFriendsSpace() {
     };
 
     useEffect(() => {
-        void loadUsers("");
-    }, []);
+        void loadUsers(searchKeywordRef.current);
+    }, [ifLogin, userId]);
 
     useEffect(() => {
         return () => {
@@ -241,6 +245,10 @@ function useFriendsSpace() {
         }
     };
 
+    const handleOpenUserSpace = (targetUserId: number) => {
+        navigate(`/user/${targetUserId}`);
+    };
+
     const displayUsers = useMemo(() => {
         return users.map((item) => {
             const actionType = resolveActionType(item);
@@ -270,6 +278,7 @@ function useFriendsSpace() {
         users: displayUsers,
         handleKeywordChange,
         handleSearch,
+        handleOpenUserSpace,
         handleToggleFollow,
     };
 }
