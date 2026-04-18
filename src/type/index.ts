@@ -11,6 +11,13 @@ import type { ApiResponse } from "./modules/apiType";
 
 import type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage } from "./modules/guestBookType";
 import type { FriendRecord, FriendTabKey } from "./modules/friendsType";
+import type {
+	FriendsSpaceActionType,
+	FriendsSpaceRelation,
+	FriendsSpaceSearchPageData,
+	FriendsSpaceSearchRecord,
+	FriendsSpaceUserItem,
+} from "./modules/friendsSpaceType";
 
 export type { ApiResponse };
 export type { AvatarTabKey, AvatarSelection };
@@ -22,3 +29,10 @@ export type { loginByPasswordType, loginByEmailType, emailType };
 
 export type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage };
 export type { FriendRecord, FriendTabKey };
+export type {
+	FriendsSpaceActionType,
+	FriendsSpaceRelation,
+	FriendsSpaceSearchPageData,
+	FriendsSpaceSearchRecord,
+	FriendsSpaceUserItem,
+};

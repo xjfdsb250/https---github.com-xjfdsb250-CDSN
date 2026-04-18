@@ -1,8 +1,8 @@
-import { HOME_TEXT } from "@/constants";
 import type { cardItemType } from "@/type";
 import "./FriendsSpace.scss"
 import {
-    FriendspaceTitle
+    FriendsSpaceContent,
+    FriendspaceTitle,
 } from "./FriendsSpaceComponents";
 
 const search_friends_space: cardItemType = {
@@ -12,8 +12,9 @@ const search_friends_space: cardItemType = {
     order: 0,
     visible: true,
     props: {
+        classname: "friends-space-card",
         title: <FriendspaceTitle />,
-        content: HOME_TEXT.card3Content,
+        content: <FriendsSpaceContent />,
         style: {},
     },
 };
