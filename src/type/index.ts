@@ -10,7 +10,15 @@ import type { userInfoType, updateProfileType, updatePasswordType, AvatarTabKey,
 import type { ApiResponse } from "./modules/apiType";
 
 import type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage } from "./modules/guestBookType";
-import type { FriendRecord, FriendTabKey } from "./modules/friendsType";
+import type {
+	FriendRecord,
+	FriendRequestItemData,
+	FriendRequestSummaryData,
+	FriendsPageData,
+	FriendsSocialUserRecord,
+	FriendTabKey,
+	FriendTabPageState,
+} from "./modules/friendsType";
 import type {
 	FriendsSpaceActionType,
 	FriendsSpaceRelation,
@@ -30,7 +38,15 @@ export type { cardItemType, MyCardProps, HomeCardColumn, HomeCardComponentType }
 export type { loginByPasswordType, loginByEmailType, emailType };
 
 export type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage };
-export type { FriendRecord, FriendTabKey };
+export type {
+	FriendRecord,
+	FriendRequestItemData,
+	FriendRequestSummaryData,
+	FriendsPageData,
+	FriendsSocialUserRecord,
+	FriendTabKey,
+	FriendTabPageState,
+};
 export type {
 	FriendsSpaceActionType,
 	FriendsSpaceRelation,

@@ -29,6 +29,7 @@ import {
     getRelationshipStatusApi,
     getRelationsCountApi,
 } from "./social";
+import { getFriendsRequestsApi, setReadNotificationApi } from "./notifications";
 
 export {
     publishGuestBookMessageApi,
@@ -64,6 +65,8 @@ export {
     followUserApi,
     unfollowUserApi,
     getFriendsApi,
+    getFriendsRequestsApi,
+    setReadNotificationApi,
     getFollowingsApi,
     getFollowersApi,
     getRelationshipStatusApi,

@@ -1,6 +1,6 @@
 import useFriends from "@/hooks/useFriends";
-import { SearchOutlined, TeamOutlined, UserAddOutlined, UserOutlined } from "@ant-design/icons";
-import { Avatar, Button, Empty, Input, Tabs } from "antd";
+import { CloseOutlined, LoadingOutlined, SearchOutlined, TeamOutlined, UserAddOutlined, UserOutlined } from "@ant-design/icons";
+import { Avatar, Button, Empty, Input, Pagination, Spin, Tabs } from "antd";
 import "./index.scss";
 
 function Friends() {
@@ -11,15 +11,24 @@ function Friends() {
         friendCount,
         requestCount,
         currentItems,
+        currentLoading,
+        currentPage,
+        currentPageSize,
+        currentTotal,
+        requestActionLoadingMap,
         emptyDescription,
-        setDraftKeyword,
+        handleKeywordChange,
         handleSearch,
         handleTabChange,
+        handlePageChange,
+        handleOpenUserSpace,
+        handleAcceptRequest,
+        handleRejectRequest,
     } = useFriends();
 
     const tabItems = [
-        { key: "friends", label: text.friendsTab },
-        { key: "requests", label: text.requestsTab },
+        { key: "friends", label: `${text.friendsTab} (${friendCount})` },
+        { key: "requests", label: `${text.requestsTab} (${requestCount})` },
     ];
 
     return (
@@ -50,7 +59,7 @@ function Friends() {
                         <div className="friends-page__search">
                             <Input
                                 value={draftKeyword}
-                                onChange={(event) => setDraftKeyword(event.target.value)}
+                                onChange={(event) => handleKeywordChange(event.target.value)}
                                 onPressEnter={handleSearch}
                                 placeholder={text.searchPlaceholder}
                                 prefix={<SearchOutlined />}
@@ -71,36 +80,97 @@ function Friends() {
                     />
 
                     <section className="friends-page__panel">
-                        {currentItems.length ? (
-                            <div className="friends-page__list">
-                                {currentItems.map((item) => (
-                                    <article key={item.id} className="friends-page__card">
-                                        <Avatar
-                                            className="friends-page__card-avatar"
-                                            src={item.avatar}
-                                            size={52}
-                                            icon={!item.avatar ? <UserOutlined /> : undefined}
-                                        >
-                                            {!item.avatar ? item.nickname.slice(0, 1).toUpperCase() : null}
-                                        </Avatar>
-                                        <div className="friends-page__card-content">
-                                            <div className="friends-page__card-title">
-                                                <strong>{item.nickname}</strong>
-                                                <span>@{item.username}</span>
-                                            </div>
-                                            <p>{item.summary || text.emptySummary}</p>
+                        <Spin spinning={currentLoading}>
+                            {currentItems.length ? (
+                                <>
+                                    <div className="friends-page__list">
+                                        {currentItems.map((item) => (
+                                            <article
+                                                key={item.id}
+                                                className="friends-page__card"
+                                                role="button"
+                                                tabIndex={0}
+                                                onClick={() => handleOpenUserSpace(item.id)}
+                                                onKeyDown={(event) => {
+                                                    if (event.key === "Enter" || event.key === " ") {
+                                                        event.preventDefault();
+                                                        handleOpenUserSpace(item.id);
+                                                    }
+                                                }}
+                                            >
+                                                <Avatar
+                                                    className="friends-page__card-avatar"
+                                                    src={item.avatar || undefined}
+                                                    size={52}
+                                                    icon={!item.avatar ? <UserOutlined /> : undefined}
+                                                >
+                                                    {!item.avatar ? item.nickname.slice(0, 1).toUpperCase() : null}
+                                                </Avatar>
+                                                <div className="friends-page__card-content">
+                                                    <div className="friends-page__card-header">
+                                                        <div className="friends-page__card-title">
+                                                            <strong>{item.nickname}</strong>
+                                                            <span>@{item.username}</span>
+                                                        </div>
+                                                    </div>
+                                                    <p>{item.summary}</p>
+                                                </div>
+                                                <div className="friends-page__card-actions">
+                                                    {activeTab === "friends" ? (
+                                                        <div className="friends-page__card-badge">
+                                                            <TeamOutlined />
+                                                        </div>
+                                                    ) : (
+                                                        <div className="friends-page__card-action-stack">
+                                                            <button
+                                                                type="button"
+                                                                className="friends-page__card-badge friends-page__card-badge--button"
+                                                                onClick={(event) => {
+                                                                    event.stopPropagation();
+                                                                    void handleAcceptRequest(item.id);
+                                                                }}
+                                                                aria-label={text.acceptRequestLabel}
+                                                                disabled={Boolean(requestActionLoadingMap[item.id])}
+                                                            >
+                                                                {requestActionLoadingMap[item.id] ? <LoadingOutlined /> : <UserAddOutlined />}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="friends-page__card-badge friends-page__card-badge--button friends-page__card-badge--danger"
+                                                                onClick={(event) => {
+                                                                    event.stopPropagation();
+                                                                    void handleRejectRequest(item.id);
+                                                                }}
+                                                                aria-label={text.rejectRequestLabel}
+                                                                disabled={Boolean(requestActionLoadingMap[item.id])}
+                                                            >
+                                                                {requestActionLoadingMap[item.id] ? <LoadingOutlined /> : <CloseOutlined />}
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </article>
+                                        ))}
+                                    </div>
+
+                                    {currentTotal > currentPageSize ? (
+                                        <div className="friends-page__pagination">
+                                            <Pagination
+                                                current={currentPage}
+                                                pageSize={currentPageSize}
+                                                total={currentTotal}
+                                                showSizeChanger={false}
+                                                onChange={handlePageChange}
+                                            />
                                         </div>
-                                        <div className="friends-page__card-badge">
-                                            {activeTab === "friends" ? <TeamOutlined /> : <UserAddOutlined />}
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="friends-page__empty">
-                                <Empty description={emptyDescription} />
-                            </div>
-                        )}
+                                    ) : null}
+                                </>
+                            ) : (
+                                <div className="friends-page__empty">
+                                    <Empty description={emptyDescription} />
+                                </div>
+                            )}
+                        </Spin>
                     </section>
                 </div>
             </article>

@@ -175,6 +175,11 @@
 
 .friends-page__panel {
     min-height: 420px;
+
+    .ant-spin-nested-loading,
+    .ant-spin-container {
+        min-height: inherit;
+    }
 }
 
 .friends-page__list {
@@ -186,6 +191,7 @@
 .friends-page__card {
     display: flex;
     align-items: center;
+    cursor: pointer;
     gap: 16px;
     padding: 18px;
     border: 1px solid var(--friends-border);
@@ -199,6 +205,11 @@
         transform: translateY(-2px);
         box-shadow: 0 14px 28px rgba(30, 41, 59, 0.08);
         border-color: rgba(74, 144, 255, 0.24);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--friends-accent);
+        outline-offset: 2px;
     }
 }
 
@@ -220,20 +231,53 @@
     }
 }
 
+.friends-page__card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+
+    .ant-tag {
+        margin-inline-end: 0;
+        border-radius: 999px;
+        font-size: 12px;
+    }
+}
+
 .friends-page__card-title {
     display: flex;
     flex-direction: column;
     gap: 3px;
+    overflow: hidden;
 
     strong {
         font-size: 16px;
         line-height: 1.2;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     span {
         font-size: 13px;
         color: var(--friends-muted);
     }
+}
+
+.friends-page__card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+
+    .ant-btn {
+        border-radius: 10px;
+    }
+}
+
+.friends-page__card-action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .friends-page__card-badge {
@@ -246,6 +290,32 @@
     background: var(--friends-accent-soft);
     color: var(--friends-accent);
     font-size: 16px;
+}
+
+.friends-page__card-badge--button {
+    border: none;
+    cursor: pointer;
+    transition: transform 180ms ease, opacity 180ms ease, background-color 180ms ease;
+
+    &:hover:not(:disabled) {
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+}
+
+.friends-page__card-badge--danger {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+}
+
+.friends-page__pagination {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
 }
 
 .friends-page__empty {
@@ -309,6 +379,17 @@
         background: linear-gradient(135deg, #385786 0%, #6aa1f5 100%);
         color: #edf4ff;
     }
+
+    .friends-page__card-header {
+        .ant-tag {
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+    }
+
+    .friends-page__card-badge--danger {
+        background: rgba(248, 113, 113, 0.18);
+        color: #fca5a5;
+    }
 }
 
 @media (max-width: 992px) {
@@ -362,5 +443,23 @@
     .friends-page__panel,
     .friends-page__empty {
         min-height: 320px;
+    }
+
+    .friends-page__card {
+        align-items: flex-start;
+    }
+
+    .friends-page__card-actions {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .friends-page__card-action-stack {
+        flex-direction: row;
+    }
+
+    .friends-page__pagination {
+        justify-content: center;
     }
 }
