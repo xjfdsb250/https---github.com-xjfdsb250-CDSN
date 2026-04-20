@@ -1,0 +1,72 @@
+import { request } from "@/utils";
+import type { NotificationType } from "@/type";
+
+export function setReadNotificationApi(notificationId: number) {
+    return request({
+        method: "post",
+        url: `/notifications/${notificationId}/read`
+    });
+}
+
+export function setReadAllNotificationsApi() {
+    return request({
+        method: "post",
+        url: `/notifications/read-all`
+    });
+}
+
+export function getNotificationsByPageApi(page: number, size: number, type?: NotificationType) {
+    return request({
+        method: "get",
+        url: `/notifications`,
+        params: {
+            page,
+            size,
+            type
+        }
+    });
+}
+
+export function deleteNotificationApi(notificationId: number) {
+    return request({
+        method: "delete",
+        url: `/notifications/${notificationId}`
+    });
+}
+
+export function deleteAllNotificationsApi(type?: NotificationType) {
+    return request({
+        method: "delete",
+        url: `/notifications`,
+        params: {
+            type
+        }
+    });
+}
+
+export function getUnreadNotificationsCountApi() {
+    return request({
+        method: "get",
+        url: `/notifications/unread-count`
+    });
+}
+
+export function getNotificationsStreamingApi() {
+    const eventSource = new EventSource("/notifications/stream");
+    return eventSource;
+}
+
+export function closeNotificationsStreamingApi(eventSource: EventSource) {
+    eventSource.close();
+}
+
+export function getFriendsRequestsApi(page: number, size: number) {
+    return request({
+        method: "get",
+        url: `/notifications/friend-requests`,
+        params: {
+            page,
+            size
+        }
+    });
+}

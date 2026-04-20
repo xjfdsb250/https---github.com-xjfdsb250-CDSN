@@ -19,6 +19,8 @@ import type {
 	FriendsSpaceUserItem,
 } from "./modules/friendsSpaceType";
 
+import type { NotificationType } from "./modules/notificationType";
+
 export type { ApiResponse };
 export type { AvatarTabKey, AvatarSelection };
 export type { userInfoType, updateProfileType, updatePasswordType };
@@ -36,3 +38,5 @@ export type {
 	FriendsSpaceSearchRecord,
 	FriendsSpaceUserItem,
 };
+
+export type { NotificationType };

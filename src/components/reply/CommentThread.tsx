@@ -18,6 +18,10 @@ type CommentThreadText = {
     replyEmptyDescription: string;
     likeLabel: string;
     unlikeLabel: string;
+    pinLabel: string;
+    unpinLabel: string;
+    deleteLabel: string;
+    pinnedTag: string;
     commentLabel: string;
     replyPlaceholder: string;
     nestedReplyPlaceholder: string;
@@ -141,7 +145,7 @@ function CommentThread({
                                             <div className="comment-thread__message-meta-main">
                                                 <strong>{messageItem.authorName}</strong>
                                                 <span>{messageItem.createdAt}</span>
-                                                {messageItem.pinned ? <span className="comment-thread__message-tag">置顶</span> : null}
+                                                {messageItem.pinned ? <span className="comment-thread__message-tag">{text.pinnedTag}</span> : null}
                                             </div>
                                             <div className="comment-thread__message-actions">
                                                 {canManageMessages ? (
@@ -151,7 +155,7 @@ function CommentThread({
                                                             className={`comment-thread__message-manage-action${messageItem.pinned ? " is-active" : ""}`}
                                                             onClick={() => onToggleMessagePinned(messageItem.id)}
                                                             disabled={messageManageLoading}
-                                                            aria-label={messageItem.pinned ? "Unpin" : "Pin"}
+                                                            aria-label={messageItem.pinned ? text.unpinLabel : text.pinLabel}
                                                         >
                                                             {messagePinLoading ? (
                                                                 <span className="comment-thread__message-manage-spinner" />
@@ -166,7 +170,7 @@ function CommentThread({
                                                             className="comment-thread__message-manage-action is-danger"
                                                             onClick={() => onDeleteMessage(messageItem.id)}
                                                             disabled={messageManageLoading}
-                                                            aria-label="Delete"
+                                                            aria-label={text.deleteLabel}
                                                         >
                                                             {messageDeleteLoading ? <span className="comment-thread__message-manage-spinner" /> : <DeleteOutlined />}
                                                         </button>

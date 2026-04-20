@@ -1,4 +1,4 @@
-import { FRIENDS_MOCK_DATA, FRIENDS_TEXT } from "@/constants";
+import { FRIENDS_TEXT } from "@/constants";
 import type { FriendRecord, FriendTabKey } from "@/type";
 import { useMemo, useState } from "react";
 
@@ -21,12 +21,14 @@ function useFriends() {
     const [activeTab, setActiveTab] = useState<FriendTabKey>("friends");
     const [draftKeyword, setDraftKeyword] = useState("");
     const [keyword, setKeyword] = useState("");
+    const [friendsData, setFriendsData] = useState<FriendRecord[]>([]);
+    const [requestsData, setRequestsData] = useState<FriendRecord[]>([]);
 
-    const friendCount = FRIENDS_MOCK_DATA.friends.length;
-    const requestCount = FRIENDS_MOCK_DATA.requests.length;
+    const friendCount = friendsData.length;
+    const requestCount = requestsData.length;
 
     const currentItems = useMemo(() => {
-        const source = activeTab === "friends" ? FRIENDS_MOCK_DATA.friends : FRIENDS_MOCK_DATA.requests;
+        const source = activeTab === "friends" ? friendsData : requestsData;
         return source.filter((item) => matchesKeyword(item, keyword));
     }, [activeTab, keyword]);
 

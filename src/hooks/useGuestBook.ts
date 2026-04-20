@@ -13,7 +13,7 @@ import { API_BASE_URL, COMMON_TEXT, GUEST_BOOK_TEXT } from "@/constants";
 import type { ApiResponse, GuestBookMessage, GuestBookPageResult, GuestBookReply, userInfoType } from "@/type";
 import { formatDateTime, useUserInfo } from "@/utils";
 import { message } from "antd";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 type UnknownRecord = Record<string, unknown>;
@@ -305,6 +305,13 @@ const normalizePageResult = <T,>(
     };
 };
 
+const isCurrentBoardRequest = (
+    currentBoardOwnerId: number | undefined,
+    targetBoardOwnerId: number | undefined,
+) => {
+    return currentBoardOwnerId === targetBoardOwnerId;
+};
+
 const useGuestBook = () => {
     const navigate = useNavigate();
     const { id } = useParams();
@@ -332,19 +339,48 @@ const useGuestBook = () => {
     const normalizedUserId = userId ? String(userId) : "";
     const normalizedRouteId = id ? String(id) : "";
     const isSelfGuestBook = Boolean(normalizedRouteId && normalizedUserId && normalizedRouteId === normalizedUserId);
+    const boardOwnerId = getNumberValue(normalizedRouteId || normalizedUserId);
+    const currentBoardOwnerIdRef = useRef<number | undefined>(boardOwnerId);
+    const messageRequestIdRef = useRef(0);
+    const replyRequestIdMapRef = useRef<Record<number, number>>({});
+
+    currentBoardOwnerIdRef.current = boardOwnerId;
+
+    const resetGuestBookState = useCallback(() => {
+        messageRequestIdRef.current += 1;
+        replyRequestIdMapRef.current = {};
+        setDraft("");
+        setSubmitting(false);
+        setMessagesLoading(false);
+        setMessagePageState(createEmptyPageResult<GuestBookMessage>(GUEST_BOOK_TEXT.pageSize));
+        setReplyStateMap({});
+        setMessageLikeLoadingMap({});
+        setMessagePinLoadingMap({});
+        setMessageDeleteLoadingMap({});
+        setReplyDraftMap({});
+        setReplyComposerOpenMap({});
+        setReplySubmittingMap({});
+        setReplyLikeLoadingMap({});
+        setNestedReplyDraftMap({});
+        setNestedReplyComposerOpenMap({});
+        setNestedReplySubmittingMap({});
+    }, []);
+
+    useEffect(() => {
+        resetGuestBookState();
+    }, [boardOwnerId, resetGuestBookState]);
 
     useEffect(() => {
         if (!normalizedRouteId || isSelfGuestBook) {
+            setOwnerInfo(userInfo ?? null);
+            setLoading(false);
             return;
         }
 
         let cancelled = false;
 
-        void Promise.resolve().then(() => {
-            if (!cancelled) {
-                setLoading(true);
-            }
-        });
+        setOwnerInfo(null);
+        setLoading(true);
 
         getInfoByIdApi(normalizedRouteId)
             .then((response: { code?: number; data?: userInfoType; message?: string }) => {
@@ -373,18 +409,24 @@ const useGuestBook = () => {
         return () => {
             cancelled = true;
         };
-    }, [isSelfGuestBook, normalizedRouteId]);
+    }, [isSelfGuestBook, normalizedRouteId, userInfo]);
 
     const resolvedOwnerInfo = isSelfGuestBook || !normalizedRouteId ? userInfo ?? null : ownerInfo;
-    const boardOwnerId = getNumberValue(resolvedOwnerInfo?.userId ?? normalizedRouteId);
     const displayName = resolvedOwnerInfo?.nickname || resolvedOwnerInfo?.username || COMMON_TEXT.guestDisplayName;
     const boardTitle = `${displayName}${GUEST_BOOK_TEXT.titleSuffix}`;
     const draftLength = draft.length;
     const canSubmit = Boolean(draft.trim()) && draftLength <= GUEST_BOOK_TEXT.maxLength && !submitting && Boolean(boardOwnerId);
     const canManageMessages = Boolean(normalizedUserId) && (!normalizedRouteId || normalizedRouteId === normalizedUserId);
 
-    const loadMessages = useCallback(async (page = DEFAULT_MESSAGE_PAGE, size = GUEST_BOOK_TEXT.pageSize) => {
-        if (!boardOwnerId) {
+    const loadMessages = useCallback(async (
+        page: number = DEFAULT_MESSAGE_PAGE,
+        size: number = GUEST_BOOK_TEXT.pageSize,
+    ) => {
+        const targetBoardOwnerId = boardOwnerId;
+        const requestId = messageRequestIdRef.current + 1;
+        messageRequestIdRef.current = requestId;
+
+        if (!targetBoardOwnerId) {
             setMessagePageState(createEmptyPageResult<GuestBookMessage>(size));
             return;
         }
@@ -392,7 +434,14 @@ const useGuestBook = () => {
         setMessagesLoading(true);
 
         try {
-            const response = await getGuestBookMessagesByPageApi(boardOwnerId, page - 1, size) as ApiResponse<unknown>;
+            const response = await getGuestBookMessagesByPageApi(targetBoardOwnerId, page - 1, size) as ApiResponse<unknown>;
+            if (
+                messageRequestIdRef.current !== requestId
+                || !isCurrentBoardRequest(currentBoardOwnerIdRef.current, targetBoardOwnerId)
+            ) {
+                return;
+            }
+
             if (response?.code === 200) {
                 const pageResult = normalizePageResult(response.data, page, size, normalizeMessageItem);
                 setMessagePageState({
@@ -404,10 +453,22 @@ const useGuestBook = () => {
 
             throw new Error(response?.message || GUEST_BOOK_TEXT.messageLoadFailed);
         } catch (error) {
+            if (
+                messageRequestIdRef.current !== requestId
+                || !isCurrentBoardRequest(currentBoardOwnerIdRef.current, targetBoardOwnerId)
+            ) {
+                return;
+            }
+
             message.error(error instanceof Error ? error.message : GUEST_BOOK_TEXT.messageLoadFailed);
             setMessagePageState(createEmptyPageResult<GuestBookMessage>(size));
         } finally {
-            setMessagesLoading(false);
+            if (
+                messageRequestIdRef.current === requestId
+                && isCurrentBoardRequest(currentBoardOwnerIdRef.current, targetBoardOwnerId)
+            ) {
+                setMessagesLoading(false);
+            }
         }
     }, [boardOwnerId]);
 
@@ -499,7 +560,15 @@ const useGuestBook = () => {
         }
     };
 
-    const loadReplies = async (messageId: number, page = DEFAULT_REPLY_PAGE, size = GUEST_BOOK_TEXT.replyPageSize) => {
+    const loadReplies = async (
+        messageId: number,
+        page: number = DEFAULT_REPLY_PAGE,
+        size: number = GUEST_BOOK_TEXT.replyPageSize,
+    ) => {
+        const targetBoardOwnerId = boardOwnerId;
+        const requestId = (replyRequestIdMapRef.current[messageId] ?? 0) + 1;
+        replyRequestIdMapRef.current[messageId] = requestId;
+
         setReplyStateMap((currentMap) => {
             const currentState = currentMap[messageId];
             return {
@@ -515,6 +584,13 @@ const useGuestBook = () => {
 
         try {
             const response = await getMessagesReplyByPageApi(messageId, page - 1, size) as ApiResponse<unknown>;
+            if (
+                replyRequestIdMapRef.current[messageId] !== requestId
+                || !isCurrentBoardRequest(currentBoardOwnerIdRef.current, targetBoardOwnerId)
+            ) {
+                return;
+            }
+
             if (response?.code === 200) {
                 const pageResult = normalizePageResult(response.data, page, size, normalizeReplyItem);
                 const sortedReplies = [...pageResult.items].sort((leftReply, rightReply) => (
@@ -536,6 +612,13 @@ const useGuestBook = () => {
 
             throw new Error(response?.message || GUEST_BOOK_TEXT.replyLoadFailed);
         } catch (error) {
+            if (
+                replyRequestIdMapRef.current[messageId] !== requestId
+                || !isCurrentBoardRequest(currentBoardOwnerIdRef.current, targetBoardOwnerId)
+            ) {
+                return;
+            }
+
             message.error(error instanceof Error ? error.message : GUEST_BOOK_TEXT.replyLoadFailed);
             setReplyStateMap((currentMap) => {
                 const currentState = currentMap[messageId];
@@ -658,7 +741,7 @@ const useGuestBook = () => {
                 : await pinGuestMessageApi(messageId) as ApiResponse<unknown>;
 
             if (response?.code !== 200) {
-                throw new Error(response?.message || (currentMessage.pinned ? "取消置顶失败，请稍后再试" : "置顶失败，请稍后再试"));
+                throw new Error(response?.message || (currentMessage.pinned ? GUEST_BOOK_TEXT.unpinFailed : GUEST_BOOK_TEXT.pinFailed));
             }
 
             updateMessageItem(messageId, (messageItem) => ({
@@ -667,7 +750,7 @@ const useGuestBook = () => {
             }));
             return true;
         } catch (error) {
-            message.error(error instanceof Error ? error.message : (currentMessage.pinned ? "取消置顶失败，请稍后再试" : "置顶失败，请稍后再试"));
+            message.error(error instanceof Error ? error.message : (currentMessage.pinned ? GUEST_BOOK_TEXT.unpinFailed : GUEST_BOOK_TEXT.pinFailed));
             return false;
         } finally {
             setMessagePinLoadingMap((currentMap) => ({
@@ -693,7 +776,7 @@ const useGuestBook = () => {
             const response = await deleteGuestMessageApi(messageId) as ApiResponse<unknown>;
 
             if (response?.code !== 200) {
-                throw new Error(response?.message || "删除留言失败，请稍后再试");
+                throw new Error(response?.message || GUEST_BOOK_TEXT.deleteFailed);
             }
 
             const shouldFallbackPage = messagePageState.items.length === 1 && messagePageState.page > DEFAULT_MESSAGE_PAGE;
@@ -738,10 +821,10 @@ const useGuestBook = () => {
                 return nextMap;
             });
 
-            message.success("留言已删除");
+            message.success(GUEST_BOOK_TEXT.deleteSuccess);
             return true;
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "删除留言失败，请稍后再试");
+            message.error(error instanceof Error ? error.message : GUEST_BOOK_TEXT.deleteFailed);
             return false;
         } finally {
             setMessageDeleteLoadingMap((currentMap) => {
