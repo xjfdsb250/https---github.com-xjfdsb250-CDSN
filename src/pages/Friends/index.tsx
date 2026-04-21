@@ -1,6 +1,6 @@
 import useFriends from "@/hooks/useFriends";
 import { CloseOutlined, LoadingOutlined, SearchOutlined, TeamOutlined, UserAddOutlined, UserOutlined } from "@ant-design/icons";
-import { Avatar, Button, Empty, Input, Pagination, Spin, Tabs } from "antd";
+import { Avatar, Badge, Button, Empty, Input, Pagination, Spin, Tabs } from "antd";
 import "./index.scss";
 
 function Friends() {
@@ -28,7 +28,14 @@ function Friends() {
 
     const tabItems = [
         { key: "friends", label: `${text.friendsTab} (${friendCount})` },
-        { key: "requests", label: `${text.requestsTab} (${requestCount})` },
+        {
+            key: "requests",
+            label: (
+                <Badge dot={requestCount > 0} offset={[6, 0]}>
+                    {`${text.requestsTab} (${requestCount})`}
+                </Badge>
+            ),
+        },
     ];
 
     return (

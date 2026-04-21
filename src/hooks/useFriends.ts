@@ -4,7 +4,14 @@ import {
     getFriendsRequestsApi,
     setReadNotificationApi,
 } from "@/apis";
-import { API_BASE_URL, COMMON_TEXT, FRIENDS_TEXT } from "@/constants";
+import {
+    API_BASE_URL,
+    COMMON_TEXT,
+    FRIEND_REQUEST_BADGE_CHANGE_EVENT,
+    FRIEND_REQUEST_STREAM_REFRESH_DELAY,
+    FRIENDS_TEXT,
+    NOTIFICATION_STREAM_EVENTS,
+} from "@/constants";
 import type {
     ApiResponse,
     FriendRecord,
@@ -15,6 +22,7 @@ import type {
     FriendTabKey,
     FriendTabPageState,
 } from "@/type";
+import useNotificationStreamEvent, { resolveNotificationStreamCount } from "@/hooks/useNotificationStreamEvent";
 import { useUserInfo } from "@/utils";
 import { message } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -202,6 +210,19 @@ const matchesKeyword = (item: FriendRecord, keyword: string) => {
         .some((field) => field.toLowerCase().includes(normalizedKeyword));
 };
 
+const resolveRequestPageByTotal = (total: number, page: number, size: number) => {
+    const totalPages = Math.max(DEFAULT_PAGE, Math.ceil(total / size));
+    return Math.min(page, totalPages);
+};
+
+const emitFriendRequestBadgeCount = (count: number) => {
+    window.dispatchEvent(new CustomEvent(FRIEND_REQUEST_BADGE_CHANGE_EVENT, {
+        detail: {
+            count,
+        },
+    }));
+};
+
 function useFriends() {
     const navigate = useNavigate();
     const { userId } = useUserInfo();
@@ -213,6 +234,10 @@ function useFriends() {
     const [requestActionLoadingMap, setRequestActionLoadingMap] = useState<Record<number, boolean>>({});
     const friendsRequestIdRef = useRef(0);
     const requestsRequestIdRef = useRef(0);
+    const requestsStateRef = useRef(requestsState);
+    const requestsReloadTimerRef = useRef<number | undefined>(undefined);
+
+    requestsStateRef.current = requestsState;
 
     const resetPageData = useCallback(() => {
         friendsRequestIdRef.current += 1;
@@ -273,8 +298,9 @@ function useFriends() {
         requestsRequestIdRef.current = requestId;
 
         if (!nextUserId) {
-            setRequestsState(createInitialPageState());
-            return;
+            const initialPageState = createInitialPageState();
+            setRequestsState(initialPageState);
+            return initialPageState;
         }
 
         setRequestsState((currentState) => ({
@@ -295,7 +321,9 @@ function useFriends() {
                 throw new Error(response?.message || FRIENDS_TEXT.requestsLoadFailed);
             }
 
-            setRequestsState(normalizeRequestsPageState(response.data, size));
+            const nextRequestsState = normalizeRequestsPageState(response.data, size);
+            setRequestsState(nextRequestsState);
+            return nextRequestsState;
         } catch (error) {
             if (requestsRequestIdRef.current !== requestId) {
                 return;
@@ -312,6 +340,49 @@ function useFriends() {
         }
     }, [userId]);
 
+    const scheduleLoadRequests = useCallback((page: number, size: number) => {
+        if (requestsReloadTimerRef.current !== undefined) {
+            window.clearTimeout(requestsReloadTimerRef.current);
+        }
+
+        requestsReloadTimerRef.current = window.setTimeout(() => {
+            requestsReloadTimerRef.current = undefined;
+            void loadRequests(page, size);
+        }, FRIEND_REQUEST_STREAM_REFRESH_DELAY);
+    }, [loadRequests]);
+
+    const handleFriendRequestCreated = useCallback(() => {
+        const { page, size } = requestsStateRef.current;
+        scheduleLoadRequests(page, size);
+    }, [scheduleLoadRequests]);
+
+    const handleFriendRequestUnreadCount = useCallback((event: MessageEvent<string>) => {
+        const nextCount = resolveNotificationStreamCount(event);
+
+        if (nextCount === undefined) {
+            return;
+        }
+
+        const normalizedCount = Math.max(0, nextCount);
+        const { page, size } = requestsStateRef.current;
+        const nextPage = resolveRequestPageByTotal(normalizedCount, page, size);
+
+        setRequestsState((currentState) => ({
+            ...currentState,
+            page: nextPage,
+            total: normalizedCount,
+        }));
+
+        if (nextPage !== page) {
+            return;
+        }
+
+        scheduleLoadRequests(nextPage, size);
+    }, [scheduleLoadRequests]);
+
+    useNotificationStreamEvent(NOTIFICATION_STREAM_EVENTS.FRIEND_REQUEST_CREATED, handleFriendRequestCreated);
+    useNotificationStreamEvent(NOTIFICATION_STREAM_EVENTS.FRIEND_REQUEST_UNREAD_COUNT, handleFriendRequestUnreadCount);
+
     useEffect(() => {
         setDraftKeyword("");
         setKeyword("");
@@ -325,6 +396,14 @@ function useFriends() {
     useEffect(() => {
         void loadRequests(requestsState.page, requestsState.size);
     }, [loadRequests, requestsState.page, requestsState.size]);
+
+    useEffect(() => {
+        return () => {
+            if (requestsReloadTimerRef.current !== undefined) {
+                window.clearTimeout(requestsReloadTimerRef.current);
+            }
+        };
+    }, []);
 
     const currentPageState = activeTab === "friends" ? friendsState : requestsState;
     const currentItems = useMemo(() => {
@@ -380,7 +459,7 @@ function useFriends() {
             ? requestsState.page - 1
             : requestsState.page;
 
-        await Promise.all([
+        const [, nextRequestsState] = await Promise.all([
             loadFriends(friendsState.page, friendsState.size),
             loadRequests(nextRequestPage, requestsState.size),
         ]);
@@ -390,6 +469,8 @@ function useFriends() {
             delete nextMap[removedRequestId];
             return nextMap;
         });
+
+        return nextRequestsState;
     }, [friendsState.page, friendsState.size, loadFriends, loadRequests, requestsState.items.length, requestsState.page, requestsState.size]);
 
     const handleAcceptRequest = async (friendId: number) => {
@@ -424,7 +505,11 @@ function useFriends() {
             }
 
             message.success(FRIENDS_TEXT.requestAcceptSuccess);
-            await reloadRequestRelatedData(friendId);
+            const nextRequestsState = await reloadRequestRelatedData(friendId);
+
+            if (nextRequestsState) {
+                emitFriendRequestBadgeCount(nextRequestsState.total);
+            }
         } catch (error) {
             setRequestActionLoadingMap((currentMap) => {
                 const nextMap = { ...currentMap };
@@ -461,7 +546,11 @@ function useFriends() {
             }
 
             message.success(FRIENDS_TEXT.requestRejectSuccess);
-            await reloadRequestRelatedData(friendId);
+            const nextRequestsState = await reloadRequestRelatedData(friendId);
+
+            if (nextRequestsState) {
+                emitFriendRequestBadgeCount(nextRequestsState.total);
+            }
         } catch (error) {
             setRequestActionLoadingMap((currentMap) => {
                 const nextMap = { ...currentMap };

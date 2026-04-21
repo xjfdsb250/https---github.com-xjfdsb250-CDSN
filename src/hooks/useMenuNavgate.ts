@@ -1,11 +1,13 @@
 import { logoutApi } from "@/apis";
-import { COMMON_TEXT, LAYOUT_TEXT } from "@/constants";
+import { COMMON_TEXT, FRIEND_REQUEST_BADGE_OVERFLOW_COUNT, LAYOUT_TEXT } from "@/constants";
 import type { RootState, AppDispatch } from "@/store";
 import { clearUserInfo } from "@/store/modules/user";
 import type { MenuProps } from "antd";
-import { message } from "antd";
+import { Badge, message } from "antd";
+import { createElement } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
+import useFriendRequestBadgeCount from "./useFriendRequestBadgeCount";
 
 type ErrorWithResponse = {
     response?: {
@@ -20,6 +22,7 @@ const useMenuNavigate = () => {
     const currentPath = useLocation().pathname;
     const dispatch = useDispatch<AppDispatch>();
     const { userInfo, token } = useSelector((state: RootState) => state.user);
+    const { friendRequestCount } = useFriendRequestBadgeCount();
 
     const handleMenuClick = (values: { key: string }) => {
         if (values.key === "/logout") {
@@ -53,7 +56,17 @@ const useMenuNavigate = () => {
         },
         {
             key: "/friends",
-            label: LAYOUT_TEXT.navFriends,
+            label: createElement(
+                Badge,
+                {
+                    className: "layout-friend-request-badge",
+                    count: friendRequestCount,
+                    offset: [8, -2],
+                    overflowCount: FRIEND_REQUEST_BADGE_OVERFLOW_COUNT,
+                    size: "small",
+                },
+                LAYOUT_TEXT.navFriends,
+            ),
         }
     ];
 

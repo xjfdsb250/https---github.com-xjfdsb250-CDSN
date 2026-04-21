@@ -31,3 +31,9 @@ export const FRIENDS_TEXT = {
     requestActionUnavailable: "当前请求缺少通知标识，暂时无法处理",
     pageSize: 12,
 } as const;
+
+export const FRIEND_REQUEST_BADGE_OVERFLOW_COUNT = 10;
+
+export const FRIEND_REQUEST_BADGE_CHANGE_EVENT = "friend-request-badge-change";
+
+export const FRIEND_REQUEST_STREAM_REFRESH_DELAY = 120;

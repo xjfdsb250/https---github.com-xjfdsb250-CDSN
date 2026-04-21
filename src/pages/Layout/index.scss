@@ -52,6 +52,14 @@ body,
             padding: 0 10px 0 10px;
         }
 
+        .layout-friend-request-badge {
+            color: inherit;
+
+            .ant-badge-count {
+                transition: transform 0.2s ease, background-color 0.2s ease;
+            }
+        }
+
         .ant-menu-item:hover {
             background: transparent;
             color: red !important;

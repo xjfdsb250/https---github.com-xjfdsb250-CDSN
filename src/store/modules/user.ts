@@ -1,7 +1,7 @@
 import { loginApi, getUserInfoApi, sendEmailCodeApi, registerApi } from "@/apis/user";
 import { AUTH_TEXT, COMMON_TEXT } from "@/constants";
 import type { AppDispatch } from "@/store";
-import type { loginByPasswordType, loginByEmailType, ApiResponse } from "@/type";
+import type { loginByPasswordType, loginByEmailType, ApiResponse, userInfoType } from "@/type";
 import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
 import { createSlice } from "@reduxjs/toolkit";
 import { message } from "antd";
@@ -10,7 +10,7 @@ const userSlice = createSlice({
     name: "user",
     initialState: {
         token: _getToken(),
-        userInfo: null,
+        userInfo: null as userInfoType | null,
     },
     reducers: {
         setToken(state, action) {

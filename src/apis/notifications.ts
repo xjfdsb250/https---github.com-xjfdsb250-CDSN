@@ -1,4 +1,5 @@
 import { request } from "@/utils";
+import { API_BASE_URL } from "@/constants";
 import type { NotificationType } from "@/type";
 
 export function setReadNotificationApi(notificationId: number) {
@@ -51,8 +52,8 @@ export function getUnreadNotificationsCountApi() {
     });
 }
 
-export function getNotificationsStreamingApi() {
-    const eventSource = new EventSource("/notifications/stream");
+export function getNotificationsStreamingApi(token: string) {
+    const eventSource = new EventSource(`${API_BASE_URL}/notifications/stream?token=${encodeURIComponent(token)}`);
     return eventSource;
 }
 
