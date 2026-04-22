@@ -73,4 +73,60 @@
             }
         }
     }
+
+    .workspace-action-grid {
+        display: flex;
+        gap: 16px;
+        border-radius: 14px;
+        justify-self: center;
+    }
+
+    .workspace-action-link {
+        border: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: inherit;
+        text-decoration: none;
+        border-radius: 14px;
+        cursor: pointer;
+        background: transparent;
+
+        &:hover {
+            color: #0958d9;
+            background: rgba(22, 119, 255, 0.12);
+        }
+    }
+
+    .workspace-action-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 12px;
+        color: #1677ff;
+        background: rgba(22, 119, 255, 0.12);
+        font-size: 15px;
+    }
+
+    .workspace-action-link--logout {
+        color: #cf1322;
+        padding: 0;
+
+        .workspace-action-icon {
+            color: #cf1322;
+            background: rgba(255, 77, 79, 0.12);
+        }
+
+        &:hover {
+            color: #a8071a;
+            background: rgba(255, 77, 79, 0.14);
+
+            .workspace-action-icon {
+                color: #a8071a;
+                background: rgba(255, 77, 79, 0.18);
+            }
+        }
+    }
 }

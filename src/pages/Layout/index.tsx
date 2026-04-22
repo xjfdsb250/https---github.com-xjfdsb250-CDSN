@@ -5,7 +5,7 @@ import useMenuNavigate from "@/hooks/useMenuNavgate";
 import type { RootState } from "@/store";
 import { fetchUserInfo } from "@/store/modules/user";
 import { toggleTheme } from "@/store/modules/theme";
-import { ConfigProvider, Dropdown, Layout as AntdLayout, Menu, theme as antdTheme } from "antd";
+import { ConfigProvider, Layout as AntdLayout, Menu, theme as antdTheme } from "antd";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Outlet } from "react-router-dom";
@@ -13,7 +13,7 @@ import "./index.scss";
 
 function Layout() {
     const { Header, Content, Footer } = AntdLayout;
-    const { handleMenuClick, navgate, dispatch, navs, currentPath, menuItems, userInfo, token } = useMenuNavigate();
+    const { handleMenuClick, navgate, dispatch, navs, currentPath, userInfo, token } = useMenuNavigate();
     const { theme } = useSelector((state: RootState) => state.theme);
 
     useEffect(() => {
@@ -59,9 +59,7 @@ function Layout() {
                         <LoginWindow trigger={<span className="user-login" style={{ display: userInfo ? "none" : "block" }}>{LAYOUT_TEXT.loginTrigger}</span>} />
                         <div className="user-info-box" style={{ display: userInfo ? "block" : "none" }}>
                             <div>
-                                <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }}>
-                                    <span className="user-name">{userInfo?.nickname || userInfo?.username}</span>
-                                </Dropdown>
+                                <span className="user-name">{userInfo?.nickname || userInfo?.username}</span>
                             </div>
                         </div>
                     </div>

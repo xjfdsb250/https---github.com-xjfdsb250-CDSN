@@ -1,8 +1,12 @@
-import { COMMON_TEXT, HOME_TEXT } from "@/constants";
+import { logoutApi } from "@/apis";
+import { COMMON_TEXT, HOME_TEXT, LAYOUT_TEXT } from "@/constants";
+import type { AppDispatch } from "@/store";
+import { clearUserInfo } from "@/store/modules/user";
 import { useUserInfo } from "@/utils";
-import { SettingTwoTone } from "@ant-design/icons";
-import { Avatar } from "antd";
-import { Link } from "react-router-dom";
+import { BellOutlined, IdcardOutlined, LogoutOutlined, MessageOutlined, SettingTwoTone } from "@ant-design/icons";
+import { Avatar, message, Tooltip } from "antd";
+import { useDispatch } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 
 export function WorkspaceMetaAvatar() {
     const { avatarSrc, ifLogin, userId } = useUserInfo();
@@ -48,6 +52,61 @@ export function WorkspaceTitle() {
 }
 
 export function WorkspaceContent() {
-    const { ifLogin } = useUserInfo();
-    return ifLogin ? <span>{HOME_TEXT.workspaceContent}</span> : <></>;
+    const { ifLogin, userId } = useUserInfo();
+    const dispatch = useDispatch<AppDispatch>();
+    const navigate = useNavigate();
+
+    if (!ifLogin) {
+        return <></>;
+    }
+
+    const workspaceActions = [
+        {
+            key: "profile",
+            label: HOME_TEXT.workspaceProfileAction,
+            icon: <IdcardOutlined />,
+            to: "/user/settings/profile",
+        },
+        {
+            key: "guestbook",
+            label: HOME_TEXT.workspaceGuestBookAction,
+            icon: <MessageOutlined />,
+            to: `/user/guestbook/${userId}`,
+        },
+        {
+            key: "notifications",
+            label: HOME_TEXT.workspaceNotificationAction,
+            icon: <BellOutlined />,
+            to: "/user/settings/notifications",
+        }
+    ];
+
+    const handleLogout = () => {
+        logoutApi()
+            .then(() => {
+                dispatch(clearUserInfo());
+                navigate("/");
+            })
+            .catch((error) => {
+                message.error(error instanceof Error ? error.message : LAYOUT_TEXT.logoutFailed);
+            });
+    };
+
+    return (
+        <div className="workspace-action-grid">
+            {workspaceActions.map((item) => (
+                <Link className="workspace-action-link" to={item.to} aria-label={item.label}>
+                    <span className="workspace-action-icon">{item.icon}</span>
+                </Link>
+            ))}
+            <button
+                type="button"
+                className="workspace-action-link workspace-action-link--logout"
+                onClick={handleLogout}
+                aria-label={HOME_TEXT.workspaceLogoutAction}
+            >
+                <span className="workspace-action-icon"><LogoutOutlined /></span>
+            </button>
+        </div>
+    );
 }
