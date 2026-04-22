@@ -1,10 +1,11 @@
 import { logoutApi } from "@/apis";
-import { COMMON_TEXT, HOME_TEXT, LAYOUT_TEXT } from "@/constants";
+import { COMMON_TEXT, HOME_TEXT, LAYOUT_TEXT, WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT } from "@/constants";
+import useBoardNotificationBadgeCount from "@/hooks/useBoardNotificationBadgeCount";
 import type { AppDispatch } from "@/store";
 import { clearUserInfo } from "@/store/modules/user";
 import { useUserInfo } from "@/utils";
 import { BellOutlined, IdcardOutlined, LogoutOutlined, MessageOutlined, SettingTwoTone } from "@ant-design/icons";
-import { Avatar, message, Tooltip } from "antd";
+import { Avatar, Badge, message } from "antd";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -53,6 +54,7 @@ export function WorkspaceTitle() {
 
 export function WorkspaceContent() {
     const { ifLogin, userId } = useUserInfo();
+    const { boardNotificationCount } = useBoardNotificationBadgeCount();
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
 
@@ -95,8 +97,19 @@ export function WorkspaceContent() {
     return (
         <div className="workspace-action-grid">
             {workspaceActions.map((item) => (
-                <Link className="workspace-action-link" to={item.to} aria-label={item.label}>
-                    <span className="workspace-action-icon">{item.icon}</span>
+                <Link key={item.key} className="workspace-action-link" to={item.to} aria-label={item.label}>
+                    {item.key === "guestbook" ? (
+                        <Badge
+                            count={boardNotificationCount}
+                            overflowCount={WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT}
+                            size="small"
+                            offset={[-2, 2]}
+                        >
+                            <span className="workspace-action-icon">{item.icon}</span>
+                        </Badge>
+                    ) : (
+                        <span className="workspace-action-icon">{item.icon}</span>
+                    )}
                 </Link>
             ))}
             <button

@@ -18,6 +18,7 @@ function GuestBook() {
         canSubmit,
         messagesLoading,
         canManageMessages,
+        canDeleteMessage,
         messages,
         messagePage,
         messagePageSize,
@@ -99,6 +100,7 @@ function GuestBook() {
                     maxLength={maxLength}
                     text={GUEST_BOOK_TEXT}
                     canManageMessages={canManageMessages}
+                    canDeleteMessage={canDeleteMessage}
                     replyStateMap={replyStateMap}
                     messageLikeLoadingMap={messageLikeLoadingMap}
                     messagePinLoadingMap={messagePinLoadingMap}

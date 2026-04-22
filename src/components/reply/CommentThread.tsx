@@ -42,6 +42,7 @@ type CommentThreadProps = {
     maxLength: number;
     text: CommentThreadText;
     canManageMessages: boolean;
+    canDeleteMessage: (messageItem: GuestBookMessage) => boolean;
     replyStateMap: Record<number, ReplyPanelData | undefined>;
     messageLikeLoadingMap: Record<number, boolean>;
     messagePinLoadingMap: Record<number, boolean>;
@@ -77,6 +78,7 @@ function CommentThread({
     maxLength,
     text,
     canManageMessages,
+    canDeleteMessage,
     replyStateMap,
     messageLikeLoadingMap,
     messagePinLoadingMap,
@@ -127,6 +129,8 @@ function CommentThread({
                             const messagePinLoading = Boolean(messagePinLoadingMap[messageItem.id]);
                             const messageDeleteLoading = Boolean(messageDeleteLoadingMap[messageItem.id]);
                             const messageManageLoading = messagePinLoading || messageDeleteLoading;
+                            const canPinCurrentMessage = canManageMessages;
+                            const canDeleteCurrentMessage = canDeleteMessage(messageItem);
                             const replyAuthorNameMap = new Map(
                                 (replyState?.items ?? []).map((reply) => [reply.id, reply.authorName])
                             );
@@ -148,32 +152,36 @@ function CommentThread({
                                                 {messageItem.pinned ? <span className="comment-thread__message-tag">{text.pinnedTag}</span> : null}
                                             </div>
                                             <div className="comment-thread__message-actions">
-                                                {canManageMessages ? (
+                                                {canPinCurrentMessage || canDeleteCurrentMessage ? (
                                                     <div className="comment-thread__message-manage">
-                                                        <button
-                                                            type="button"
-                                                            className={`comment-thread__message-manage-action${messageItem.pinned ? " is-active" : ""}`}
-                                                            onClick={() => onToggleMessagePinned(messageItem.id)}
-                                                            disabled={messageManageLoading}
-                                                            aria-label={messageItem.pinned ? text.unpinLabel : text.pinLabel}
-                                                        >
-                                                            {messagePinLoading ? (
-                                                                <span className="comment-thread__message-manage-spinner" />
-                                                            ) : messageItem.pinned ? (
-                                                                <PushpinFilled />
-                                                            ) : (
-                                                                <PushpinOutlined />
-                                                            )}
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="comment-thread__message-manage-action is-danger"
-                                                            onClick={() => onDeleteMessage(messageItem.id)}
-                                                            disabled={messageManageLoading}
-                                                            aria-label={text.deleteLabel}
-                                                        >
-                                                            {messageDeleteLoading ? <span className="comment-thread__message-manage-spinner" /> : <DeleteOutlined />}
-                                                        </button>
+                                                        {canPinCurrentMessage ? (
+                                                            <button
+                                                                type="button"
+                                                                className={`comment-thread__message-manage-action${messageItem.pinned ? " is-active" : ""}`}
+                                                                onClick={() => onToggleMessagePinned(messageItem.id)}
+                                                                disabled={messageManageLoading}
+                                                                aria-label={messageItem.pinned ? text.unpinLabel : text.pinLabel}
+                                                            >
+                                                                {messagePinLoading ? (
+                                                                    <span className="comment-thread__message-manage-spinner" />
+                                                                ) : messageItem.pinned ? (
+                                                                    <PushpinFilled />
+                                                                ) : (
+                                                                    <PushpinOutlined />
+                                                                )}
+                                                            </button>
+                                                        ) : null}
+                                                        {canDeleteCurrentMessage ? (
+                                                            <button
+                                                                type="button"
+                                                                className="comment-thread__message-manage-action is-danger"
+                                                                onClick={() => onDeleteMessage(messageItem.id)}
+                                                                disabled={messageManageLoading}
+                                                                aria-label={text.deleteLabel}
+                                                            >
+                                                                {messageDeleteLoading ? <span className="comment-thread__message-manage-spinner" /> : <DeleteOutlined />}
+                                                            </button>
+                                                        ) : null}
                                                     </div>
                                                 ) : null}
                                                 <div className="comment-thread__message-actions-main">

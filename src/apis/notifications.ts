@@ -1,6 +1,5 @@
 import { request } from "@/utils";
 import { API_BASE_URL } from "@/constants";
-import type { NotificationType } from "@/type";
 
 export function setReadNotificationApi(notificationId: number) {
     return request({
@@ -16,7 +15,7 @@ export function setReadAllNotificationsApi() {
     });
 }
 
-export function getNotificationsByPageApi(page: number, size: number, type?: NotificationType) {
+export function getNotificationsByPageApi(page: number, size: number, type?: unknown) {
     return request({
         method: "get",
         url: `/notifications`,
@@ -35,7 +34,7 @@ export function deleteNotificationApi(notificationId: number) {
     });
 }
 
-export function deleteAllNotificationsApi(type?: NotificationType) {
+export function deleteAllNotificationsApi(type?: unknown) {
     return request({
         method: "delete",
         url: `/notifications`,
@@ -69,5 +68,12 @@ export function getFriendsRequestsApi(page: number, size: number) {
             page,
             size
         }
+    });
+}
+
+export function readAllBoardsByIdApi(boardId: number) {
+    return request({
+        method: "post",
+        url: `/notifications/boards/${boardId}/read-all`
     });
 }

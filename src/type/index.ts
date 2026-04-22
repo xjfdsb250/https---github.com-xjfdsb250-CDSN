@@ -27,7 +27,12 @@ import type {
 	FriendsSpaceUserItem,
 } from "./modules/friendsSpaceType";
 
-import type { NotificationStreamPayload, NotificationType } from "./modules/notificationType";
+// import type {
+// 	NotificationStreamBoardPayload,
+// 	NotificationStreamData,
+// 	NotificationStreamPayload,
+// 	NotificationType,
+// } from "./modules/notificationType";
 
 export type { ApiResponse };
 export type { AvatarTabKey, AvatarSelection };
@@ -55,4 +60,4 @@ export type {
 	FriendsSpaceUserItem,
 };
 
-export type { NotificationStreamPayload, NotificationType };
+// export type { NotificationStreamBoardPayload, NotificationStreamData, NotificationStreamPayload, NotificationType };

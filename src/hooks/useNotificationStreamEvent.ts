@@ -1,6 +1,5 @@
 import { closeNotificationsStreamingApi, getNotificationsStreamingApi } from "@/apis";
 import { NOTIFICATION_STREAM_EVENTS } from "@/constants";
-import type { NotificationStreamPayload } from "@/type";
 import { _getToken, useUserInfo } from "@/utils";
 import { useEffect } from "react";
 
@@ -14,6 +13,7 @@ let notificationStreamSource: EventSource | null = null;
 let notificationStreamToken = "";
 let notificationStreamSubscriberCount = 0;
 let notificationStreamListenerRemovers: Array<() => void> = [];
+const notificationStreamLastEventMap = new Map<string, MessageEvent<string>>();
 
 const getNumberValue = (value: unknown) => {
     if (typeof value === "number" && Number.isFinite(value)) {
@@ -28,15 +28,10 @@ const getNumberValue = (value: unknown) => {
     return undefined;
 };
 
-const parseJsonPayload = (rawValue: string): NotificationStreamPayload | number | undefined => {
-    const directNumber = getNumberValue(rawValue);
-
-    if (directNumber !== undefined) {
-        return directNumber;
-    }
+export const parseNotificationStreamPayload = (rawValue: string): unknown => {
 
     try {
-        return JSON.parse(rawValue) as NotificationStreamPayload;
+        return JSON.parse(rawValue);
     } catch {
         return undefined;
     }
@@ -66,8 +61,10 @@ const ensureNotificationStream = (token: string) => {
     notificationStreamToken = token;
     notificationStreamListenerRemovers = NOTIFICATION_STREAM_EVENT_NAMES.map((eventName) => {
         const handleStreamEvent = (event: Event) => {
+            const messageEvent = event as MessageEvent<string>;
+            notificationStreamLastEventMap.set(eventName, messageEvent);
             notificationStreamTarget.dispatchEvent(new CustomEvent(eventName, {
-                detail: event,
+                detail: messageEvent,
             }));
         };
 
@@ -78,28 +75,12 @@ const ensureNotificationStream = (token: string) => {
 };
 
 export const resolveNotificationStreamCount = (event: MessageEvent<string>) => {
-    const payload = parseJsonPayload(event.data);
+    const payload = parseNotificationStreamPayload(event.data);
 
     if (typeof payload === "number") {
         return payload;
     }
-
-    if (!payload) {
-        return undefined;
-    }
-
-    const dataValue = payload.data;
-
-    if (typeof dataValue === "number") {
-        return dataValue;
-    }
-
-    return getNumberValue(payload.count)
-        ?? getNumberValue(payload.unreadCount)
-        ?? getNumberValue(payload.friendRequestCount)
-        ?? getNumberValue(dataValue?.count)
-        ?? getNumberValue(dataValue?.unreadCount)
-        ?? getNumberValue(dataValue?.friendRequestCount);
+    return undefined;
 };
 
 function useNotificationStreamEvent(
@@ -128,6 +109,11 @@ function useNotificationStreamEvent(
         };
 
         notificationStreamTarget.addEventListener(eventName, handleTargetEvent);
+
+        const lastEvent = notificationStreamLastEventMap.get(eventName);
+        if (lastEvent) {
+            listener(lastEvent);
+        }
 
         return () => {
             notificationStreamTarget.removeEventListener(eventName, handleTargetEvent);

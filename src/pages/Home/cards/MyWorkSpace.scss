@@ -110,6 +110,14 @@
         font-size: 15px;
     }
 
+    .workspace-action-link .ant-badge {
+        line-height: 0;
+    }
+
+    .workspace-action-link .ant-badge-count {
+        box-shadow: 0 0 0 2px var(--ant-color-bg-container, #fff);
+    }
+
     .workspace-action-link--logout {
         color: #cf1322;
         padding: 0;

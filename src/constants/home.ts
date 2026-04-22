@@ -18,3 +18,5 @@ export const HOME_TEXT = {
     card4Title: "Card 4",
     card4Content: "Content of card 4",
 } as const;
+
+export const WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT = 10;

@@ -4,13 +4,15 @@ import {
     getMessagesReplyByPageApi,
     pinGuestMessageApi,
     publishGuestBookMessageApi,
+    readAllBoardsByIdApi,
     setMessageLikedApi,
     setMessageUnlikedApi,
     unpinGuestMessageApi,
 } from "@/apis";
 import { getInfoByIdApi } from "@/apis/user";
-import { API_BASE_URL, COMMON_TEXT, GUEST_BOOK_TEXT } from "@/constants";
+import { API_BASE_URL, BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, COMMON_TEXT, GUEST_BOOK_TEXT, NOTIFICATION_STREAM_EVENTS } from "@/constants";
 import type { ApiResponse, GuestBookMessage, GuestBookPageResult, GuestBookReply, userInfoType } from "@/type";
+import useNotificationStreamEvent, { parseNotificationStreamPayload } from "@/hooks/useNotificationStreamEvent";
 import { formatDateTime, useUserInfo } from "@/utils";
 import { message } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -146,49 +148,17 @@ const getDateTimestamp = (value: unknown) => {
 };
 
 const resolveAuthorName = (record: UnknownRecord) => {
-    const nestedUser = isRecord(record.user) ? record.user : undefined;
 
     return getStringValue(
         record.authorNickname
         ?? record.authorUsername
-        ?? nestedUser?.nickname
-        ?? nestedUser?.username
     ) || COMMON_TEXT.guestDisplayName;
 };
 
 const resolveAuthorAvatar = (record: UnknownRecord) => {
-    const nestedUser = isRecord(record.user) ? record.user : undefined;
 
     return normalizeAvatarUrl(
         record.authorAvatar
-        ?? nestedUser?.avatar
-    );
-};
-
-const resolveReplyTargetName = (record: UnknownRecord) => {
-    const replyToUser = isRecord(record.replyToUser)
-        ? record.replyToUser
-        : isRecord(record.targetUser)
-            ? record.targetUser
-            : isRecord(record.toUser)
-                ? record.toUser
-                : isRecord(record.parentUser)
-                    ? record.parentUser
-                    : undefined;
-
-    return getStringValue(
-        record.replyToNickname
-        ?? record.replyToUsername
-        ?? record.targetNickname
-        ?? record.targetUsername
-        ?? record.toNickname
-        ?? record.toUsername
-        ?? record.parentAuthorNickname
-        ?? record.parentAuthorUsername
-        ?? record.parentNickname
-        ?? record.parentUsername
-        ?? replyToUser?.nickname
-        ?? replyToUser?.username
     );
 };
 
@@ -251,7 +221,7 @@ const normalizeReplyItem = (value: unknown): GuestBookReply | null => {
         boardOwnerId: getNumberValue(value.boardOwnerId),
         authorId: getNumberValue(value.authorId ?? value.userId ?? nestedUser?.userId),
         authorName: resolveAuthorName(value),
-        replyToName: resolveReplyTargetName(value),
+        replyToName: undefined,
         authorAvatar: resolveAuthorAvatar(value),
         parentId: getNumberValue(value.parentId ?? value.parent_id),
         rootId: getNumberValue(value.rootId ?? value.root_id),
@@ -312,6 +282,33 @@ const isCurrentBoardRequest = (
     return currentBoardOwnerId === targetBoardOwnerId;
 };
 
+const getStreamDataRecord = (event: MessageEvent<string>): unknown => {
+    const payload = parseNotificationStreamPayload(event.data);
+
+    if (!payload || typeof payload === "number") {
+        return undefined;
+    }
+
+    return payload;
+};
+
+const resolveStreamBoardOwnerId = (event: MessageEvent<string>) => {
+    const streamData = getStreamDataRecord(event);
+    const streamRecord = isRecord(streamData) ? streamData : {};
+
+    return getNumberValue(
+        streamRecord.targetUserId
+    );
+};
+
+const emitBoardNotificationBadgeCount = (count: number) => {
+    window.dispatchEvent(new CustomEvent(BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, {
+        detail: {
+            count,
+        },
+    }));
+};
+
 const useGuestBook = () => {
     const navigate = useNavigate();
     const { id } = useParams();
@@ -343,8 +340,12 @@ const useGuestBook = () => {
     const currentBoardOwnerIdRef = useRef<number | undefined>(boardOwnerId);
     const messageRequestIdRef = useRef(0);
     const replyRequestIdMapRef = useRef<Record<number, number>>({});
+    const messagePageStateRef = useRef(messagePageState);
+    const replyStateMapRef = useRef(replyStateMap);
 
     currentBoardOwnerIdRef.current = boardOwnerId;
+    messagePageStateRef.current = messagePageState;
+    replyStateMapRef.current = replyStateMap;
 
     const resetGuestBookState = useCallback(() => {
         messageRequestIdRef.current += 1;
@@ -417,6 +418,23 @@ const useGuestBook = () => {
     const draftLength = draft.length;
     const canSubmit = Boolean(draft.trim()) && draftLength <= GUEST_BOOK_TEXT.maxLength && !submitting && Boolean(boardOwnerId);
     const canManageMessages = Boolean(normalizedUserId) && (!normalizedRouteId || normalizedRouteId === normalizedUserId);
+    const currentUserId = getNumberValue(normalizedUserId);
+    const canDeleteMessage = useCallback((messageItem: GuestBookMessage) => {
+        return canManageMessages || Boolean(currentUserId && messageItem.authorId === currentUserId);
+    }, [canManageMessages, currentUserId]);
+    const shouldMarkBoardNotificationsRead = Boolean(boardOwnerId && currentUserId && boardOwnerId === currentUserId);
+
+    const markBoardNotificationsRead = useCallback(async (targetBoardOwnerId: number) => {
+        try {
+            const response = await readAllBoardsByIdApi(targetBoardOwnerId) as ApiResponse<unknown>;
+
+            if (response?.code === 200) {
+                emitBoardNotificationBadgeCount(0);
+            }
+        } catch {
+            // Reading notifications is secondary to displaying the board.
+        }
+    }, []);
 
     const loadMessages = useCallback(async (
         page: number = DEFAULT_MESSAGE_PAGE,
@@ -448,6 +466,11 @@ const useGuestBook = () => {
                     ...pageResult,
                     items: sortMessages(pageResult.items),
                 });
+
+                if (shouldMarkBoardNotificationsRead) {
+                    void markBoardNotificationsRead(targetBoardOwnerId);
+                }
+
                 return;
             }
 
@@ -470,7 +493,7 @@ const useGuestBook = () => {
                 setMessagesLoading(false);
             }
         }
-    }, [boardOwnerId]);
+    }, [boardOwnerId, markBoardNotificationsRead, shouldMarkBoardNotificationsRead]);
 
     useEffect(() => {
         void loadMessages();
@@ -560,7 +583,7 @@ const useGuestBook = () => {
         }
     };
 
-    const loadReplies = async (
+    const loadReplies = useCallback(async (
         messageId: number,
         page: number = DEFAULT_REPLY_PAGE,
         size: number = GUEST_BOOK_TEXT.replyPageSize,
@@ -633,7 +656,45 @@ const useGuestBook = () => {
                 };
             });
         }
-    };
+    }, [boardOwnerId]);
+
+    const refreshVisibleGuestBookData = useCallback(async () => {
+        const currentMessagePage = messagePageStateRef.current;
+        const currentReplyStateMap = replyStateMapRef.current;
+
+        await loadMessages(
+            currentMessagePage.page || DEFAULT_MESSAGE_PAGE,
+            currentMessagePage.size || GUEST_BOOK_TEXT.pageSize,
+        );
+
+        const expandedReplyRequests = Object.entries(currentReplyStateMap)
+            .filter(([, replyState]) => replyState?.expanded)
+            .map(([messageId, replyState]) => loadReplies(
+                Number(messageId),
+                replyState?.page || DEFAULT_REPLY_PAGE,
+                replyState?.size || GUEST_BOOK_TEXT.replyPageSize,
+            ));
+
+        await Promise.all(expandedReplyRequests);
+    }, [loadMessages, loadReplies]);
+
+    const handleGuestBookStreamEvent = useCallback((event: MessageEvent<string>) => {
+        const streamBoardOwnerId = resolveStreamBoardOwnerId(event);
+        const currentBoardOwnerId = currentBoardOwnerIdRef.current;
+        const fallbackSelfBoardOwnerId = getNumberValue(userId);
+        const isCurrentBoardEvent = streamBoardOwnerId
+            ? streamBoardOwnerId === currentBoardOwnerId
+            : Boolean(currentBoardOwnerId && fallbackSelfBoardOwnerId && currentBoardOwnerId === fallbackSelfBoardOwnerId);
+
+        if (!isCurrentBoardEvent) {
+            return;
+        }
+
+        void refreshVisibleGuestBookData();
+    }, [refreshVisibleGuestBookData, userId]);
+
+    useNotificationStreamEvent(NOTIFICATION_STREAM_EVENTS.BOARD_MESSAGE_CREATED, handleGuestBookStreamEvent);
+    useNotificationStreamEvent(NOTIFICATION_STREAM_EVENTS.BOARD_REPLY_CREATED, handleGuestBookStreamEvent);
 
     const toggleMessageLike = async (messageId: number) => {
         const currentMessage = messagePageState.items.find((item) => item.id === messageId);
@@ -1036,6 +1097,7 @@ const useGuestBook = () => {
         canSubmit,
         messagesLoading,
         canManageMessages,
+        canDeleteMessage,
         messages: boardMessages,
         messagePage: messagePageState.page,
         messagePageSize: messagePageState.size,

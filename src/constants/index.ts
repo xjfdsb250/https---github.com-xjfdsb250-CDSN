@@ -8,9 +8,9 @@ import {
 } from "./friends";
 import { FRIENDS_SPACE_PAGE_SIZE, FRIENDS_SPACE_TEXT } from "./friendsSpace";
 import { GUEST_BOOK_TEXT } from "./guestBook";
-import { HOME_TEXT } from "./home";
+import { HOME_TEXT, WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT } from "./home";
 import { LAYOUT_TEXT } from "./layout";
-import { NOTIFICATION_STREAM_EVENTS } from "./notifications";
+import { BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, NOTIFICATION_STREAM_EVENTS } from "./notifications";
 import { PROFILE_TEXT } from "./profile";
 import { SECURITY_TEXT } from "./security";
 import { USER_SPACE_TEXT } from "./userSpace";
@@ -28,8 +28,10 @@ export {
     FRIENDS_TEXT,
     GUEST_BOOK_TEXT,
     HOME_TEXT,
+    WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT,
     LAYOUT_TEXT,
     LOADING_TEXT,
+    BOARD_NOTIFICATION_BADGE_CHANGE_EVENT,
     NOTIFICATION_STREAM_EVENTS,
     PROFILE_TEXT,
     SECURITY_TEXT,

@@ -34,6 +34,7 @@ import {
     getFriendsRequestsApi,
     getNotificationsStreamingApi,
     setReadNotificationApi,
+    readAllBoardsByIdApi,
 } from "./notifications";
 
 export {
@@ -78,4 +79,5 @@ export {
     getFollowersApi,
     getRelationshipStatusApi,
     getRelationsCountApi,
+    readAllBoardsByIdApi
 }
