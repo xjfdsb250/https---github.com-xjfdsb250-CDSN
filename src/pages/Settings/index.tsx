@@ -1,8 +1,9 @@
 import { Avatar, Menu } from "antd";
 import { Outlet } from "react-router-dom";
 import {
-    LockOutlined,
-    UserOutlined,
+    SecurityScanTwoTone,
+    IdcardTwoTone,
+    BellTwoTone,
 } from "@ant-design/icons";
 import useSettingsLayout from "@/hooks/useSettingsLayout";
 import "./index.scss";
@@ -21,10 +22,13 @@ function Settings() {
         let icon;
         switch (item.key) {
             case "profile":
-                icon = <UserOutlined />;
+                icon = <IdcardTwoTone />;
                 break;
             case "security":
-                icon = <LockOutlined />;
+                icon = <SecurityScanTwoTone />;
+                break;
+            case "notifications":
+                icon = <BellTwoTone />;
                 break;
             default:
                 break;

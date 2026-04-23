@@ -1,4 +1,4 @@
-import { API_BASE_URL, COMMON_TEXT, PROFILE_TEXT, SECURITY_TEXT } from "@/constants";
+import { API_BASE_URL, COMMON_TEXT, PROFILE_TEXT, SECURITY_TEXT, NOTIFICATION_TEXT } from "@/constants";
 import { useUserInfo } from "@/utils/modules/user";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -11,7 +11,7 @@ function useSettingsLayout() {
     const displayAccount = userInfo?.username || COMMON_TEXT.guestAccount;
     const avatarSrc = userInfo?.avatar ? `${API_BASE_URL}${userInfo.avatar}` : "";
 
-    const selectedKey = pathname.includes("/security") ? "security" : "profile";
+    const selectedKey = pathname.split("/").pop() || "profile";
 
     const menuItems = [
         {
@@ -22,6 +22,10 @@ function useSettingsLayout() {
             key: "security",
             label: SECURITY_TEXT.sectionTag
         },
+        {
+            key: "notifications",
+            label: NOTIFICATION_TEXT.sectionTag
+        }
     ];
 
     const handleMenuChange = ({ key }: { key: string }) => {

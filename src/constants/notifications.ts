@@ -7,3 +7,9 @@ export const NOTIFICATION_STREAM_EVENTS = {
 } as const;
 
 export const BOARD_NOTIFICATION_BADGE_CHANGE_EVENT = "board-notification-badge-change";
+
+export const NOTIFICATION_TEXT = {
+    sectionTag: "我的通知",
+    title: "我的通知",
+    description: "在这里查看和管理你的通知",
+}

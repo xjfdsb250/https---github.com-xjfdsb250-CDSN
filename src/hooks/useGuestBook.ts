@@ -12,7 +12,7 @@ import {
 import { getInfoByIdApi } from "@/apis/user";
 import { API_BASE_URL, BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, COMMON_TEXT, GUEST_BOOK_TEXT, NOTIFICATION_STREAM_EVENTS } from "@/constants";
 import type { ApiResponse, GuestBookMessage, GuestBookPageResult, GuestBookReply, userInfoType } from "@/type";
-import useNotificationStreamEvent, { parseNotificationStreamPayload } from "@/hooks/useNotificationStreamEvent";
+import useNotificationStreamEvent from "@/hooks/useNotificationStreamEvent";
 import { formatDateTime, useUserInfo } from "@/utils";
 import { message } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -282,25 +282,6 @@ const isCurrentBoardRequest = (
     return currentBoardOwnerId === targetBoardOwnerId;
 };
 
-const getStreamDataRecord = (event: MessageEvent<string>): unknown => {
-    const payload = parseNotificationStreamPayload(event.data);
-
-    if (!payload || typeof payload === "number") {
-        return undefined;
-    }
-
-    return payload;
-};
-
-const resolveStreamBoardOwnerId = (event: MessageEvent<string>) => {
-    const streamData = getStreamDataRecord(event);
-    const streamRecord = isRecord(streamData) ? streamData : {};
-
-    return getNumberValue(
-        streamRecord.targetUserId
-    );
-};
-
 const emitBoardNotificationBadgeCount = (count: number) => {
     window.dispatchEvent(new CustomEvent(BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, {
         detail: {
@@ -342,12 +323,15 @@ const useGuestBook = () => {
     const replyRequestIdMapRef = useRef<Record<number, number>>({});
     const messagePageStateRef = useRef(messagePageState);
     const replyStateMapRef = useRef(replyStateMap);
+    const guestBookRefreshInFlightRef = useRef(false);
+    const guestBookRefreshPendingRef = useRef(false);
 
     currentBoardOwnerIdRef.current = boardOwnerId;
     messagePageStateRef.current = messagePageState;
     replyStateMapRef.current = replyStateMap;
 
     const resetGuestBookState = useCallback(() => {
+        guestBookRefreshPendingRef.current = false;
         messageRequestIdRef.current += 1;
         replyRequestIdMapRef.current = {};
         setDraft("");
@@ -678,20 +662,31 @@ const useGuestBook = () => {
         await Promise.all(expandedReplyRequests);
     }, [loadMessages, loadReplies]);
 
-    const handleGuestBookStreamEvent = useCallback((event: MessageEvent<string>) => {
-        const streamBoardOwnerId = resolveStreamBoardOwnerId(event);
-        const currentBoardOwnerId = currentBoardOwnerIdRef.current;
-        const fallbackSelfBoardOwnerId = getNumberValue(userId);
-        const isCurrentBoardEvent = streamBoardOwnerId
-            ? streamBoardOwnerId === currentBoardOwnerId
-            : Boolean(currentBoardOwnerId && fallbackSelfBoardOwnerId && currentBoardOwnerId === fallbackSelfBoardOwnerId);
-
-        if (!isCurrentBoardEvent) {
+    const requestGuestBookStreamRefresh = useCallback(async () => {
+        if (guestBookRefreshInFlightRef.current) {
+            guestBookRefreshPendingRef.current = true;
             return;
         }
 
-        void refreshVisibleGuestBookData();
-    }, [refreshVisibleGuestBookData, userId]);
+        guestBookRefreshInFlightRef.current = true;
+
+        try {
+            while (true) {
+                guestBookRefreshPendingRef.current = false;
+                await refreshVisibleGuestBookData();
+
+                if (!guestBookRefreshPendingRef.current) {
+                    break;
+                }
+            }
+        } finally {
+            guestBookRefreshInFlightRef.current = false;
+        }
+    }, [refreshVisibleGuestBookData]);
+
+    const handleGuestBookStreamEvent = useCallback(() => {
+        void requestGuestBookStreamRefresh();
+    }, [requestGuestBookStreamRefresh]);
 
     useNotificationStreamEvent(NOTIFICATION_STREAM_EVENTS.BOARD_MESSAGE_CREATED, handleGuestBookStreamEvent);
     useNotificationStreamEvent(NOTIFICATION_STREAM_EVENTS.BOARD_REPLY_CREATED, handleGuestBookStreamEvent);

@@ -22,4 +22,5 @@ export const SECURITY_TEXT = {
     bindPhoneDeveloping: "\u624b\u673a\u53f7\u7ed1\u5b9a\u6d41\u7a0b\u5f00\u53d1\u4e2d",
     updateSuccess: "\u5bc6\u7801\u4fee\u6539\u6210\u529f",
     updateFailed: "\u5bc6\u7801\u4fee\u6539\u5931\u8d25",
+    notifications: "我的通知",
 } as const;

@@ -10,7 +10,7 @@ import { FRIENDS_SPACE_PAGE_SIZE, FRIENDS_SPACE_TEXT } from "./friendsSpace";
 import { GUEST_BOOK_TEXT } from "./guestBook";
 import { HOME_TEXT, WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT } from "./home";
 import { LAYOUT_TEXT } from "./layout";
-import { BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, NOTIFICATION_STREAM_EVENTS } from "./notifications";
+import { BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, NOTIFICATION_STREAM_EVENTS, NOTIFICATION_TEXT } from "./notifications";
 import { PROFILE_TEXT } from "./profile";
 import { SECURITY_TEXT } from "./security";
 import { USER_SPACE_TEXT } from "./userSpace";
@@ -36,4 +36,5 @@ export {
     PROFILE_TEXT,
     SECURITY_TEXT,
     USER_SPACE_TEXT,
+    NOTIFICATION_TEXT
 };
