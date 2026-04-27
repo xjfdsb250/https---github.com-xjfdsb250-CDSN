@@ -31,8 +31,13 @@ import {
 } from "./social";
 import {
     closeNotificationsStreamingApi,
+    deleteAllNotificationsApi,
+    deleteNotificationApi,
     getFriendsRequestsApi,
+    getNotificationsByPageApi,
     getNotificationsStreamingApi,
+    getUnreadNotificationsCountApi,
+    setReadAllNotificationsApi,
     setReadNotificationApi,
     readAllBoardsByIdApi,
 } from "./notifications";
@@ -72,8 +77,13 @@ export {
     unfollowUserApi,
     getFriendsApi,
     closeNotificationsStreamingApi,
+    deleteAllNotificationsApi,
+    deleteNotificationApi,
     getFriendsRequestsApi,
+    getNotificationsByPageApi,
     getNotificationsStreamingApi,
+    getUnreadNotificationsCountApi,
+    setReadAllNotificationsApi,
     setReadNotificationApi,
     getFollowingsApi,
     getFollowersApi,

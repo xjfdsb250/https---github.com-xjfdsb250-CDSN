@@ -1,0 +1,201 @@
+.settings-notifications {
+    border: 1px solid #dbe6fa;
+    border-radius: 16px;
+    padding: 18px 20px 22px;
+
+    .settings-notifications-top {
+        display: flex;
+        justify-content: space-between;
+
+        .settings-notifications-top-actions {
+            display: flex;
+            gap: 8px;
+
+            .ant-btn {
+                height: 34px;
+                padding: 0 14px;
+                border: 1px solid rgba(22, 119, 255, 0.16);
+                border-radius: 999px;
+                background: rgba(22, 119, 255, 0.06);
+                color: #1677ff;
+                font-weight: 600;
+                box-shadow: none;
+                transition:
+                    color 0.18s ease,
+                    border-color 0.18s ease,
+                    background-color 0.18s ease,
+                    box-shadow 0.18s ease,
+                    transform 0.18s ease;
+
+                &:hover {
+                    color: #0958d9;
+                    border-color: rgba(22, 119, 255, 0.3);
+                    background: rgba(22, 119, 255, 0.12);
+                    box-shadow: 0 8px 18px rgba(22, 119, 255, 0.12);
+                    transform: translateY(-1px);
+                }
+
+                &:active {
+                    transform: translateY(0);
+                }
+
+                &:disabled {
+                    box-shadow: none;
+                    transform: none;
+                }
+            }
+
+            .ant-btn-dangerous {
+                border-color: rgba(255, 77, 79, 0.16);
+                background: rgba(255, 77, 79, 0.06);
+                color: #ff4d4f;
+
+                &:hover {
+                    color: #cf1322;
+                    border-color: rgba(255, 77, 79, 0.3);
+                    background: rgba(255, 77, 79, 0.12);
+                    box-shadow: 0 8px 18px rgba(255, 77, 79, 0.12);
+                }
+            }
+        }
+
+    }
+
+    .settings-notifications-block {
+        margin-top: 24px;
+        min-height: 240px;
+    }
+
+    .settings-notifications-list .ant-list-items {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .settings-notifications-item {
+        padding: 16px !important;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+        align-items: center;
+
+        .settings-notifications-item-meta {
+            align-items: center !important;
+        }
+
+        &:hover {
+            border-color: rgba(15, 23, 42, 0.15);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+
+            .settings-notifications-item-title {
+                color: #1677ff;
+            }
+        }
+    }
+
+    .settings-notifications-item-title,
+    .settings-notifications-item-content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .settings-notifications-item-title {
+        justify-content: space-between;
+    }
+
+    .settings-notifications-item-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .settings-notifications-item-content {
+        flex-wrap: wrap;
+        color: rgba(15, 23, 42, 0.78);
+    }
+
+    .settings-notifications-item-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .settings-notifications-item-time {
+            color: rgba(15, 23, 42, 0.45);
+            font-size: 12px;
+        }
+
+        .settings-notifications-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ant-btn {
+            height: 28px;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 999px;
+            background: rgba(22, 119, 255, 0.08);
+            color: #1677ff;
+            transition:
+                color 0.18s ease,
+                background-color 0.18s ease,
+                box-shadow 0.18s ease,
+                transform 0.18s ease;
+
+            &:hover {
+                background: rgba(22, 119, 255, 0.14);
+                color: #0958d9;
+                box-shadow: 0 6px 14px rgba(22, 119, 255, 0.14);
+                transform: translateY(-1px);
+            }
+
+            &:active {
+                transform: translateY(0);
+            }
+        }
+
+        .ant-btn-dangerous {
+            background: rgba(255, 77, 79, 0.08);
+            color: #ff4d4f;
+
+            &:hover {
+                background: rgba(255, 77, 79, 0.14);
+                color: #cf1322;
+                box-shadow: 0 6px 14px rgba(255, 77, 79, 0.14);
+            }
+        }
+    }
+
+    .settings-notifications-pagination {
+        margin-top: 18px;
+        text-align: right;
+    }
+}
+
+
+
+@media (max-width: 768px) {
+    .settings-notifications {
+        .settings-notifications-top {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .settings-notifications-top-actions {
+            flex-wrap: wrap;
+        }
+    }
+
+    .settings-notifications-item {
+        padding: 14px !important;
+    }
+
+    .settings-notifications-item-title {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+}

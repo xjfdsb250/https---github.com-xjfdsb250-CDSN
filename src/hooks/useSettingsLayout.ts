@@ -1,17 +1,22 @@
 import { API_BASE_URL, COMMON_TEXT, PROFILE_TEXT, SECURITY_TEXT, NOTIFICATION_TEXT } from "@/constants";
+import useNotificationBadgeCount from "@/hooks/useNotificationBadgeCount";
 import { useUserInfo } from "@/utils/modules/user";
+import { Badge } from "antd";
+import { createElement } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 function useSettingsLayout() {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const { userInfo, nickname } = useUserInfo();
+    const { notificationUnreadCount } = useNotificationBadgeCount();
 
     const displayName = nickname || COMMON_TEXT.guestDisplayName;
     const displayAccount = userInfo?.username || COMMON_TEXT.guestAccount;
     const avatarSrc = userInfo?.avatar ? `${API_BASE_URL}${userInfo.avatar}` : "";
 
     const selectedKey = pathname.split("/").pop() || "profile";
+    const shouldShowNotificationMenuDot = selectedKey !== "notifications" && notificationUnreadCount > 0;
 
     const menuItems = [
         {
@@ -24,7 +29,9 @@ function useSettingsLayout() {
         },
         {
             key: "notifications",
-            label: NOTIFICATION_TEXT.sectionTag
+            label: shouldShowNotificationMenuDot
+                ? createElement(Badge, { dot: true, offset: [8, 0] }, NOTIFICATION_TEXT.sectionTag)
+                : NOTIFICATION_TEXT.sectionTag
         }
     ];
 

@@ -1,6 +1,13 @@
 import { logoutApi } from "@/apis";
-import { COMMON_TEXT, HOME_TEXT, LAYOUT_TEXT, WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT } from "@/constants";
+import {
+    COMMON_TEXT,
+    HOME_TEXT,
+    LAYOUT_TEXT,
+    NOTIFICATION_BADGE_OVERFLOW_COUNT,
+    WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT,
+} from "@/constants";
 import useBoardNotificationBadgeCount from "@/hooks/useBoardNotificationBadgeCount";
+import useNotificationBadgeCount from "@/hooks/useNotificationBadgeCount";
 import type { AppDispatch } from "@/store";
 import { clearUserInfo } from "@/store/modules/user";
 import { useUserInfo } from "@/utils";
@@ -55,6 +62,7 @@ export function WorkspaceTitle() {
 export function WorkspaceContent() {
     const { ifLogin, userId } = useUserInfo();
     const { boardNotificationCount } = useBoardNotificationBadgeCount();
+    const { notificationUnreadCount } = useNotificationBadgeCount();
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
 
@@ -102,6 +110,15 @@ export function WorkspaceContent() {
                         <Badge
                             count={boardNotificationCount}
                             overflowCount={WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT}
+                            size="small"
+                            offset={[-2, 2]}
+                        >
+                            <span className="workspace-action-icon">{item.icon}</span>
+                        </Badge>
+                    ) : item.key === "notifications" ? (
+                        <Badge
+                            count={notificationUnreadCount}
+                            overflowCount={NOTIFICATION_BADGE_OVERFLOW_COUNT}
                             size="small"
                             offset={[-2, 2]}
                         >
