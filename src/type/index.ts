@@ -1,6 +1,8 @@
 import type { loginByPasswordType, loginByEmailType, emailType } from "./modules/loginType";
 import type {
 	cardItemType,
+	HomeCardKey,
+	HomeCardLayoutConfig,
 	MyCardProps,
 	HomeCardColumn,
 	HomeCardComponentType,
@@ -38,7 +40,7 @@ export type { ApiResponse };
 export type { AvatarTabKey, AvatarSelection };
 export type { userInfoType, updateProfileType, updatePasswordType };
 
-export type { cardItemType, MyCardProps, HomeCardColumn, HomeCardComponentType };
+export type { cardItemType, HomeCardKey, HomeCardLayoutConfig, MyCardProps, HomeCardColumn, HomeCardComponentType };
 
 export type { loginByPasswordType, loginByEmailType, emailType };
 

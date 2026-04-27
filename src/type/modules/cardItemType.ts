@@ -3,6 +3,7 @@ import type { ReactNode, CSSProperties } from "react";
 
 export type HomeCardColumn = "left" | "center" | "right";
 export type HomeCardComponentType = "my-card";
+export type HomeCardKey = "workspace" | "card1" | "card2" | "friends-space" | "card4";
 
 export type cardItemType = {
     id: number;
@@ -12,6 +13,9 @@ export type cardItemType = {
     visible: boolean;
     props: MyCardProps;
 };
+
+export type HomeCardLayoutConfig = Pick<cardItemType, "id" | "column" | "order">
+    & Partial<Pick<cardItemType, "component" | "visible">>;
 
 export type MyCardProps = {
     title: ReactNode;
