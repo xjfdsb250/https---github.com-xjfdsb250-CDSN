@@ -12,7 +12,7 @@ const HOME_CARD_LAYOUTS: Record<HomeCardKey, HomeCardLayoutConfig> = {
         column: "left",
         order: 0,
     },
-    "card1": {
+    "home-carousel": {
         id: 1,
         column: "center",
         order: 0,

@@ -28,11 +28,11 @@ function MyCard(props: MyCardProps) {
     return (
         <Card
             size={props.size ?? "small"}
-            title={props.title}
+            title={props.title ?? null}
             style={{ ...props.style }}
             className={cardClassName}
             hoverable={props.hoverable ?? true}
-            extra={props.extra ?? collapseExtra}
+            extra={props.extra === undefined ? collapseExtra : props.extra}
             actions={props.actions ?? undefined}
         >
             <div className="my-card-body-content">

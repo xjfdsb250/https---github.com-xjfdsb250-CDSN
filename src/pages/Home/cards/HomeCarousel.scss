@@ -1,0 +1,22 @@
+.my-card.home-carousel-card {
+    border-radius: 14px;
+
+    .ant-card-body,
+    .my-card-body-content {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+    }
+}
+
+.home-carousel {
+    width: 100%;
+    min-width: 0;
+
+    .slick-list,
+    .slick-track,
+    .slick-slide,
+    .slick-slide>div {
+        border-radius: 14px;
+    }
+}
