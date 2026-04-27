@@ -10,7 +10,7 @@ import type {
 } from "@/type";
 import { useUserInfo } from "@/utils";
 import { message } from "antd";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const normalizeNumber = (value: unknown) => {
@@ -118,7 +118,7 @@ function useFriendsSpace() {
     const searchKeywordRef = useRef("");
     const transitionTimeoutMapRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
 
-    const loadUsers = async (nextKeyword: string) => {
+    const loadUsers = useCallback(async (nextKeyword: string) => {
         searchKeywordRef.current = nextKeyword;
         setLoading(true);
 
@@ -141,15 +141,17 @@ function useFriendsSpace() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [userId]);
 
     useEffect(() => {
         void loadUsers(searchKeywordRef.current);
-    }, [ifLogin, userId]);
+    }, [ifLogin, loadUsers]);
 
     useEffect(() => {
+        const transitionTimeoutMap = transitionTimeoutMapRef.current;
+
         return () => {
-            Object.values(transitionTimeoutMapRef.current).forEach((timeoutId) => {
+            Object.values(transitionTimeoutMap).forEach((timeoutId) => {
                 clearTimeout(timeoutId);
             });
         };

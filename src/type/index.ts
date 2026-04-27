@@ -10,6 +10,29 @@ import type {
 import type { userInfoType, updateProfileType, updatePasswordType, AvatarTabKey, AvatarSelection } from "./modules/userInfoType";
 
 import type { ApiResponse } from "./modules/apiType";
+import type {
+	ArticleCategoryData,
+	ArticleCommentData,
+	ArticleCommentPageData,
+	ArticleData,
+	ArticleEditableStatus,
+	ArticleMediaData,
+	ArticleMediaType,
+	ArticlePageData,
+	ArticleStatus,
+	ArticleTagData,
+	ArticleType,
+	ArticleVisibility,
+	CreateArticleMediaRequest,
+	CreateArticleRequest,
+	GetArticleCommentsByPageParams,
+	GetArticlesByPageParams,
+	GetMyArticlesByPageParams,
+	PublishArticleCommentRequest,
+	ReportArticleCommentRequest,
+	ReportArticleRequest,
+	UpdateArticleRequest,
+} from "./modules/articleType";
 
 import type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage } from "./modules/guestBookType";
 import type {
@@ -37,6 +60,29 @@ import type {
 } from "./modules/notificationType";
 
 export type { ApiResponse };
+export type {
+	ArticleCategoryData,
+	ArticleCommentData,
+	ArticleCommentPageData,
+	ArticleData,
+	ArticleEditableStatus,
+	ArticleMediaData,
+	ArticleMediaType,
+	ArticlePageData,
+	ArticleStatus,
+	ArticleTagData,
+	ArticleType,
+	ArticleVisibility,
+	CreateArticleMediaRequest,
+	CreateArticleRequest,
+	GetArticleCommentsByPageParams,
+	GetArticlesByPageParams,
+	GetMyArticlesByPageParams,
+	PublishArticleCommentRequest,
+	ReportArticleCommentRequest,
+	ReportArticleRequest,
+	UpdateArticleRequest,
+};
 export type { AvatarTabKey, AvatarSelection };
 export type { userInfoType, updateProfileType, updatePasswordType };
 

@@ -296,7 +296,7 @@ function useNotifications() {
         }));
     }, []);
 
-    const handleProcessNotification = useCallback(async (payload: any) => {
+    const handleProcessNotification = useCallback(async (payload: NotificationRecord) => {
         const notificationId = payload.id;
         const isRead = payload.isRead;
         const notificationType = payload.type;
