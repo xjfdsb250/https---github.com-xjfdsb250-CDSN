@@ -1,4 +1,4 @@
-import type { GuestBookReply } from "@/type";
+import type { GuestBookReplyItem } from "@/type";
 import { CommentOutlined, HeartFilled, HeartOutlined } from "@ant-design/icons";
 import { Avatar, Button, Input } from "antd";
 import "./ReplyItem.scss";
@@ -14,7 +14,7 @@ type ReplyItemText = {
 };
 
 type ReplyItemProps = {
-    reply: GuestBookReply;
+    reply: GuestBookReplyItem;
     replyToName?: string;
     text: ReplyItemText;
     likeLoading: boolean;

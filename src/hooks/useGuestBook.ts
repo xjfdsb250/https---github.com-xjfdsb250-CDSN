@@ -11,16 +11,23 @@ import {
 } from "@/apis";
 import { getInfoByIdApi } from "@/apis/user";
 import { API_BASE_URL, BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, COMMON_TEXT, GUEST_BOOK_TEXT, NOTIFICATION_STREAM_EVENTS } from "@/constants";
-import type { ApiResponse, GuestBookMessage, GuestBookPageResult, GuestBookReply, userInfoType } from "@/type";
+import type {
+    ApiResponse,
+    BoardMessageData,
+    BoardMessagePageData,
+    GuestBookMessageItem,
+    GuestBookPageResult,
+    GuestBookReplyItem,
+    ReadAllNotificationsData,
+    UserInfoData,
+} from "@/type";
 import useNotificationStreamEvent from "@/hooks/useNotificationStreamEvent";
 import { formatDateTime, useUserInfo } from "@/utils";
 import { message } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-type UnknownRecord = Record<string, unknown>;
-
-type ReplyPanelState = GuestBookPageResult<GuestBookReply> & {
+type ReplyPanelState = GuestBookPageResult<GuestBookReplyItem> & {
     loading: boolean;
     expanded: boolean;
     loaded: boolean;
@@ -36,10 +43,6 @@ const createEmptyPageResult = <T,>(size: number): GuestBookPageResult<T> => ({
     total: 0,
     totalPages: 0,
 });
-
-const isRecord = (value: unknown): value is UnknownRecord => {
-    return typeof value === "object" && value !== null;
-};
 
 const getNumberValue = (value: unknown): number | undefined => {
     if (typeof value === "number" && Number.isFinite(value)) {
@@ -64,22 +67,6 @@ const getStringValue = (value: unknown): string => {
     }
 
     return "";
-};
-
-const getBooleanValue = (value: unknown): boolean => {
-    if (typeof value === "boolean") {
-        return value;
-    }
-
-    if (typeof value === "number") {
-        return value !== 0;
-    }
-
-    if (typeof value === "string") {
-        return value === "true" || value === "1";
-    }
-
-    return false;
 };
 
 const normalizeResponsePage = (rawPage: number | undefined, requestedPage: number) => {
@@ -147,124 +134,73 @@ const getDateTimestamp = (value: unknown) => {
     return Number.isNaN(fallbackDate.getTime()) ? 0 : fallbackDate.getTime();
 };
 
-const resolveAuthorName = (record: UnknownRecord) => {
-
-    return getStringValue(
-        record.authorNickname
-        ?? record.authorUsername
-    ) || COMMON_TEXT.guestDisplayName;
+const resolveAuthorName = (message: Pick<BoardMessageData, "authorNickname" | "authorUsername">) => {
+    return message.authorNickname || message.authorUsername || COMMON_TEXT.guestDisplayName;
 };
 
-const resolveAuthorAvatar = (record: UnknownRecord) => {
-
-    return normalizeAvatarUrl(
-        record.authorAvatar
-    );
+const resolveAuthorAvatar = (message: Pick<BoardMessageData, "authorAvatar">) => {
+    return normalizeAvatarUrl(message.authorAvatar);
 };
 
-const normalizeMessageItem = (value: unknown): GuestBookMessage | null => {
-    if (!isRecord(value)) {
-        return null;
-    }
-
-    const nestedUser = isRecord(value.user) ? value.user : undefined;
-    const id = getNumberValue(value.id ?? value.messageId);
-    const createdAtValue = value.createdAt ?? value.createTime ?? value.gmtCreate ?? value.time;
-
-    if (!id) {
-        return null;
-    }
-
+const normalizeMessageItem = (value: BoardMessageData): GuestBookMessageItem => {
     return {
-        id,
-        boardOwnerId: getNumberValue(value.boardOwnerId),
-        authorId: getNumberValue(value.authorId ?? value.userId ?? nestedUser?.userId),
+        messageId: value.messageId,
+        boardOwnerId: value.boardOwnerId,
+        authorId: value.authorId,
         authorName: resolveAuthorName(value),
         authorAvatar: resolveAuthorAvatar(value),
-        parentId: getNumberValue(value.parentId ?? value.parent_id),
-        rootId: getNumberValue(value.rootId ?? value.root_id),
-        content: getStringValue(value.content ?? value.messageContent ?? value.message),
-        pinned: getBooleanValue(value.pinned),
-        createdAt: formatDisplayDateTime(createdAtValue),
-        createdAtTimestamp: getDateTimestamp(createdAtValue),
-        updatedAt: formatDisplayDateTime(value.updatedAt ?? value.updateTime ?? value.gmtModified),
-        replyCount: getNumberValue(value.replyCount ?? value.replyTotal ?? value.replyNum ?? value.childrenCount) ?? 0,
-        likeCount: getNumberValue(value.likeCount ?? value.likes ?? value.thumbsUpCount) ?? 0,
-        likedByMe: getBooleanValue(value.likedByMe),
+        parentId: value.parentId,
+        rootId: value.rootId,
+        content: value.content,
+        pinned: value.pinned,
+        createdAt: formatDisplayDateTime(value.createdAt),
+        createdAtTimestamp: getDateTimestamp(value.createdAt),
+        updatedAt: formatDisplayDateTime(value.updatedAt),
+        replyCount: value.replyCount,
+        likeCount: value.likeCount,
+        likedByMe: value.likedByMe,
     };
 };
 
-const sortMessages = (items: GuestBookMessage[]) => {
+const sortMessages = (items: GuestBookMessageItem[]) => {
     return [...items].sort((leftMessage, rightMessage) => (
         Number(rightMessage.pinned) - Number(leftMessage.pinned)
         || rightMessage.createdAtTimestamp - leftMessage.createdAtTimestamp
-        || rightMessage.id - leftMessage.id
+        || rightMessage.messageId - leftMessage.messageId
     ));
 };
 
-const normalizeReplyItem = (value: unknown): GuestBookReply | null => {
-    if (!isRecord(value)) {
-        return null;
-    }
-
-    const nestedUser = isRecord(value.user) ? value.user : undefined;
-    const id = getNumberValue(value.id ?? value.replyId ?? value.messageId);
-
-    if (!id) {
-        return null;
-    }
-
-    const createdAtValue = value.createdAt ?? value.createTime ?? value.gmtCreate ?? value.time;
-
+const normalizeReplyItem = (value: BoardMessageData): GuestBookReplyItem => {
     return {
-        id,
-        boardOwnerId: getNumberValue(value.boardOwnerId),
-        authorId: getNumberValue(value.authorId ?? value.userId ?? nestedUser?.userId),
+        messageId: value.messageId,
+        boardOwnerId: value.boardOwnerId,
+        authorId: value.authorId,
         authorName: resolveAuthorName(value),
         replyToName: undefined,
         authorAvatar: resolveAuthorAvatar(value),
-        parentId: getNumberValue(value.parentId ?? value.parent_id),
-        rootId: getNumberValue(value.rootId ?? value.root_id),
-        content: getStringValue(value.content ?? value.messageContent ?? value.message),
-        pinned: getBooleanValue(value.pinned),
-        createdAt: formatDisplayDateTime(createdAtValue),
-        createdAtTimestamp: getDateTimestamp(createdAtValue),
-        updatedAt: formatDisplayDateTime(value.updatedAt ?? value.updateTime ?? value.gmtModified),
-        likeCount: getNumberValue(value.likeCount ?? value.likes ?? value.thumbsUpCount) ?? 0,
-        likedByMe: getBooleanValue(value.likedByMe),
+        parentId: value.parentId,
+        rootId: value.rootId,
+        content: value.content,
+        pinned: value.pinned,
+        createdAt: formatDisplayDateTime(value.createdAt),
+        createdAtTimestamp: getDateTimestamp(value.createdAt),
+        updatedAt: formatDisplayDateTime(value.updatedAt),
+        likeCount: value.likeCount,
+        likedByMe: value.likedByMe,
     };
 };
 
 const normalizePageResult = <T,>(
-    value: unknown,
+    value: BoardMessagePageData | undefined,
     requestedPage: number,
     requestedSize: number,
-    normalizeItem: (item: unknown) => T | null,
+    normalizeItem: (item: BoardMessageData) => T,
 ): GuestBookPageResult<T> => {
-    const data = isRecord(value) ? value : {};
-    const rawList =
-        data.records
-        ?? data.content
-        ?? data.list
-        ?? data.items
-        ?? data.rows
-        ?? data.data
-        ?? [];
-
-    const items = Array.isArray(rawList)
-        ? rawList.map(normalizeItem).filter((item): item is T => item !== null)
-        : [];
-
-    const current = getNumberValue(data.current ?? data.page ?? data.pageNum);
-    const springPage = getNumberValue(data.number);
-    const page = springPage !== undefined
-        ? springPage + 1
-        : normalizeResponsePage(current, requestedPage);
-
-    const size = getNumberValue(data.size ?? data.pageSize) ?? requestedSize;
-    const total = getNumberValue(data.total ?? data.totalElements) ?? items.length;
-    const totalPages = getNumberValue(data.pages ?? data.totalPages)
-        ?? (size > 0 ? Math.ceil(total / size) : 0);
+    const items = (value?.records ?? []).map(normalizeItem);
+    const page = normalizeResponsePage(value?.page, requestedPage);
+    const size = value?.size ?? requestedSize;
+    const total = value?.count ?? 0;
+    const totalPages = size > 0 ? Math.ceil(total / size) : 0;
 
     return {
         items,
@@ -295,12 +231,12 @@ const useGuestBook = () => {
     const { id } = useParams();
     const { userId, userInfo, avatarSrc } = useUserInfo();
     const [loading, setLoading] = useState(false);
-    const [ownerInfo, setOwnerInfo] = useState<userInfoType | null>(userInfo ?? null);
+    const [ownerInfo, setOwnerInfo] = useState<UserInfoData | null>(null);
     const [draft, setDraft] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [messagesLoading, setMessagesLoading] = useState(false);
-    const [messagePageState, setMessagePageState] = useState<GuestBookPageResult<GuestBookMessage>>(
-        createEmptyPageResult<GuestBookMessage>(GUEST_BOOK_TEXT.pageSize)
+    const [messagePageState, setMessagePageState] = useState<GuestBookPageResult<GuestBookMessageItem>>(
+        createEmptyPageResult<GuestBookMessageItem>(GUEST_BOOK_TEXT.pageSize)
     );
     const [replyStateMap, setReplyStateMap] = useState<Record<number, ReplyPanelState>>({});
     const [messageLikeLoadingMap, setMessageLikeLoadingMap] = useState<Record<number, boolean>>({});
@@ -337,7 +273,7 @@ const useGuestBook = () => {
         setDraft("");
         setSubmitting(false);
         setMessagesLoading(false);
-        setMessagePageState(createEmptyPageResult<GuestBookMessage>(GUEST_BOOK_TEXT.pageSize));
+        setMessagePageState(createEmptyPageResult<GuestBookMessageItem>(GUEST_BOOK_TEXT.pageSize));
         setReplyStateMap({});
         setMessageLikeLoadingMap({});
         setMessagePinLoadingMap({});
@@ -368,7 +304,7 @@ const useGuestBook = () => {
         setLoading(true);
 
         getInfoByIdApi(normalizedRouteId)
-            .then((response: { code?: number; data?: userInfoType; message?: string }) => {
+            .then((response: ApiResponse<UserInfoData>) => {
                 if (cancelled) {
                     return;
                 }
@@ -403,14 +339,14 @@ const useGuestBook = () => {
     const canSubmit = Boolean(draft.trim()) && draftLength <= GUEST_BOOK_TEXT.maxLength && !submitting && Boolean(boardOwnerId);
     const canManageMessages = Boolean(normalizedUserId) && (!normalizedRouteId || normalizedRouteId === normalizedUserId);
     const currentUserId = getNumberValue(normalizedUserId);
-    const canDeleteMessage = useCallback((messageItem: GuestBookMessage) => {
+    const canDeleteMessage = useCallback((messageItem: GuestBookMessageItem) => {
         return canManageMessages || Boolean(currentUserId && messageItem.authorId === currentUserId);
     }, [canManageMessages, currentUserId]);
     const shouldMarkBoardNotificationsRead = Boolean(boardOwnerId && currentUserId && boardOwnerId === currentUserId);
 
     const markBoardNotificationsRead = useCallback(async (targetBoardOwnerId: number) => {
         try {
-            const response = await readAllBoardsByIdApi(targetBoardOwnerId) as ApiResponse<unknown>;
+            const response = await readAllBoardsByIdApi(targetBoardOwnerId) as ApiResponse<ReadAllNotificationsData>;
 
             if (response?.code === 200) {
                 emitBoardNotificationBadgeCount(0);
@@ -429,14 +365,14 @@ const useGuestBook = () => {
         messageRequestIdRef.current = requestId;
 
         if (!targetBoardOwnerId) {
-            setMessagePageState(createEmptyPageResult<GuestBookMessage>(size));
+            setMessagePageState(createEmptyPageResult<GuestBookMessageItem>(size));
             return;
         }
 
         setMessagesLoading(true);
 
         try {
-            const response = await getGuestBookMessagesByPageApi(targetBoardOwnerId, page - 1, size) as ApiResponse<unknown>;
+            const response = await getGuestBookMessagesByPageApi(targetBoardOwnerId, page - 1, size) as ApiResponse<BoardMessagePageData>;
             if (
                 messageRequestIdRef.current !== requestId
                 || !isCurrentBoardRequest(currentBoardOwnerIdRef.current, targetBoardOwnerId)
@@ -468,7 +404,7 @@ const useGuestBook = () => {
             }
 
             message.error(error instanceof Error ? error.message : GUEST_BOOK_TEXT.messageLoadFailed);
-            setMessagePageState(createEmptyPageResult<GuestBookMessage>(size));
+            setMessagePageState(createEmptyPageResult<GuestBookMessageItem>(size));
         } finally {
             if (
                 messageRequestIdRef.current === requestId
@@ -487,11 +423,11 @@ const useGuestBook = () => {
         return messagePageState.items;
     }, [messagePageState.items]);
 
-    const updateMessageItem = useCallback((messageId: number, updater: (currentMessage: GuestBookMessage) => GuestBookMessage) => {
+    const updateMessageItem = useCallback((messageId: number, updater: (currentMessage: GuestBookMessageItem) => GuestBookMessageItem) => {
         setMessagePageState((currentState) => ({
             ...currentState,
             items: sortMessages(currentState.items.map((currentMessage) => (
-                currentMessage.id === messageId ? updater(currentMessage) : currentMessage
+                currentMessage.messageId === messageId ? updater(currentMessage) : currentMessage
             ))),
         }));
     }, []);
@@ -499,7 +435,7 @@ const useGuestBook = () => {
     const updateReplyItem = useCallback((
         messageId: number,
         replyId: number,
-        updater: (currentReply: GuestBookReply) => GuestBookReply,
+        updater: (currentReply: GuestBookReplyItem) => GuestBookReplyItem,
     ) => {
         setReplyStateMap((currentMap) => {
             const currentState = currentMap[messageId];
@@ -512,7 +448,7 @@ const useGuestBook = () => {
                 [messageId]: {
                     ...currentState,
                     items: currentState.items.map((currentReply) => (
-                        currentReply.id === replyId ? updater(currentReply) : currentReply
+                        currentReply.messageId === replyId ? updater(currentReply) : currentReply
                     )),
                 },
             };
@@ -548,7 +484,7 @@ const useGuestBook = () => {
             const response = await publishGuestBookMessageApi({
                 boardOwnerId,
                 content: draft.trim(),
-            }) as ApiResponse<unknown>;
+            }) as ApiResponse<BoardMessageData>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || GUEST_BOOK_TEXT.publishFailed);
@@ -581,7 +517,7 @@ const useGuestBook = () => {
             return {
                 ...currentMap,
                 [messageId]: {
-                    ...(currentState ?? createEmptyPageResult<GuestBookReply>(size)),
+                    ...(currentState ?? createEmptyPageResult<GuestBookReplyItem>(size)),
                     loading: true,
                     expanded: true,
                     loaded: currentState?.loaded ?? false,
@@ -590,7 +526,7 @@ const useGuestBook = () => {
         });
 
         try {
-            const response = await getMessagesReplyByPageApi(messageId, page - 1, size) as ApiResponse<unknown>;
+            const response = await getMessagesReplyByPageApi(messageId, page - 1, size) as ApiResponse<BoardMessagePageData>;
             if (
                 replyRequestIdMapRef.current[messageId] !== requestId
                 || !isCurrentBoardRequest(currentBoardOwnerIdRef.current, targetBoardOwnerId)
@@ -601,7 +537,7 @@ const useGuestBook = () => {
             if (response?.code === 200) {
                 const pageResult = normalizePageResult(response.data, page, size, normalizeReplyItem);
                 const sortedReplies = [...pageResult.items].sort((leftReply, rightReply) => (
-                    rightReply.createdAtTimestamp - leftReply.createdAtTimestamp || rightReply.id - leftReply.id
+                    rightReply.createdAtTimestamp - leftReply.createdAtTimestamp || rightReply.messageId - leftReply.messageId
                 ));
 
                 setReplyStateMap((currentMap) => ({
@@ -632,7 +568,7 @@ const useGuestBook = () => {
                 return {
                     ...currentMap,
                     [messageId]: {
-                        ...(currentState ?? createEmptyPageResult<GuestBookReply>(size)),
+                        ...(currentState ?? createEmptyPageResult<GuestBookReplyItem>(size)),
                         loading: false,
                         expanded: true,
                         loaded: currentState?.loaded ?? false,
@@ -692,7 +628,7 @@ const useGuestBook = () => {
     useNotificationStreamEvent(NOTIFICATION_STREAM_EVENTS.BOARD_REPLY_CREATED, handleGuestBookStreamEvent);
 
     const toggleMessageLike = async (messageId: number) => {
-        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+        const currentMessage = messagePageState.items.find((item) => item.messageId === messageId);
 
         if (!currentMessage || messageLikeLoadingMap[messageId]) {
             return;
@@ -705,8 +641,8 @@ const useGuestBook = () => {
 
         try {
             const response = currentMessage.likedByMe
-                ? await setMessageUnlikedApi(messageId) as ApiResponse<unknown>
-                : await setMessageLikedApi(messageId) as ApiResponse<unknown>;
+                ? await setMessageUnlikedApi(messageId) as ApiResponse<null>
+                : await setMessageLikedApi(messageId) as ApiResponse<null>;
 
             if (response?.code !== 200) {
                 throw new Error(
@@ -736,7 +672,7 @@ const useGuestBook = () => {
     };
 
     const toggleReplyLike = async (messageId: number, replyId: number) => {
-        const currentReply = replyStateMap[messageId]?.items.find((item) => item.id === replyId);
+        const currentReply = replyStateMap[messageId]?.items.find((item) => item.messageId === replyId);
 
         if (!currentReply || replyLikeLoadingMap[replyId]) {
             return;
@@ -749,8 +685,8 @@ const useGuestBook = () => {
 
         try {
             const response = currentReply.likedByMe
-                ? await setMessageUnlikedApi(replyId) as ApiResponse<unknown>
-                : await setMessageLikedApi(replyId) as ApiResponse<unknown>;
+                ? await setMessageUnlikedApi(replyId) as ApiResponse<null>
+                : await setMessageLikedApi(replyId) as ApiResponse<null>;
 
             if (response?.code !== 200) {
                 throw new Error(
@@ -780,7 +716,7 @@ const useGuestBook = () => {
     };
 
     const toggleMessagePinned = async (messageId: number) => {
-        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+        const currentMessage = messagePageState.items.find((item) => item.messageId === messageId);
 
         if (!currentMessage || messagePinLoadingMap[messageId]) {
             return false;
@@ -793,8 +729,8 @@ const useGuestBook = () => {
 
         try {
             const response = currentMessage.pinned
-                ? await unpinGuestMessageApi(messageId) as ApiResponse<unknown>
-                : await pinGuestMessageApi(messageId) as ApiResponse<unknown>;
+                ? await unpinGuestMessageApi(messageId) as ApiResponse<null>
+                : await pinGuestMessageApi(messageId) as ApiResponse<null>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || (currentMessage.pinned ? GUEST_BOOK_TEXT.unpinFailed : GUEST_BOOK_TEXT.pinFailed));
@@ -817,7 +753,7 @@ const useGuestBook = () => {
     };
 
     const deleteMessage = async (messageId: number) => {
-        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+        const currentMessage = messagePageState.items.find((item) => item.messageId === messageId);
 
         if (!currentMessage || messageDeleteLoadingMap[messageId]) {
             return false;
@@ -829,7 +765,7 @@ const useGuestBook = () => {
         }));
 
         try {
-            const response = await deleteGuestMessageApi(messageId) as ApiResponse<unknown>;
+            const response = await deleteGuestMessageApi(messageId) as ApiResponse<null>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || GUEST_BOOK_TEXT.deleteFailed);
@@ -843,7 +779,7 @@ const useGuestBook = () => {
                 setMessagePageState((currentState) => ({
                     ...currentState,
                     total: Math.max(0, currentState.total - 1),
-                    items: currentState.items.filter((messageItem) => messageItem.id !== messageId),
+                    items: currentState.items.filter((messageItem) => messageItem.messageId !== messageId),
                 }));
             }
 
@@ -907,7 +843,7 @@ const useGuestBook = () => {
             };
         });
 
-        const currentMessage = messagePageState.items.find((item) => item.id === messageId);
+        const currentMessage = messagePageState.items.find((item) => item.messageId === messageId);
         if (nextOpen && currentMessage && currentMessage.replyCount > 0 && !replyStateMap[messageId]?.loaded) {
             await loadReplies(messageId);
         }
@@ -947,7 +883,7 @@ const useGuestBook = () => {
                 boardOwnerId,
                 parentId: messageId,
                 content: draftValue.trim(),
-            }) as ApiResponse<unknown>;
+            }) as ApiResponse<BoardMessageData>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || GUEST_BOOK_TEXT.replyPublishFailed);
@@ -999,7 +935,7 @@ const useGuestBook = () => {
                 boardOwnerId,
                 parentId: parentReplyId,
                 content: draftValue.trim(),
-            }) as ApiResponse<unknown>;
+            }) as ApiResponse<BoardMessageData>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || GUEST_BOOK_TEXT.replyPublishFailed);

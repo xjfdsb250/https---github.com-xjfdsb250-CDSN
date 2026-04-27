@@ -13,35 +13,6 @@ import { message } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const normalizeNumber = (value: unknown) => {
-    if (typeof value === "number" && Number.isFinite(value)) {
-        return value;
-    }
-
-    if (typeof value === "string" && value.trim()) {
-        const parsedValue = Number(value);
-        return Number.isFinite(parsedValue) ? parsedValue : 0;
-    }
-
-    return 0;
-};
-
-const normalizeBoolean = (value: unknown) => {
-    if (typeof value === "boolean") {
-        return value;
-    }
-
-    if (typeof value === "string") {
-        return value === "true" || value === "1";
-    }
-
-    if (typeof value === "number") {
-        return value !== 0;
-    }
-
-    return false;
-};
-
 const resolveActionType = (item: FriendsSpaceUserItem): FriendsSpaceActionType => {
     if (item.isFriend) {
         return "mutual";
@@ -67,8 +38,8 @@ const getUnfollowSuccessText = () => {
 };
 
 const normalizeUserItem = (record: FriendsSpaceSearchRecord) => {
-    const user = record?.user;
-    const userId = normalizeNumber(user?.userId);
+    const user = record.user;
+    const userId = user.userId;
 
     if (!userId) {
         return null;
@@ -76,15 +47,15 @@ const normalizeUserItem = (record: FriendsSpaceSearchRecord) => {
 
     return {
         userId,
-        username: user?.username ?? "",
-        nickname: user?.nickname || user?.username || FRIENDS_SPACE_TEXT.nicknameFallback,
-        avatar: user?.avatar ?? "",
-        originalCount: normalizeNumber(user?.originalCount),
-        fansCount: normalizeNumber(user?.fansCount),
-        followCount: normalizeNumber(user?.followCount),
-        iFollow: normalizeBoolean(record?.iFollow),
-        followsMe: normalizeBoolean(record?.followsMe),
-        isFriend: normalizeBoolean(record?.isFriend),
+        username: user.username,
+        nickname: user.nickname || user.username || FRIENDS_SPACE_TEXT.nicknameFallback,
+        avatar: user.avatar,
+        originalCount: user.originalCount,
+        fansCount: user.fansCount,
+        followCount: user.followCount,
+        iFollow: record.iFollow,
+        followsMe: record.followsMe,
+        isFriend: record.isFriend,
     } satisfies FriendsSpaceUserItem;
 };
 

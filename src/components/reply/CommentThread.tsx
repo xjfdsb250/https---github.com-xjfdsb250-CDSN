@@ -1,11 +1,11 @@
-import type { GuestBookMessage, GuestBookReply } from "@/type";
+import type { GuestBookMessageItem, GuestBookReplyItem } from "@/type";
 import { CommentOutlined, DeleteOutlined, DownOutlined, HeartFilled, HeartOutlined, MessageOutlined, PushpinFilled, PushpinOutlined, UpOutlined } from "@ant-design/icons";
 import { Avatar, Button, Empty, Input, Pagination, Spin } from "antd";
 import ReplyItem from "./ReplyItem";
 import "./CommentThread.scss";
 
 type ReplyPanelData = {
-    items: GuestBookReply[];
+    items: GuestBookReplyItem[];
     page: number;
     size: number;
     total: number;
@@ -35,14 +35,14 @@ type CommentThreadText = {
 
 type CommentThreadProps = {
     loading: boolean;
-    messages: GuestBookMessage[];
+    messages: GuestBookMessageItem[];
     messagePage: number;
     messagePageSize: number;
     messageTotal: number;
     maxLength: number;
     text: CommentThreadText;
     canManageMessages: boolean;
-    canDeleteMessage: (messageItem: GuestBookMessage) => boolean;
+    canDeleteMessage: (messageItem: GuestBookMessageItem) => boolean;
     replyStateMap: Record<number, ReplyPanelData | undefined>;
     messageLikeLoadingMap: Record<number, boolean>;
     messagePinLoadingMap: Record<number, boolean>;
@@ -120,23 +120,23 @@ function CommentThread({
                 <>
                     <div className="comment-thread">
                         {messages.map((messageItem) => {
-                            const replyState = replyStateMap[messageItem.id];
+                            const replyState = replyStateMap[messageItem.messageId];
                             const hasReplies = messageItem.replyCount > 0;
-                            const isReplyComposerOpen = Boolean(replyComposerOpenMap[messageItem.id]);
-                            const replyDraft = replyDraftMap[messageItem.id] ?? "";
-                            const replySubmitting = Boolean(replySubmittingMap[messageItem.id]);
-                            const messageLikeLoading = Boolean(messageLikeLoadingMap[messageItem.id]);
-                            const messagePinLoading = Boolean(messagePinLoadingMap[messageItem.id]);
-                            const messageDeleteLoading = Boolean(messageDeleteLoadingMap[messageItem.id]);
+                            const isReplyComposerOpen = Boolean(replyComposerOpenMap[messageItem.messageId]);
+                            const replyDraft = replyDraftMap[messageItem.messageId] ?? "";
+                            const replySubmitting = Boolean(replySubmittingMap[messageItem.messageId]);
+                            const messageLikeLoading = Boolean(messageLikeLoadingMap[messageItem.messageId]);
+                            const messagePinLoading = Boolean(messagePinLoadingMap[messageItem.messageId]);
+                            const messageDeleteLoading = Boolean(messageDeleteLoadingMap[messageItem.messageId]);
                             const messageManageLoading = messagePinLoading || messageDeleteLoading;
                             const canPinCurrentMessage = canManageMessages;
                             const canDeleteCurrentMessage = canDeleteMessage(messageItem);
                             const replyAuthorNameMap = new Map(
-                                (replyState?.items ?? []).map((reply) => [reply.id, reply.authorName])
+                                (replyState?.items ?? []).map((reply) => [reply.messageId, reply.authorName])
                             );
 
                             return (
-                                <article key={messageItem.id} className="comment-thread__message-item">
+                                <article key={messageItem.messageId} className="comment-thread__message-item">
                                     <div className="comment-thread__message-avatar">
                                         {messageItem.authorAvatar ? (
                                             <Avatar src={messageItem.authorAvatar} alt={messageItem.authorName} size={48} />
@@ -158,7 +158,7 @@ function CommentThread({
                                                             <button
                                                                 type="button"
                                                                 className={`comment-thread__message-manage-action${messageItem.pinned ? " is-active" : ""}`}
-                                                                onClick={() => onToggleMessagePinned(messageItem.id)}
+                                                                onClick={() => onToggleMessagePinned(messageItem.messageId)}
                                                                 disabled={messageManageLoading}
                                                                 aria-label={messageItem.pinned ? text.unpinLabel : text.pinLabel}
                                                             >
@@ -175,7 +175,7 @@ function CommentThread({
                                                             <button
                                                                 type="button"
                                                                 className="comment-thread__message-manage-action is-danger"
-                                                                onClick={() => onDeleteMessage(messageItem.id)}
+                                                                onClick={() => onDeleteMessage(messageItem.messageId)}
                                                                 disabled={messageManageLoading}
                                                                 aria-label={text.deleteLabel}
                                                             >
@@ -188,7 +188,7 @@ function CommentThread({
                                                     <button
                                                         type="button"
                                                         className={`comment-thread__message-action${messageItem.likedByMe ? " is-active" : ""}`}
-                                                        onClick={() => onToggleMessageLike(messageItem.id)}
+                                                        onClick={() => onToggleMessageLike(messageItem.messageId)}
                                                         disabled={messageLikeLoading}
                                                         aria-label={messageItem.likedByMe ? text.unlikeLabel : text.likeLabel}
                                                     >
@@ -198,7 +198,7 @@ function CommentThread({
                                                     <button
                                                         type="button"
                                                         className={`comment-thread__message-action${isReplyComposerOpen ? " is-active" : ""}`}
-                                                        onClick={() => onToggleReplyComposer(messageItem.id)}
+                                                        onClick={() => onToggleReplyComposer(messageItem.messageId)}
                                                         aria-label={text.commentLabel}
                                                     >
                                                         <CommentOutlined />
@@ -214,7 +214,7 @@ function CommentThread({
                                                 <div className="comment-thread__composer">
                                                     <Input.TextArea
                                                         value={replyDraft}
-                                                        onChange={(event) => onUpdateReplyDraft(messageItem.id, event.target.value)}
+                                                        onChange={(event) => onUpdateReplyDraft(messageItem.messageId, event.target.value)}
                                                         placeholder={text.replyPlaceholder}
                                                         autoSize={{ minRows: 2, maxRows: 4 }}
                                                         maxLength={maxLength}
@@ -223,7 +223,7 @@ function CommentThread({
                                                         <Button
                                                             type="primary"
                                                             size="small"
-                                                            onClick={() => onSubmitReply(messageItem.id)}
+                                                            onClick={() => onSubmitReply(messageItem.messageId)}
                                                             loading={replySubmitting}
                                                             disabled={!replyDraft.trim()}
                                                         >
@@ -239,7 +239,7 @@ function CommentThread({
                                                 <button
                                                     type="button"
                                                     className="comment-thread__reply-toggle"
-                                                    onClick={() => onToggleReplies(messageItem.id)}
+                                                    onClick={() => onToggleReplies(messageItem.messageId)}
                                                 >
                                                     <MessageOutlined />
                                                     <span>{text.replyCountLabel(messageItem.replyCount)}</span>
@@ -256,25 +256,25 @@ function CommentThread({
                                                                         <>
                                                                             <div className="comment-thread__reply-list">
                                                                                 {replyState.items.map((reply) => {
-                                                                                    const replyToName = reply.parentId && reply.parentId !== messageItem.id
+                                                                                    const replyToName = reply.parentId && reply.parentId !== messageItem.messageId
                                                                                         ? (reply.replyToName || (replyAuthorNameMap.get(reply.parentId) ?? ""))
                                                                                         : "";
 
                                                                                     return (
                                                                                         <ReplyItem
-                                                                                            key={reply.id}
+                                                                                            key={reply.messageId}
                                                                                             reply={reply}
                                                                                             replyToName={replyToName}
                                                                                             text={replyItemText}
-                                                                                            likeLoading={Boolean(replyLikeLoadingMap[reply.id])}
-                                                                                            composerOpen={Boolean(nestedReplyComposerOpenMap[reply.id])}
-                                                                                            composerDraft={nestedReplyDraftMap[reply.id] ?? ""}
-                                                                                            composerSubmitting={Boolean(nestedReplySubmittingMap[reply.id])}
+                                                                                            likeLoading={Boolean(replyLikeLoadingMap[reply.messageId])}
+                                                                                            composerOpen={Boolean(nestedReplyComposerOpenMap[reply.messageId])}
+                                                                                            composerDraft={nestedReplyDraftMap[reply.messageId] ?? ""}
+                                                                                            composerSubmitting={Boolean(nestedReplySubmittingMap[reply.messageId])}
                                                                                             maxLength={maxLength}
-                                                                                            onToggleLike={() => onToggleReplyLike(messageItem.id, reply.id)}
-                                                                                            onToggleComposer={() => onToggleNestedReplyComposer(reply.id)}
-                                                                                            onComposerChange={(value) => onUpdateNestedReplyDraft(reply.id, value)}
-                                                                                            onSubmitComposer={() => onSubmitNestedReply(messageItem.id, reply.id)}
+                                                                                            onToggleLike={() => onToggleReplyLike(messageItem.messageId, reply.messageId)}
+                                                                                            onToggleComposer={() => onToggleNestedReplyComposer(reply.messageId)}
+                                                                                            onComposerChange={(value) => onUpdateNestedReplyDraft(reply.messageId, value)}
+                                                                                            onSubmitComposer={() => onSubmitNestedReply(messageItem.messageId, reply.messageId)}
                                                                                         />
                                                                                     );
                                                                                 })}
@@ -288,7 +288,7 @@ function CommentThread({
                                                                                         size="small"
                                                                                         showSizeChanger={false}
                                                                                         onChange={(page, pageSize) => {
-                                                                                            onChangeReplyPage(messageItem.id, page, pageSize);
+                                                                                            onChangeReplyPage(messageItem.messageId, page, pageSize);
                                                                                         }}
                                                                                     />
                                                                                 </div>

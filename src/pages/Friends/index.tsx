@@ -93,15 +93,15 @@ function Friends() {
                                     <div className="friends-page__list">
                                         {currentItems.map((item) => (
                                             <article
-                                                key={item.id}
+                                                key={item.userId}
                                                 className="friends-page__card"
                                                 role="button"
                                                 tabIndex={0}
-                                                onClick={() => handleOpenUserSpace(item.id)}
+                                                onClick={() => handleOpenUserSpace(item.userId)}
                                                 onKeyDown={(event) => {
                                                     if (event.key === "Enter" || event.key === " ") {
                                                         event.preventDefault();
-                                                        handleOpenUserSpace(item.id);
+                                                        handleOpenUserSpace(item.userId);
                                                     }
                                                 }}
                                             >
@@ -134,24 +134,24 @@ function Friends() {
                                                                 className="friends-page__card-badge friends-page__card-badge--button"
                                                                 onClick={(event) => {
                                                                     event.stopPropagation();
-                                                                    void handleAcceptRequest(item.id);
+                                                                    void handleAcceptRequest(item.userId);
                                                                 }}
                                                                 aria-label={text.acceptRequestLabel}
-                                                                disabled={Boolean(requestActionLoadingMap[item.id])}
+                                                                disabled={Boolean(requestActionLoadingMap[item.userId])}
                                                             >
-                                                                {requestActionLoadingMap[item.id] ? <LoadingOutlined /> : <UserAddOutlined />}
+                                                                {requestActionLoadingMap[item.userId] ? <LoadingOutlined /> : <UserAddOutlined />}
                                                             </button>
                                                             <button
                                                                 type="button"
                                                                 className="friends-page__card-badge friends-page__card-badge--button friends-page__card-badge--danger"
                                                                 onClick={(event) => {
                                                                     event.stopPropagation();
-                                                                    void handleRejectRequest(item.id);
+                                                                    void handleRejectRequest(item.userId);
                                                                 }}
                                                                 aria-label={text.rejectRequestLabel}
-                                                                disabled={Boolean(requestActionLoadingMap[item.id])}
+                                                                disabled={Boolean(requestActionLoadingMap[item.userId])}
                                                             >
-                                                                {requestActionLoadingMap[item.id] ? <LoadingOutlined /> : <CloseOutlined />}
+                                                                {requestActionLoadingMap[item.userId] ? <LoadingOutlined /> : <CloseOutlined />}
                                                             </button>
                                                         </div>
                                                     )}

@@ -1,11 +1,37 @@
-export type GuestBookMessage = {
-    id: number;
-    boardOwnerId?: number;
-    authorId?: number;
+export type BoardMessageData = {
+    messageId: number;
+    boardOwnerId: number;
+    authorId: number;
+    authorUsername: string;
+    authorNickname: string | null;
+    authorAvatar: string;
+    parentId: number | null;
+    rootId: number | null;
+    content: string;
+    pinned: boolean;
+    replyCount: number;
+    likeCount: number;
+    likedByMe: boolean;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type BoardMessagePageData = {
+    records: BoardMessageData[];
+    count: number;
+    page: number;
+    size: number;
+    hasNext: boolean;
+};
+
+export type GuestBookMessageItem = {
+    messageId: number;
+    boardOwnerId: number;
+    authorId: number;
     authorName: string;
     authorAvatar: string;
-    parentId?: number;
-    rootId?: number;
+    parentId: number | null;
+    rootId: number | null;
     content: string;
     pinned: boolean;
     createdAt: string;
@@ -16,15 +42,15 @@ export type GuestBookMessage = {
     likedByMe: boolean;
 };
 
-export type GuestBookReply = {
-    id: number;
-    boardOwnerId?: number;
-    authorId?: number;
+export type GuestBookReplyItem = {
+    messageId: number;
+    boardOwnerId: number;
+    authorId: number;
     authorName: string;
     replyToName?: string;
     authorAvatar: string;
-    parentId?: number;
-    rootId?: number;
+    parentId: number | null;
+    rootId: number | null;
     content: string;
     pinned: boolean;
     createdAt: string;
@@ -42,8 +68,8 @@ export type GuestBookPageResult<T> = {
     totalPages: number;
 };
 
-export type publishGuestBookMessage = {
+export type PublishGuestBookMessageRequest = {
     boardOwnerId: number;
-    parentId?: number;
+    parentId?: number | null;
     content: string;
 };

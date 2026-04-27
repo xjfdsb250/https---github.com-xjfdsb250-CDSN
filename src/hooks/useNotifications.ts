@@ -11,13 +11,7 @@ import {
     NOTIFICATION_STREAM_EVENTS,
     NOTIFICATION_TEXT,
 } from "@/constants";
-import type {
-    ApiResponse,
-    NotificationPageData,
-    NotificationPageState,
-    NotificationRecord,
-    NotificationRecordData,
-} from "@/type";
+import type { ApiResponse, DeleteAllNotificationsData, NotificationPageData, NotificationPageState, NotificationRecord, NotificationRecordData, NotificationType, ReadAllNotificationsData } from "@/type";
 import useNotificationStreamEvent from "@/hooks/useNotificationStreamEvent";
 import { formatDateTime, useUserInfo } from "@/utils";
 import { message } from "antd";
@@ -49,34 +43,6 @@ const getNumberValue = (value: unknown) => {
     return undefined;
 };
 
-const getStringValue = (value: unknown) => {
-    if (typeof value === "string") {
-        return value;
-    }
-
-    if (typeof value === "number") {
-        return String(value);
-    }
-
-    return "";
-};
-
-const getBooleanValue = (value: unknown) => {
-    if (typeof value === "boolean") {
-        return value;
-    }
-
-    if (typeof value === "number") {
-        return value !== 0;
-    }
-
-    if (typeof value === "string") {
-        return value === "true" || value === "1";
-    }
-
-    return false;
-};
-
 const normalizePageNumber = (value: unknown) => {
     const page = getNumberValue(value);
 
@@ -88,7 +54,7 @@ const normalizePageNumber = (value: unknown) => {
 };
 
 const normalizeAvatar = (value: unknown) => {
-    const rawAvatar = getStringValue(value);
+    const rawAvatar = typeof value === "string" ? value : "";
 
     if (!rawAvatar) {
         return "";
@@ -119,33 +85,42 @@ const formatDisplayDateTime = (value: unknown) => {
     return formatDateTime(parsedDate);
 };
 
-const resolveTypeLabel = (type: string) => {
+const getStringValue = (value: unknown) => {
+    if (typeof value === "string") {
+        return value;
+    }
+
+    if (typeof value === "number") {
+        return String(value);
+    }
+
+    return "";
+};
+
+const resolveTypeLabel = (type: NotificationType) => {
     const labels = NOTIFICATION_TEXT.typeLabels as Record<string, string>;
     return labels[type] || type;
 };
 
 const normalizeNotificationRecord = (record: NotificationRecordData): NotificationRecord | null => {
-    const id = getNumberValue(record.notificationId);
-
-    if (!id) {
+    if (!record.notificationId) {
         return null;
     }
 
-    const type = getStringValue(record.type);
-    const actorName = getStringValue(record.actorNickname)
-        || getStringValue(record.actorUsername)
+    const actorName = record.actorNickname
+        || record.actorUsername
         || NOTIFICATION_TEXT.actorFallback;
 
     return {
-        id,
-        type,
-        typeLabel: resolveTypeLabel(type),
-        content: getStringValue(record.content),
-        isRead: getBooleanValue(record.isRead),
-        actorId: getNumberValue(record.actorId),
+        notificationId: record.notificationId,
+        type: record.type,
+        typeLabel: resolveTypeLabel(record.type),
+        content: record.content,
+        isRead: record.isRead,
+        actorId: record.actorId,
         actorName,
         actorAvatar: normalizeAvatar(record.actorAvatar),
-        targetUserId: getNumberValue(record.targetUserId),
+        targetUserId: record.targetUserId,
         createdAt: formatDisplayDateTime(record.createdAt),
         readAt: formatDisplayDateTime(record.readAt),
     };
@@ -161,10 +136,10 @@ const normalizeNotificationsPageState = (
 
     return {
         items,
-        total: getNumberValue(responseData?.total) ?? 0,
+        total: responseData?.total ?? 0,
         page: normalizePageNumber(responseData?.page),
-        size: getNumberValue(responseData?.size) ?? fallbackSize,
-        hasNext: getBooleanValue(responseData?.hasNext),
+        size: responseData?.size ?? fallbackSize,
+        hasNext: responseData?.hasNext ?? false,
         loading: false,
         loaded: true,
     };
@@ -178,11 +153,11 @@ const emitNotificationBadgeDelta = (delta: number) => {
     }));
 };
 
-const isFollowNotification = (type: string) => {
+const isFollowNotification = (type: NotificationType) => {
     return type === "FOLLOW";
 };
 
-const isBoardNotification = (type: string) => {
+const isBoardNotification = (type: NotificationType) => {
     return type.startsWith("BOARD");
 };
 
@@ -271,7 +246,7 @@ function useNotifications() {
     };
 
     const markNotificationRead = useCallback(async (notification: NotificationRecord) => {
-        const response = await setReadNotificationApi(notification.id) as ApiResponse<unknown>;
+        const response = await setReadNotificationApi(notification.notificationId) as ApiResponse<NotificationRecordData>;
 
         if (response?.code !== 200) {
             throw new Error(response?.message || NOTIFICATION_TEXT.processFailed);
@@ -284,7 +259,7 @@ function useNotifications() {
         setPageState((currentState) => ({
             ...currentState,
             items: currentState.items.map((item) => {
-                if (item.id !== notification.id) {
+                if (item.notificationId !== notification.notificationId) {
                     return item;
                 }
 
@@ -297,10 +272,10 @@ function useNotifications() {
     }, []);
 
     const handleProcessNotification = useCallback(async (payload: NotificationRecord) => {
-        const notificationId = payload.id;
+        const notificationId = payload.notificationId;
         const isRead = payload.isRead;
         const notificationType = payload.type;
-        const notification = pageStateRef.current.items.find((item) => item.id === notificationId);
+        const notification = pageStateRef.current.items.find((item) => item.notificationId === notificationId);
 
         if (!notification || processLoadingMap[notificationId]) {
             return;
@@ -341,7 +316,7 @@ function useNotifications() {
     }, [markNotificationRead, navigate, processLoadingMap]);
 
     const handleDeleteNotification = useCallback(async (notificationId: number) => {
-        const notification = pageStateRef.current.items.find((item) => item.id === notificationId);
+        const notification = pageStateRef.current.items.find((item) => item.notificationId === notificationId);
 
         if (!notification || deleteLoadingMap[notificationId]) {
             return;
@@ -353,7 +328,7 @@ function useNotifications() {
         }));
 
         try {
-            const response = await deleteNotificationApi(notificationId) as ApiResponse<unknown>;
+            const response = await deleteNotificationApi(notificationId) as ApiResponse<null>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || NOTIFICATION_TEXT.deleteFailed);
@@ -393,7 +368,7 @@ function useNotifications() {
         setAllReadLoading(true);
 
         try {
-            const response = await setReadAllNotificationsApi() as ApiResponse<unknown>;
+            const response = await setReadAllNotificationsApi() as ApiResponse<ReadAllNotificationsData>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || NOTIFICATION_TEXT.readAllActionFailed);
@@ -422,7 +397,7 @@ function useNotifications() {
         setDeleteAllLoading(true);
 
         try {
-            const response = await deleteAllNotificationsApi() as ApiResponse<unknown>;
+            const response = await deleteAllNotificationsApi() as ApiResponse<DeleteAllNotificationsData>;
 
             if (response?.code !== 200) {
                 throw new Error(response?.message || NOTIFICATION_TEXT.deleteAllActionFailed);

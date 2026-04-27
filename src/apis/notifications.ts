@@ -1,5 +1,6 @@
 import { request } from "@/utils";
 import { API_BASE_URL } from "@/constants";
+import type { NotificationType } from "@/type";
 
 export function setReadNotificationApi(notificationId: number) {
     return request({
@@ -8,14 +9,17 @@ export function setReadNotificationApi(notificationId: number) {
     });
 }
 
-export function setReadAllNotificationsApi() {
+export function setReadAllNotificationsApi(type?: NotificationType) {
     return request({
         method: "post",
-        url: `/notifications/read-all`
+        url: `/notifications/read-all`,
+        params: {
+            type
+        }
     });
 }
 
-export function getNotificationsByPageApi(page: number, size: number, type?: unknown) {
+export function getNotificationsByPageApi(page: number, size: number, type?: NotificationType) {
     return request({
         method: "get",
         url: `/notifications`,
@@ -34,7 +38,7 @@ export function deleteNotificationApi(notificationId: number) {
     });
 }
 
-export function deleteAllNotificationsApi(type?: unknown) {
+export function deleteAllNotificationsApi(type?: NotificationType) {
     return request({
         method: "delete",
         url: `/notifications`,
@@ -44,10 +48,13 @@ export function deleteAllNotificationsApi(type?: unknown) {
     });
 }
 
-export function getUnreadNotificationsCountApi() {
+export function getUnreadNotificationsCountApi(type?: NotificationType) {
     return request({
         method: "get",
-        url: `/notifications/unread-count`
+        url: `/notifications/unread-count`,
+        params: {
+            type
+        }
     });
 }
 

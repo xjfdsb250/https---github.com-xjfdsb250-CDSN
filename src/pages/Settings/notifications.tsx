@@ -91,7 +91,7 @@ function SettingsNotifications() {
                                                                     <Button
                                                                         key="process"
                                                                         type="link"
-                                                                        loading={processLoadingMap[item.id]}
+                                                                        loading={processLoadingMap[item.notificationId]}
                                                                         onClick={(event) => {
                                                                             event.stopPropagation();
                                                                             void handleProcessNotification(item);
@@ -105,10 +105,10 @@ function SettingsNotifications() {
                                                                 key="delete"
                                                                 type="link"
                                                                 danger
-                                                                loading={deleteLoadingMap[item.id]}
+                                                                loading={deleteLoadingMap[item.notificationId]}
                                                                 onClick={(event) => {
                                                                     event.stopPropagation();
-                                                                    void handleDeleteNotification(item.id);
+                                                                    void handleDeleteNotification(item.notificationId);
                                                                 }}
                                                             >
                                                                 {NOTIFICATION_TEXT.deleteButton}

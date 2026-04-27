@@ -1,6 +1,10 @@
 import { request } from "@/utils";
 import type { updatePasswordType, updateProfileType } from "@/type";
 
+type AvatarUrlPayload = {
+    avatarUrl: string;
+};
+
 export function updateProfileApi(profileData: updateProfileType) {
     return request({
         method: "post",
@@ -35,7 +39,7 @@ export function getDefaultAvatarsApi() {
     })
 }
 
-export function setDefaultAvatarApi(avatarData: { avatarUrl: string }) {
+export function setDefaultAvatarApi(avatarData: AvatarUrlPayload) {
     return request({
         method: "post",
         url: "/user/select-default-avatar",
@@ -50,7 +54,7 @@ export function getAvatarHistoryByIdApi(id: string) {
     })
 }
 
-export function setHistoryAvatarApi(avatarData: { avatarUrl: string }) {
+export function setHistoryAvatarApi(avatarData: AvatarUrlPayload) {
     return request({
         method: "post",
         url: "/user/select-history-avatar",

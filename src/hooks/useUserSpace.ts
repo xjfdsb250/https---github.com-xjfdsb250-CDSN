@@ -1,7 +1,7 @@
 import { getGuestMessagesNumApi } from "@/apis";
 import { getInfoByIdApi } from "@/apis/user";
 import { API_BASE_URL, COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
-import type { userInfoType } from "@/type";
+import type { ApiResponse, UserInfoData } from "@/type";
 import { useUserInfo } from "@/utils/modules/user";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -24,7 +24,7 @@ const useUserSpace = () => {
     const { id } = useParams();
     const { userId, userInfo } = useUserInfo();
     const [loading, setLoading] = useState(false);
-    const [nowUserInfo, setNowUserInfo] = useState<userInfoType | null>(userInfo ?? null);
+    const [nowUserInfo, setNowUserInfo] = useState<UserInfoData | null>(null);
     const [guestMessageCount, setGuestMessageCount] = useState(0);
 
     const normalizedUserId = userId ? String(userId) : "";
@@ -45,7 +45,7 @@ const useUserSpace = () => {
         });
 
         getInfoByIdApi(id)
-            .then((response: { code?: number; data?: userInfoType; message?: string }) => {
+            .then((response: ApiResponse<UserInfoData>) => {
                 if (cancelled) {
                     return;
                 }
@@ -82,22 +82,12 @@ const useUserSpace = () => {
         let cancelled = false;
 
         getGuestMessagesNumApi(resolvedProfileUserId)
-            .then((response: { code?: number; data?: unknown }) => {
+            .then((response: ApiResponse<number>) => {
                 if (cancelled || response?.code !== 200) {
                     return;
                 }
 
-                const rawData = response.data;
-                const count =
-                    getNumberValue(rawData)
-                    ?? (rawData && typeof rawData === "object"
-                        ? getNumberValue((rawData as Record<string, unknown>).count
-                            ?? (rawData as Record<string, unknown>).total
-                            ?? (rawData as Record<string, unknown>).messageCount)
-                        : undefined)
-                    ?? 0;
-
-                setGuestMessageCount(count);
+                setGuestMessageCount(response.data ?? 0);
             })
             .catch(() => {
                 if (!cancelled) {

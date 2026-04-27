@@ -17,10 +17,12 @@ import type {
     FriendRecord,
     FriendRequestItemData,
     FriendRequestSummaryData,
-    FriendsPageData,
-    FriendsSocialUserRecord,
     FriendTabKey,
     FriendTabPageState,
+    NotificationRecordData,
+    SocialRelationData,
+    SocialUserData,
+    SocialUserPageData,
 } from "@/type";
 import useNotificationStreamEvent, { resolveNotificationStreamCount } from "@/hooks/useNotificationStreamEvent";
 import { useUserInfo } from "@/utils";
@@ -39,18 +41,6 @@ const createInitialPageState = (): FriendTabPageState => ({
     loaded: false,
 });
 
-const getStringValue = (value: unknown) => {
-    if (typeof value === "string") {
-        return value;
-    }
-
-    if (typeof value === "number") {
-        return String(value);
-    }
-
-    return "";
-};
-
 const getNumberValue = (value: unknown) => {
     if (typeof value === "number" && Number.isFinite(value)) {
         return value;
@@ -64,24 +54,8 @@ const getNumberValue = (value: unknown) => {
     return 0;
 };
 
-const getBooleanValue = (value: unknown) => {
-    if (typeof value === "boolean") {
-        return value;
-    }
-
-    if (typeof value === "number") {
-        return value !== 0;
-    }
-
-    if (typeof value === "string") {
-        return value === "true" || value === "1";
-    }
-
-    return false;
-};
-
 const normalizeAvatar = (value: unknown) => {
-    const rawAvatar = getStringValue(value);
+    const rawAvatar = typeof value === "string" ? value : "";
 
     if (!rawAvatar) {
         return "";
@@ -99,20 +73,19 @@ const normalizePageNumber = (value: unknown) => {
     return page >= 0 ? page + 1 : DEFAULT_PAGE;
 };
 
-const resolveSummary = (record: FriendsSocialUserRecord, activeTab: FriendTabKey) => {
-    const isFriend = getBooleanValue(record.isFriend);
-    const iFollow = getBooleanValue(record.iFollow);
-    const followsMe = getBooleanValue(record.followsMe);
-
-    if (activeTab === "requests" && followsMe && !iFollow) {
+const resolveSummary = (
+    record: Pick<SocialUserData, "isFriend" | "iFollow" | "followsMe">,
+    activeTab: FriendTabKey,
+) => {
+    if (activeTab === "requests" && record.followsMe && !record.iFollow) {
         return FRIENDS_TEXT.requestSummary;
     }
 
-    if (isFriend) {
+    if (record.isFriend) {
         return FRIENDS_TEXT.friendSummary;
     }
 
-    if (iFollow) {
+    if (record.iFollow) {
         return FRIENDS_TEXT.followedSummary;
     }
 
@@ -120,60 +93,45 @@ const resolveSummary = (record: FriendsSocialUserRecord, activeTab: FriendTabKey
 };
 
 const normalizeFriendRecord = (
-    record: FriendsSocialUserRecord,
+    record: SocialUserData,
     activeTab: FriendTabKey,
-): FriendRecord | null => {
-    const id = getNumberValue(record.userId);
-
-    if (!id) {
-        return null;
-    }
-
-    const username = getStringValue(record.username);
-    const nickname = getStringValue(record.nickname) || username || COMMON_TEXT.guestDisplayName;
+): FriendRecord => {
+    const nickname = record.nickname || record.username || COMMON_TEXT.guestDisplayName;
 
     return {
-        id,
+        userId: record.userId,
         nickname,
-        username,
+        username: record.username,
         summary: resolveSummary(record, activeTab),
         avatar: normalizeAvatar(record.avatar),
         notificationId: undefined,
-        iFollow: getBooleanValue(record.iFollow),
-        followsMe: getBooleanValue(record.followsMe),
-        isFriend: getBooleanValue(record.isFriend),
+        iFollow: record.iFollow,
+        followsMe: record.followsMe,
+        isFriend: record.isFriend,
     };
 };
 
-const normalizeFriendRequestRecord = (record: FriendRequestItemData): FriendRecord | null => {
+const normalizeFriendRequestRecord = (record: FriendRequestItemData): FriendRecord => {
     const normalizedRecord = normalizeFriendRecord(record, "requests");
-
-    if (!normalizedRecord) {
-        return null;
-    }
-
-    const notificationId = getNumberValue(record.notificationId);
 
     return {
         ...normalizedRecord,
-        notificationId: notificationId || undefined,
+        notificationId: record.notificationId,
     };
 };
 
 const normalizeFriendsPageState = (
-    responseData: FriendsPageData | undefined,
+    responseData: SocialUserPageData | undefined,
     fallbackSize: number,
 ): FriendTabPageState => {
-    const items = (responseData?.records ?? [])
-        .map((record) => normalizeFriendRecord(record, "friends"))
-        .filter((item): item is FriendRecord => item !== null);
+    const items = (responseData?.records ?? []).map((record) => normalizeFriendRecord(record, "friends"));
 
     return {
         items,
-        total: getNumberValue(responseData?.total),
+        total: responseData?.total ?? 0,
         page: normalizePageNumber(responseData?.page),
-        size: getNumberValue(responseData?.size) || fallbackSize,
-        hasNext: getBooleanValue(responseData?.hasNext),
+        size: responseData?.size ?? fallbackSize,
+        hasNext: responseData?.hasNext ?? false,
         loading: false,
         loaded: true,
     };
@@ -183,16 +141,14 @@ const normalizeRequestsPageState = (
     responseData: FriendRequestSummaryData | undefined,
     fallbackSize: number,
 ): FriendTabPageState => {
-    const items = (responseData?.records ?? [])
-        .map(normalizeFriendRequestRecord)
-        .filter((item): item is FriendRecord => item !== null);
+    const items = (responseData?.records ?? []).map(normalizeFriendRequestRecord);
 
     return {
         items,
-        total: getNumberValue(responseData?.count),
+        total: responseData?.count ?? 0,
         page: normalizePageNumber(responseData?.page),
-        size: getNumberValue(responseData?.size) || fallbackSize,
-        hasNext: getBooleanValue(responseData?.hasNext),
+        size: responseData?.size ?? fallbackSize,
+        hasNext: responseData?.hasNext ?? false,
         loading: false,
         loaded: true,
     };
@@ -205,7 +161,7 @@ const matchesKeyword = (item: FriendRecord, keyword: string) => {
         return true;
     }
 
-    return [String(item.id), item.nickname, item.username]
+    return [String(item.userId), item.nickname, item.username]
         .filter(Boolean)
         .some((field) => field.toLowerCase().includes(normalizedKeyword));
 };
@@ -265,7 +221,7 @@ function useFriends() {
         }));
 
         try {
-            const response = await getFriendsApi(nextUserId, page - 1, size) as ApiResponse<FriendsPageData>;
+            const response = await getFriendsApi(nextUserId, page - 1, size) as ApiResponse<SocialUserPageData>;
 
             if (friendsRequestIdRef.current !== requestId) {
                 return;
@@ -474,8 +430,8 @@ function useFriends() {
     }, [friendsState.page, friendsState.size, loadFriends, loadRequests, requestsState.items.length, requestsState.page, requestsState.size]);
 
     const handleAcceptRequest = async (friendId: number) => {
-        const targetRequest = requestsState.items.find((item) => item.id === friendId);
-        const notificationId = getNumberValue(targetRequest?.notificationId);
+        const targetRequest = requestsState.items.find((item) => item.userId === friendId);
+        const notificationId = targetRequest?.notificationId;
 
         if (!targetRequest || requestActionLoadingMap[friendId]) {
             return;
@@ -492,13 +448,13 @@ function useFriends() {
         }));
 
         try {
-            const followResponse = await followUserApi(friendId) as ApiResponse<unknown>;
+            const followResponse = await followUserApi(friendId) as ApiResponse<SocialRelationData>;
 
             if (followResponse?.code !== 200) {
                 throw new Error(followResponse?.message || FRIENDS_TEXT.requestAcceptFailed);
             }
 
-            const readResponse = await setReadNotificationApi(notificationId) as ApiResponse<unknown>;
+            const readResponse = await setReadNotificationApi(notificationId) as ApiResponse<NotificationRecordData>;
 
             if (readResponse?.code !== 200) {
                 throw new Error(readResponse?.message || FRIENDS_TEXT.requestReadFailed);
@@ -521,8 +477,8 @@ function useFriends() {
     };
 
     const handleRejectRequest = async (friendId: number) => {
-        const targetRequest = requestsState.items.find((item) => item.id === friendId);
-        const notificationId = getNumberValue(targetRequest?.notificationId);
+        const targetRequest = requestsState.items.find((item) => item.userId === friendId);
+        const notificationId = targetRequest?.notificationId;
 
         if (!targetRequest || requestActionLoadingMap[friendId]) {
             return;
@@ -539,7 +495,7 @@ function useFriends() {
         }));
 
         try {
-            const readResponse = await setReadNotificationApi(notificationId) as ApiResponse<unknown>;
+            const readResponse = await setReadNotificationApi(notificationId) as ApiResponse<NotificationRecordData>;
 
             if (readResponse?.code !== 200) {
                 throw new Error(readResponse?.message || FRIENDS_TEXT.requestReadFailed);

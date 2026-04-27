@@ -3,41 +3,40 @@ export type NotificationType =
     | "FOLLOW_BACK"
     | "FRIEND_CONFIRMED"
     | "BOARD_MESSAGE"
-    | "BOARD_REPLY"
-    | string;
+    | "BOARD_REPLY";
 
 export type NotificationRecordData = {
-    notificationId?: number | string;
-    type?: NotificationType;
-    content?: string;
-    isRead?: boolean | number | string;
-    actorId?: number | string;
-    actorUsername?: string;
-    actorNickname?: string;
-    actorAvatar?: string;
-    targetUserId?: number | string;
-    createdAt?: string;
-    readAt?: string;
+    notificationId: number;
+    type: NotificationType;
+    content: string;
+    isRead: boolean;
+    actorId: number;
+    actorUsername: string;
+    actorNickname: string | null;
+    actorAvatar: string;
+    targetUserId: number | null;
+    createdAt: string;
+    readAt: string | null;
 };
 
 export type NotificationPageData = {
-    records?: NotificationRecordData[];
-    total?: number | string;
-    page?: number | string;
-    size?: number | string;
-    hasNext?: boolean | number | string;
+    records: NotificationRecordData[];
+    total: number;
+    page: number;
+    size: number;
+    hasNext: boolean;
 };
 
 export type NotificationRecord = {
-    id: number;
+    notificationId: number;
     type: NotificationType;
     typeLabel: string;
     content: string;
     isRead: boolean;
-    actorId?: number;
+    actorId: number;
     actorName: string;
     actorAvatar: string;
-    targetUserId?: number;
+    targetUserId: number | null;
     createdAt: string;
     readAt: string;
 };

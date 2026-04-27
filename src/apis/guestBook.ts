@@ -1,7 +1,7 @@
 import { request } from "@/utils";
-import type { publishGuestBookMessage } from "@/type";
+import type { PublishGuestBookMessageRequest } from "@/type";
 
-export const publishGuestBookMessageApi = (messageData: publishGuestBookMessage) => {
+export const publishGuestBookMessageApi = (messageData: PublishGuestBookMessageRequest) => {
     return request({
         method: "post",
         url: "/board/messages",

@@ -1,22 +1,11 @@
-import type { userInfoType } from "./userInfoType";
+import type { SocialRelationData } from "./friendsType";
+import type { UserInfoPageData, UserSearchRecordData } from "./userInfoType";
 
-export type FriendsSpaceRelation = {
-    iFollow?: boolean;
-    followsMe?: boolean;
-    isFriend?: boolean;
-};
+export type FriendsSpaceRelation = SocialRelationData;
 
-export type FriendsSpaceSearchRecord = FriendsSpaceRelation & {
-    user?: userInfoType;
-};
+export type FriendsSpaceSearchRecord = UserSearchRecordData;
 
-export type FriendsSpaceSearchPageData = {
-    records?: FriendsSpaceSearchRecord[];
-    total?: number;
-    page?: number;
-    size?: number;
-    hasNext?: boolean;
-};
+export type FriendsSpaceSearchPageData = UserInfoPageData;
 
 export type FriendsSpaceActionType = "follow" | "followBack" | "followed" | "mutual";
 

@@ -10,7 +10,7 @@ import {
 import { API_BASE_URL, PROFILE_TEXT } from "@/constants";
 import type { AppDispatch } from "@/store";
 import { setUserInfo } from "@/store/modules/user";
-import type { updateProfileType, ApiResponse, AvatarTabKey, AvatarSelection } from "@/type";
+import type { ApiResponse, AvatarTabKey, AvatarSelection, LoginUserData, updateProfileType } from "@/type";
 import { useUserInfo } from "@/utils/modules/user";
 import { message } from "antd";
 import { useDispatch } from "react-redux";
@@ -23,29 +23,6 @@ function normalizeProfileValues(values?: Partial<updateProfileType>) {
         nickname: values?.nickname ?? "",
         email: values?.email ?? "",
     };
-}
-
-function normalizeAvatarList(value: unknown) {
-    if (!Array.isArray(value)) {
-        return [];
-    }
-
-    return value
-        .map((item) => {
-            if (typeof item === "string") {
-                return item;
-            }
-
-            if (item && typeof item === "object") {
-                const avatarUrl = (item as { avatarUrl?: string; url?: string }).avatarUrl
-                    || (item as { avatarUrl?: string; url?: string }).url;
-
-                return typeof avatarUrl === "string" ? avatarUrl : "";
-            }
-
-            return "";
-        })
-        .filter(Boolean);
 }
 
 function buildAvatarUrl(path: string) {
@@ -139,7 +116,7 @@ function useSettingsProfile() {
         setSaving(true);
 
         try {
-            const res = await updateProfileApi(nextValues) as ApiResponse<unknown>;
+            const res = await updateProfileApi(nextValues) as ApiResponse<LoginUserData>;
             if (res?.code === 200) {
                 setInitialValues(nextValues);
 
@@ -165,7 +142,7 @@ function useSettingsProfile() {
     };
 
     const syncUserInfo = async () => {
-        const res = await getUserInfoApi() as ApiResponse<unknown>;
+        const res = await getUserInfoApi() as ApiResponse<LoginUserData>;
 
         if (res?.code === 200 && res.data) {
             dispatch(setUserInfo(res.data));
@@ -177,14 +154,14 @@ function useSettingsProfile() {
 
         try {
             const [defaultRes, historyRes] = await Promise.all([
-                getDefaultAvatarsApi() as Promise<ApiResponse<unknown>>,
+                getDefaultAvatarsApi() as Promise<ApiResponse<string[]>>,
                 userId
-                    ? getAvatarHistoryByIdApi(String(userId)) as Promise<ApiResponse<unknown>>
-                    : Promise.resolve({ code: 200, data: [] }),
+                    ? getAvatarHistoryByIdApi(String(userId)) as Promise<ApiResponse<string[]>>
+                    : Promise.resolve({ code: 200, data: [] as string[] }),
             ]);
 
-            const nextDefaultAvatars = normalizeAvatarList(defaultRes?.data);
-            const nextHistoryAvatars = normalizeAvatarList(historyRes?.data);
+            const nextDefaultAvatars = defaultRes?.data ?? [];
+            const nextHistoryAvatars = historyRes?.data ?? [];
 
             setDefaultAvatarPaths(nextDefaultAvatars);
             setHistoryAvatarPaths(nextHistoryAvatars);
@@ -308,17 +285,17 @@ function useSettingsProfile() {
         setAvatarSubmitting(true);
 
         try {
-            let res: ApiResponse<unknown> | undefined;
+            let res: ApiResponse<LoginUserData> | undefined;
 
             if (selectedAvatar.source === "upload") {
                 const formData = new FormData();
                 formData.append("file", selectedAvatar.file);
                 formData.append("avatar", selectedAvatar.file);
-                res = await uploadAvatarApi(formData) as ApiResponse<unknown>;
+                res = await uploadAvatarApi(formData) as ApiResponse<LoginUserData>;
             } else if (selectedAvatar.source === "history") {
-                res = await setHistoryAvatarApi({ avatarUrl: selectedAvatar.path }) as ApiResponse<unknown>;
+                res = await setHistoryAvatarApi({ avatarUrl: selectedAvatar.path }) as ApiResponse<LoginUserData>;
             } else {
-                res = await setDefaultAvatarApi({ avatarUrl: selectedAvatar.path }) as ApiResponse<unknown>;
+                res = await setDefaultAvatarApi({ avatarUrl: selectedAvatar.path }) as ApiResponse<LoginUserData>;
             }
 
             if (res?.code === 200) {

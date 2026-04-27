@@ -7,7 +7,19 @@ import type {
 	HomeCardColumn,
 	HomeCardComponentType,
 } from "./modules/cardItemType";
-import type { userInfoType, updateProfileType, updatePasswordType, AvatarTabKey, AvatarSelection } from "./modules/userInfoType";
+import type {
+	AvatarSelection,
+	AvatarTabKey,
+	LoginUserData,
+	SendEmailCodeData,
+	TokenType,
+	updatePasswordType,
+	updateProfileType,
+	UserInfoData,
+	UserInfoPageData,
+	UserSearchRecordData,
+	userInfoType,
+} from "./modules/userInfoType";
 
 import type { ApiResponse } from "./modules/apiType";
 import type {
@@ -34,15 +46,26 @@ import type {
 	UpdateArticleRequest,
 } from "./modules/articleType";
 
-import type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage } from "./modules/guestBookType";
 import type {
+	BoardMessageData,
+	BoardMessagePageData,
+	GuestBookMessageItem,
+	GuestBookPageResult,
+	GuestBookReplyItem,
+	PublishGuestBookMessageRequest,
+} from "./modules/guestBookType";
+import type {
+	DeleteAllNotificationsData,
 	FriendRecord,
 	FriendRequestItemData,
 	FriendRequestSummaryData,
-	FriendsPageData,
-	FriendsSocialUserRecord,
 	FriendTabKey,
 	FriendTabPageState,
+	ReadAllNotificationsData,
+	RelationCountsData,
+	SocialRelationData,
+	SocialUserData,
+	SocialUserPageData,
 } from "./modules/friendsType";
 import type {
 	FriendsSpaceActionType,
@@ -83,22 +106,44 @@ export type {
 	ReportArticleRequest,
 	UpdateArticleRequest,
 };
-export type { AvatarTabKey, AvatarSelection };
-export type { userInfoType, updateProfileType, updatePasswordType };
+export type {
+	AvatarSelection,
+	AvatarTabKey,
+	LoginUserData,
+	SendEmailCodeData,
+	TokenType,
+	updatePasswordType,
+	updateProfileType,
+	UserInfoData,
+	UserInfoPageData,
+	UserSearchRecordData,
+	userInfoType,
+};
 
 export type { cardItemType, HomeCardKey, HomeCardLayoutConfig, MyCardProps, HomeCardColumn, HomeCardComponentType };
 
 export type { loginByPasswordType, loginByEmailType, emailType };
 
-export type { GuestBookMessage, GuestBookPageResult, GuestBookReply, publishGuestBookMessage };
 export type {
+	BoardMessageData,
+	BoardMessagePageData,
+	GuestBookMessageItem,
+	GuestBookPageResult,
+	GuestBookReplyItem,
+	PublishGuestBookMessageRequest,
+};
+export type {
+	DeleteAllNotificationsData,
 	FriendRecord,
 	FriendRequestItemData,
 	FriendRequestSummaryData,
-	FriendsPageData,
-	FriendsSocialUserRecord,
 	FriendTabKey,
 	FriendTabPageState,
+	ReadAllNotificationsData,
+	RelationCountsData,
+	SocialRelationData,
+	SocialUserData,
+	SocialUserPageData,
 };
 export type {
 	FriendsSpaceActionType,

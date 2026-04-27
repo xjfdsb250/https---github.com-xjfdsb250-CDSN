@@ -1,7 +1,7 @@
 import { loginApi, getUserInfoApi, sendEmailCodeApi, registerApi } from "@/apis/user";
 import { AUTH_TEXT, COMMON_TEXT } from "@/constants";
 import type { AppDispatch } from "@/store";
-import type { loginByPasswordType, loginByEmailType, ApiResponse, userInfoType } from "@/type";
+import type { ApiResponse, LoginUserData, loginByEmailType, loginByPasswordType, SendEmailCodeData, userInfoType } from "@/type";
 import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
 import { createSlice } from "@reduxjs/toolkit";
 import { message } from "antd";
@@ -35,7 +35,7 @@ const userReducer = userSlice.reducer;
 
 const fetchLogin = (loginForm: loginByPasswordType) => {
     return async (dispatch: AppDispatch) => {
-        const res = await loginApi(loginForm) as ApiResponse<{ token: string; tokenType: string }>;
+        const res = await loginApi(loginForm) as ApiResponse<LoginUserData>;
         if (res.code === 200) {
             dispatch(setToken({
                 token: res.data?.token,
@@ -50,7 +50,7 @@ const fetchLogin = (loginForm: loginByPasswordType) => {
 
 const fetchResgister = (registerForm: loginByEmailType) => {
     return async (dispatch: AppDispatch) => {
-        const res = await registerApi(registerForm) as ApiResponse<{ token: string; tokenType: string }>;
+        const res = await registerApi(registerForm) as ApiResponse<LoginUserData>;
         if (res.code === 200) {
             dispatch(setToken({
                 token: res.data?.token,
@@ -65,7 +65,7 @@ const fetchResgister = (registerForm: loginByEmailType) => {
 
 const fetchUserInfo = () => {
     return async (dispatch: AppDispatch) => {
-        const res = await getUserInfoApi() as ApiResponse<unknown>;
+        const res = await getUserInfoApi() as ApiResponse<LoginUserData>;
         if (res.code === 200) {
             dispatch(setUserInfo(res.data));
         } else {
@@ -77,7 +77,7 @@ const fetchUserInfo = () => {
 const sendSms = (loginForm: loginByEmailType) => {
     const email = { email: loginForm.email };
     return async () => {
-        const res = await sendEmailCodeApi(email) as ApiResponse<unknown>;
+        const res = await sendEmailCodeApi(email) as ApiResponse<SendEmailCodeData>;
         if (res.code === 200) {
             return true;
         }
