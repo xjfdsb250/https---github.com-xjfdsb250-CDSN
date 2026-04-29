@@ -1,6 +1,7 @@
 export const LAYOUT_TEXT = {
     navHome: "首页",
     navFriends: "我的好友",
+    navArticles: "我要发帖",
     menuUserSpace: "个人空间",
     menuLogout: "退出",
     logoutSuccess: "登出成功",

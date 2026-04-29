@@ -1,5 +1,5 @@
 import { AUTH_TEXT } from "./auth";
-import { ARTICLE_TEXT } from "./article";
+import { ARTICLE_EDITOR_TEXT, ARTICLE_TEXT } from "./article";
 import { CARD_TEXT, COMMON_TEXT, LOADING_TEXT, API_BASE_URL } from "./common";
 import {
     FRIEND_REQUEST_BADGE_CHANGE_EVENT,
@@ -25,6 +25,7 @@ import { USER_SPACE_TEXT } from "./userSpace";
 export {
     API_BASE_URL,
     AUTH_TEXT,
+    ARTICLE_EDITOR_TEXT,
     ARTICLE_TEXT,
     CARD_TEXT,
     COMMON_TEXT,

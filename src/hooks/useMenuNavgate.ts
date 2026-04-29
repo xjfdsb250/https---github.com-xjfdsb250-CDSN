@@ -56,6 +56,10 @@ const useMenuNavigate = () => {
                 },
                 LAYOUT_TEXT.navFriends,
             ),
+        },
+        {
+            key: "/articles",
+            label: LAYOUT_TEXT.navArticles,
         }
     ];
 

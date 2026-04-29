@@ -13,6 +13,7 @@ const SettingsProfile = lazy(() => import("@/pages/Settings/profile"));
 const SettingsSecurity = lazy(() => import("@/pages/Settings/security"));
 const GuestBook = lazy(() => import("@/pages/User/guestBook"));
 const SettingsNotifications = lazy(() => import("@/pages/Settings/notifications"));
+const Articles = lazy(() => import("@/pages/Articles"));
 
 const router = createBrowserRouter([
     {
@@ -27,7 +28,10 @@ const router = createBrowserRouter([
                 path: "/friends",
                 element: <Suspense fallback={<Loading />}><AuthRoute><Friends /></AuthRoute></Suspense>
             },
-
+            {
+                path: "/articles",
+                element: <Suspense fallback={<Loading />}><AuthRoute><Articles /></AuthRoute></Suspense>
+            },
             {
                 path: "/user",
                 element: <Navigate to="/user/settings/profile" replace />,

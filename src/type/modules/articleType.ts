@@ -171,3 +171,28 @@ export type GetArticleCommentsByPageParams = {
 export type ReportArticleCommentRequest = {
     reason: string;
 };
+
+export type ArticleEditorFormValues = {
+    type: ArticleType;
+    title: string;
+    summary: string;
+    coverUrl: string;
+    visibility: ArticleVisibility;
+    categoryId?: number;
+    allowComment: boolean;
+    tags: string[];
+    contentMarkdown: string;
+};
+
+export type ArticleEditorSubmissionAction = "draft" | "publish";
+
+export type ArticleEditorSubmissionResult = {
+    articleId: number;
+    title: string | null;
+    status: ArticleEditableStatus;
+};
+
+export type ArticleEditorPreviewItem = {
+    label: string;
+    value: string;
+};
