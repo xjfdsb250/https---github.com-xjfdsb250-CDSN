@@ -6,6 +6,9 @@ export const NOTIFICATION_STREAM_EVENTS = {
     BOARD_MESSAGE_CREATED: "notification.board-message.created",
     BOARD_REPLY_CREATED: "notification.board-reply.created",
     BOARD_UNREAD_COUNT: "notification.board.unread-count",
+    ARTICLE_COMMENT_CREATED: "notification.article-comment.created",
+    ARTICLE_COMMENT_REPLY_CREATED: "notification.article-comment-reply.created",
+    ARTICLE_LIKE_CREATED: "notification.article-like.created",
 } as const;
 
 export const NOTIFICATION_BADGE_CHANGE_EVENT = "notification-badge-change";
@@ -40,5 +43,8 @@ export const NOTIFICATION_TEXT = {
         FRIEND_CONFIRMED: "好友",
         BOARD_MESSAGE: "留言",
         BOARD_REPLY: "回复",
+        ARTICLE_COMMENT: "文章评论",
+        ARTICLE_COMMENT_REPLY: "评论回复",
+        ARTICLE_LIKE: "文章点赞",
     },
 } as const;

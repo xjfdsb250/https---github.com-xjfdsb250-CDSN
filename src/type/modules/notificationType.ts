@@ -3,7 +3,10 @@ export type NotificationType =
     | "FOLLOW_BACK"
     | "FRIEND_CONFIRMED"
     | "BOARD_MESSAGE"
-    | "BOARD_REPLY";
+    | "BOARD_REPLY"
+    | "ARTICLE_COMMENT"
+    | "ARTICLE_COMMENT_REPLY"
+    | "ARTICLE_LIKE";
 
 export type NotificationRecordData = {
     notificationId: number;
@@ -15,6 +18,8 @@ export type NotificationRecordData = {
     actorNickname: string | null;
     actorAvatar: string;
     targetUserId: number | null;
+    targetArticleId?: number | null;
+    articleId?: number | null;
     createdAt: string;
     readAt: string | null;
 };
@@ -37,6 +42,7 @@ export type NotificationRecord = {
     actorName: string;
     actorAvatar: string;
     targetUserId: number | null;
+    targetArticleId?: number;
     createdAt: string;
     readAt: string;
 };

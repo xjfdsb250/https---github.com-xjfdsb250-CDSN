@@ -67,6 +67,10 @@ const normalizeAvatar = (value: unknown) => {
     return `${API_BASE_URL}${rawAvatar}`;
 };
 
+const resolveTargetArticleId = (record: NotificationRecordData) => {
+    return getNumberValue(record.targetArticleId);
+};
+
 const formatDisplayDateTime = (value: unknown) => {
     if (value instanceof Date) {
         return formatDateTime(value);
@@ -121,6 +125,7 @@ const normalizeNotificationRecord = (record: NotificationRecordData): Notificati
         actorName,
         actorAvatar: normalizeAvatar(record.actorAvatar),
         targetUserId: record.targetUserId,
+        targetArticleId: resolveTargetArticleId(record),
         createdAt: formatDisplayDateTime(record.createdAt),
         readAt: formatDisplayDateTime(record.readAt),
     };
@@ -159,6 +164,10 @@ const isFollowNotification = (type: NotificationType) => {
 
 const isBoardNotification = (type: NotificationType) => {
     return type.startsWith("BOARD");
+};
+
+const isArticleNotification = (type: NotificationType) => {
+    return type.startsWith("ARTICLE");
 };
 
 function useNotifications() {
@@ -303,6 +312,16 @@ function useNotifications() {
                 }
 
                 navigate(`/user/guestbook/${notification.targetUserId}`);
+                return;
+            }
+
+            if (isArticleNotification(notificationType)) {
+                if (!notification.targetArticleId) {
+                    message.error(NOTIFICATION_TEXT.processUnavailable);
+                    return;
+                }
+
+                navigate(`/articles/${notification.targetArticleId}`);
             }
         } catch (error) {
             message.error(error instanceof Error ? error.message : NOTIFICATION_TEXT.processFailed);
