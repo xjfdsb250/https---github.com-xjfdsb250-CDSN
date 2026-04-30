@@ -26,6 +26,18 @@ export type ArticleMediaData = {
     sortOrder: number;
 };
 
+export type ArticleImageUploadType = "COVER" | "CONTENT_IMAGE";
+
+export type ArticleImageUploadData = {
+    imageType: ArticleImageUploadType;
+    imageUrl: string;
+    originalFilename: string | null;
+    contentType: string | null;
+    fileSize: number;
+    width: number | null;
+    height: number | null;
+};
+
 export type ArticleCategoryData = {
     categoryId: number;
     name: string;
@@ -176,12 +188,11 @@ export type ArticleEditorFormValues = {
     type: ArticleType;
     title: string;
     summary: string;
-    coverUrl: string;
     visibility: ArticleVisibility;
     categoryId?: number;
     allowComment: boolean;
     tags: string[];
-    contentMarkdown: string;
+    contentHtml: string;
 };
 
 export type ArticleEditorSubmissionAction = "draft" | "publish";

@@ -32,6 +32,8 @@ import type {
 	ArticleEditorSubmissionAction,
 	ArticleEditorSubmissionResult,
 	ArticleEditableStatus,
+	ArticleImageUploadData,
+	ArticleImageUploadType,
 	ArticleMediaData,
 	ArticleMediaType,
 	ArticlePageData,
@@ -85,6 +87,7 @@ import type {
 	NotificationRecordData,
 	NotificationType,
 } from "./modules/notificationType";
+import type { RichTextEditorProps, RichTextPendingImage } from "./modules/richTextEditorType";
 
 export type { ApiResponse };
 export type {
@@ -97,6 +100,8 @@ export type {
 	ArticleEditorSubmissionAction,
 	ArticleEditorSubmissionResult,
 	ArticleEditableStatus,
+	ArticleImageUploadData,
+	ArticleImageUploadType,
 	ArticleMediaData,
 	ArticleMediaType,
 	ArticlePageData,
@@ -168,3 +173,5 @@ export type {
 	NotificationRecordData,
 	NotificationType,
 };
+
+export type { RichTextEditorProps, RichTextPendingImage };

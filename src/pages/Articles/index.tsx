@@ -1,7 +1,8 @@
 import useArticleEditor from "@/hooks/useArticleEditor";
 import { ARTICLE_TEXT } from "@/constants";
+import RichTextEditor from "@/components/RichTextEditor";
 import type { ArticleEditorFormValues } from "@/type";
-import { Alert, Button, Form, Input, Radio, Select, Spin, Switch, Tag } from "antd";
+import { Alert, Button, Form, Input, Radio, Select, Spin, Switch, Tag, Upload } from "antd";
 import "./index.scss";
 
 const { TextArea } = Input;
@@ -14,18 +15,23 @@ export default function Articles() {
         isArticleMode,
         isMetadataLoading,
         isSubmitting,
+        coverPreviewUrl,
+        coverUploadFileList,
         submissionAction,
         categoryOptions,
         tagOptions,
         previewItems,
         normalizedTags,
-        contentText,
         latestSubmissionResult,
         handleTagChange,
+        handleCoverBeforeUpload,
+        handleRemoveCover,
+        handleContentImageSelect,
         handleResetForm,
         handleFinish,
         submitWithAction,
         validateTitle,
+        validateContent,
     } = useArticleEditor();
 
     return (
@@ -87,13 +93,17 @@ export default function Articles() {
                                                 <TextArea placeholder={text.summaryPlaceholder} autoSize={{ minRows: 3, maxRows: 5 }} />
                                             </Form.Item>
 
-                                            <Form.Item<ArticleEditorFormValues>
-                                                className="articles-page__grid-span-3"
-                                                label={text.coverLabel}
-                                                name="coverUrl"
-                                                rules={[{ type: "url", warningOnly: true, message: text.coverInvalid }]}
-                                            >
-                                                <Input placeholder={text.coverPlaceholder} />
+                                            <Form.Item className="articles-page__grid-span-3" label={text.coverLabel}>
+                                                <Upload
+                                                    accept="image/png,image/jpeg,image/gif,image/webp"
+                                                    listType="picture-card"
+                                                    maxCount={1}
+                                                    fileList={coverUploadFileList}
+                                                    beforeUpload={handleCoverBeforeUpload}
+                                                    onRemove={handleRemoveCover}
+                                                >
+                                                    {coverUploadFileList.length ? null : text.coverUploadButton}
+                                                </Upload>
                                             </Form.Item>
 
                                             <Form.Item<ArticleEditorFormValues> label={text.visibilityLabel} name="visibility">
@@ -145,10 +155,14 @@ export default function Articles() {
 
                                         <Form.Item<ArticleEditorFormValues>
                                             label={text.contentLabel}
-                                            name="contentMarkdown"
-                                            rules={[{ required: true, whitespace: true, message: text.contentRequired }]}
+                                            name="contentHtml"
+                                            rules={[{ validator: validateContent }]}
                                         >
-                                            <TextArea placeholder={text.contentPlaceholder} autoSize={{ minRows: 16, maxRows: 24 }} />
+                                            <RichTextEditor
+                                                placeholder={text.contentPlaceholder}
+                                                minHeight={320}
+                                                onImageSelect={handleContentImageSelect}
+                                            />
                                         </Form.Item>
 
                                         <div className="articles-page__actions">
@@ -187,8 +201,14 @@ export default function Articles() {
                                 </div>
 
                                 <div className="articles-page__preview-section">
-                                    <h3>{text.contentPreviewLabel}</h3>
-                                    <p>{contentText || text.contentEmptyPreview}</p>
+                                    <h3>{text.coverPreviewTitle}</h3>
+                                    {coverPreviewUrl ? (
+                                        <div className="articles-page__cover-preview">
+                                            <img src={coverPreviewUrl} alt={text.coverPreviewTitle} />
+                                        </div>
+                                    ) : (
+                                        <span className="articles-page__muted">{text.coverEmptyPreview}</span>
+                                    )}
                                 </div>
 
                                 <div className="articles-page__preview-section">

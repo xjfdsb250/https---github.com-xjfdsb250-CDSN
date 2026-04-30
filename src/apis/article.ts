@@ -18,6 +18,28 @@ export const createArticleApi = (articleData: CreateArticleRequest) => {
     });
 };
 
+export const uploadArticleCoverApi = (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return request({
+        method: "post",
+        url: "/articles/upload-cover",
+        data: formData,
+    });
+};
+
+export const uploadArticleContentImageApi = (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return request({
+        method: "post",
+        url: "/articles/upload-content-image",
+        data: formData,
+    });
+};
+
 export const updateArticleApi = (articleId: number, articleData: UpdateArticleRequest) => {
     return request({
         method: "put",

@@ -18,6 +18,8 @@ import {
     setArticleUnfavoritedApi,
     setArticleUnlikedApi,
     updateArticleApi,
+    uploadArticleContentImageApi,
+    uploadArticleCoverApi,
 } from "./article";
 
 import {
@@ -84,6 +86,8 @@ export {
     setArticleUnfavoritedApi,
     setArticleUnlikedApi,
     updateArticleApi,
+    uploadArticleContentImageApi,
+    uploadArticleCoverApi,
 };
 
 export {

@@ -1,0 +1,84 @@
+.rich-text-editor {
+    --rich-text-editor-border: #e7ebf2;
+    --rich-text-editor-bg: #ffffff;
+    --rich-text-editor-toolbar-bg: #f8fafc;
+    --rich-text-editor-text: #233043;
+    --rich-text-editor-muted: #98a3b5;
+    --rich-text-editor-hover: rgba(74, 144, 255, 0.1);
+    --rich-text-editor-active: #4a90ff;
+
+    border: 1px solid var(--rich-text-editor-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--rich-text-editor-bg);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+
+    .ql-toolbar.ql-snow {
+        border: 0;
+        border-bottom: 1px solid var(--rich-text-editor-border);
+        background: var(--rich-text-editor-toolbar-bg);
+    }
+
+    .ql-container.ql-snow {
+        border: 0;
+        color: var(--rich-text-editor-text);
+        font-size: 14px;
+    }
+
+    .ql-editor {
+        min-height: var(--rich-text-editor-min-height);
+        line-height: 1.72;
+    }
+
+    .ql-editor.ql-blank::before {
+        color: var(--rich-text-editor-muted);
+        font-style: normal;
+    }
+
+    .ql-picker,
+    .ql-stroke {
+        color: var(--rich-text-editor-text);
+        stroke: currentColor;
+    }
+
+    .ql-fill {
+        fill: currentColor;
+    }
+
+    .ql-toolbar button,
+    .ql-toolbar .ql-picker-label {
+        border-radius: 6px;
+    }
+
+    .ql-toolbar button:hover,
+    .ql-toolbar button:focus,
+    .ql-toolbar .ql-picker-label:hover {
+        background: var(--rich-text-editor-hover);
+        color: var(--rich-text-editor-active);
+    }
+
+    .ql-toolbar button.ql-active,
+    .ql-toolbar .ql-picker-label.ql-active,
+    .ql-toolbar .ql-picker-item.ql-selected {
+        color: var(--rich-text-editor-active);
+    }
+}
+
+.rich-text-editor__loading {
+    min-height: calc(var(--rich-text-editor-min-height) + 42px);
+    background: var(--rich-text-editor-bg);
+}
+
+.rich-text-editor--disabled {
+    opacity: 0.72;
+}
+
+:root[data-theme="dark"] .rich-text-editor {
+    --rich-text-editor-border: #314056;
+    --rich-text-editor-bg: #0f1724;
+    --rich-text-editor-toolbar-bg: #161f2f;
+    --rich-text-editor-text: #edf2f7;
+    --rich-text-editor-muted: #94a3b8;
+    --rich-text-editor-hover: rgba(105, 165, 255, 0.14);
+    --rich-text-editor-active: #8cbeff;
+}
