@@ -1,4 +1,4 @@
-import { updatePasswordApi } from "@/apis";
+import { updatePasswordApi } from "@/apis/settings";
 import { SECURITY_TEXT } from "@/constants";
 import type { updatePasswordType } from "@/type";
 import { useUserInfo } from "@/utils/modules/user";

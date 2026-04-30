@@ -1,4 +1,4 @@
-import { logoutApi } from "@/apis";
+import { logoutApi } from "@/apis/user";
 import {
     COMMON_TEXT,
     HOME_TEXT,

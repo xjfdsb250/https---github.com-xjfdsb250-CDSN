@@ -1,4 +1,4 @@
-import { getGuestMessagesNumApi } from "@/apis";
+import { getGuestMessagesNumApi } from "@/apis/guestBook";
 import { getInfoByIdApi } from "@/apis/user";
 import { COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
 import type { ApiResponse, UserInfoData } from "@/type";

@@ -1,5 +1,5 @@
 import { API_BASE_URL, COMMON_TEXT } from "@/constants";
-import { _clearToken, _getToken, _getTokenType } from "@/utils";
+import { _clearToken, _getToken, _getTokenType } from "./token";
 import axios from "axios";
 
 const request = axios.create({

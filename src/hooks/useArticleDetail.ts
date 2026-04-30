@@ -9,7 +9,7 @@ import {
     setArticleLikedApi,
     setArticleUnfavoritedApi,
     setArticleUnlikedApi,
-} from "@/apis";
+} from "@/apis/article";
 import { ARTICLE_DETAIL_TEXT, ARTICLE_TEXT, COMMON_TEXT } from "@/constants";
 import type {
     ApiResponse,

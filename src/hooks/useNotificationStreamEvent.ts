@@ -1,4 +1,4 @@
-import { closeNotificationsStreamingApi, getNotificationsStreamingApi } from "@/apis";
+import { closeNotificationsStreamingApi, getNotificationsStreamingApi } from "@/apis/notifications";
 import { NOTIFICATION_STREAM_EVENTS } from "@/constants";
 import { _getToken, useUserInfo } from "@/utils";
 import { useEffect } from "react";

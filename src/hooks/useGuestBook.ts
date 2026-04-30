@@ -4,11 +4,11 @@ import {
     getMessagesReplyByPageApi,
     pinGuestMessageApi,
     publishGuestBookMessageApi,
-    readAllBoardsByIdApi,
     setMessageLikedApi,
     setMessageUnlikedApi,
     unpinGuestMessageApi,
-} from "@/apis";
+} from "@/apis/guestBook";
+import { readAllBoardsByIdApi } from "@/apis/notifications";
 import { getInfoByIdApi } from "@/apis/user";
 import { API_BASE_URL, BOARD_NOTIFICATION_BADGE_CHANGE_EVENT, COMMON_TEXT, GUEST_BOOK_TEXT, NOTIFICATION_STREAM_EVENTS } from "@/constants";
 import type {

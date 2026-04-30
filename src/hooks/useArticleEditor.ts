@@ -6,7 +6,7 @@ import {
     updateArticleApi,
     uploadArticleContentImageApi,
     uploadArticleCoverApi,
-} from "@/apis";
+} from "@/apis/article";
 import {
     ARTICLE_EDITOR_TEXT,
     ARTICLE_TEXT,

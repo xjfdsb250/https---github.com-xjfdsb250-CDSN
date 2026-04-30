@@ -1,4 +1,5 @@
-import { followUserApi, searchUsersByPageApi, unfollowUserApi } from "@/apis";
+import { searchUsersByPageApi } from "@/apis/user";
+import { followUserApi, unfollowUserApi } from "@/apis/social";
 import { FRIENDS_SPACE_PAGE_SIZE, FRIENDS_SPACE_TEXT } from "@/constants/friendsSpace";
 import type {
     ApiResponse,

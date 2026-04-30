@@ -1,9 +1,11 @@
 import {
     followUserApi,
     getFriendsApi,
+} from "@/apis/social";
+import {
     getFriendsRequestsApi,
     setReadNotificationApi,
-} from "@/apis";
+} from "@/apis/notifications";
 import {
     API_BASE_URL,
     COMMON_TEXT,

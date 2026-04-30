@@ -1,4 +1,4 @@
-import { request } from "@/utils";
+import { request } from "@/utils/modules/request";
 import type { PublishGuestBookMessageRequest } from "@/type";
 
 export const publishGuestBookMessageApi = (messageData: PublishGuestBookMessageRequest) => {

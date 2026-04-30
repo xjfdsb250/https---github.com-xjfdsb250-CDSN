@@ -1,4 +1,4 @@
-import { request } from "@/utils";
+import { request } from "@/utils/modules/request";
 import type { loginByEmailType, emailType, loginByPasswordType } from "@/type";
 
 export function loginApi(loginInfo: loginByPasswordType) {

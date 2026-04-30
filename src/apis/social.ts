@@ -1,4 +1,4 @@
-import { request } from "@/utils";
+import { request } from "@/utils/modules/request";
 
 export function followUserApi(userId: number) {
     return request({

@@ -1,4 +1,4 @@
-import { request } from "@/utils";
+import { request } from "@/utils/modules/request";
 import { API_BASE_URL } from "@/constants";
 import type { NotificationType } from "@/type";
 

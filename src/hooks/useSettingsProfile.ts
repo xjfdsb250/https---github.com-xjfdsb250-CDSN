@@ -1,12 +1,12 @@
 import {
     getAvatarHistoryByIdApi,
     getDefaultAvatarsApi,
-    getUserInfoApi,
     setDefaultAvatarApi,
     setHistoryAvatarApi,
     updateProfileApi,
     uploadAvatarApi,
-} from "@/apis";
+} from "@/apis/settings";
+import { getUserInfoApi } from "@/apis/user";
 import { API_BASE_URL, PROFILE_TEXT } from "@/constants";
 import type { AppDispatch } from "@/store";
 import { setUserInfo } from "@/store/modules/user";

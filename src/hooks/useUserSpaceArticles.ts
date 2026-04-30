@@ -1,4 +1,4 @@
-import { getArticlesByPageApi, getMyArticlesByPageApi } from "@/apis";
+import { getArticlesByPageApi, getMyArticlesByPageApi } from "@/apis/article";
 import { ARTICLE_TEXT, COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
 import type {
     ApiResponse,

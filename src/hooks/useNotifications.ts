@@ -4,7 +4,7 @@ import {
     getNotificationsByPageApi,
     setReadAllNotificationsApi,
     setReadNotificationApi,
-} from "@/apis";
+} from "@/apis/notifications";
 import {
     API_BASE_URL,
     NOTIFICATION_BADGE_CHANGE_EVENT,
