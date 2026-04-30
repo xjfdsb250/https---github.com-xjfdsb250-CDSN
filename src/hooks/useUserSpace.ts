@@ -1,7 +1,8 @@
 import { getGuestMessagesNumApi } from "@/apis";
 import { getInfoByIdApi } from "@/apis/user";
-import { API_BASE_URL, COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
+import { COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
 import type { ApiResponse, UserInfoData } from "@/type";
+import { buildResourceUrl } from "@/utils";
 import { useUserInfo } from "@/utils/modules/user";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -102,7 +103,7 @@ const useUserSpace = () => {
 
     const displayName = resolvedUserInfo?.nickname || resolvedUserInfo?.username || COMMON_TEXT.guestDisplayName;
     const displayAccount = resolvedUserInfo?.username || COMMON_TEXT.guestAccount;
-    const avatarSrc = resolvedUserInfo?.avatar ? `${API_BASE_URL}${resolvedUserInfo.avatar}` : "";
+    const avatarSrc = buildResourceUrl(resolvedUserInfo?.avatar);
     const userLevel = resolvedUserInfo?.level ?? 0;
     const originalCount = resolvedUserInfo?.originalCount ?? 0;
 
@@ -136,6 +137,7 @@ const useUserSpace = () => {
     return {
         id: normalizedRouteId,
         userId: normalizedUserId,
+        profileUserId: resolvedProfileUserId,
         isSelfSpace,
         showSettingButton: isSelfSpace,
         loading,

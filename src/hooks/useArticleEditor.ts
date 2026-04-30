@@ -1,12 +1,13 @@
 import {
     createArticleApi,
+    getArticleDetailApi,
     getArticleCategoriesApi,
     getArticleTagsApi,
+    updateArticleApi,
     uploadArticleContentImageApi,
     uploadArticleCoverApi,
 } from "@/apis";
 import {
-    API_BASE_URL,
     ARTICLE_EDITOR_TEXT,
     ARTICLE_TEXT,
     COMMON_TEXT,
@@ -27,6 +28,8 @@ import type {
 import { Form, message, Upload } from "antd";
 import type { UploadFile, UploadProps } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { buildResourceUrl } from "@/utils";
+import { useParams } from "react-router-dom";
 
 const INITIAL_FORM_VALUES: ArticleEditorFormValues = {
     type: "ARTICLE",
@@ -39,44 +42,64 @@ const INITIAL_FORM_VALUES: ArticleEditorFormValues = {
     contentHtml: "",
 };
 
-const normalizeOptionalText = (value: string) => {
-    const normalizedValue = value.trim();
+const getNumberValue = (value: unknown): number | undefined => {
+    if (typeof value === "number" && Number.isFinite(value)) {
+        return value;
+    }
+
+    if (typeof value === "string" && value.trim()) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : undefined;
+    }
+
+    return undefined;
+};
+
+const normalizeOptionalText = (value?: string | null) => {
+    const normalizedValue = value?.trim() ?? "";
     return normalizedValue ? normalizedValue : null;
 };
 
-const normalizeTags = (tags: string[]) => {
-    return Array.from(new Set(tags.map((tag) => tag.trim()).filter(Boolean))).slice(0, ARTICLE_TEXT.tagMaxCount);
+const normalizeTags = (tags?: string[] | null) => {
+    return Array.from(new Set((tags ?? []).map((tag) => tag.trim()).filter(Boolean))).slice(0, ARTICLE_TEXT.tagMaxCount);
 };
 
-const normalizeContentHtml = (html: string) => {
-    const normalizedHtml = html.trim();
+const normalizeContentHtml = (html?: string | null) => {
+    const normalizedHtml = html?.trim() ?? "";
 
     return hasEditorContent(normalizedHtml) ? normalizedHtml : "";
 };
 
+const normalizeEditorContentHtml = (html: string | null) => {
+    if (!html || typeof document === "undefined") {
+        return html || "";
+    }
+
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    Array.from(container.querySelectorAll("img")).forEach((image) => {
+        const normalizedSrc = buildResourceUrl(image.getAttribute("src"));
+        if (normalizedSrc) {
+            image.setAttribute("src", normalizedSrc);
+        }
+    });
+
+    return container.innerHTML;
+};
+
+const normalizeArticleFormValues = (article: ArticleData): ArticleEditorFormValues => ({
+    type: article.type,
+    title: article.title ?? "",
+    summary: article.summary ?? "",
+    visibility: article.visibility,
+    categoryId: article.categoryId ?? undefined,
+    allowComment: article.allowComment,
+    tags: (article.tags ?? []).map((tag) => tag.name).filter(Boolean),
+    contentHtml: normalizeEditorContentHtml(article.contentHtml),
+});
+
 const isObjectUrl = (url: string | null): url is string => {
     return Boolean(url?.startsWith("blob:"));
-};
-
-const isAbsoluteResourceUrl = (url: string) => {
-    return /^(https?:|data:|blob:)/i.test(url);
-};
-
-const buildResourceUrl = (url: string | null) => {
-    const normalizedUrl = url?.trim();
-
-    if (!normalizedUrl) {
-        return null;
-    }
-
-    if (isAbsoluteResourceUrl(normalizedUrl) || normalizedUrl.startsWith(API_BASE_URL)) {
-        return normalizedUrl;
-    }
-
-    const normalizedBaseUrl = API_BASE_URL.replace(/\/$/, "");
-    const normalizedPath = normalizedUrl.startsWith("/") ? normalizedUrl : `/${normalizedUrl}`;
-
-    return `${normalizedBaseUrl}${normalizedPath}`;
 };
 
 const buildContentText = (html: string) => {
@@ -152,7 +175,7 @@ const getUploadedImageUrl = (response: ApiResponse<ArticleImageUploadData>) => {
         throw new Error(response?.message || ARTICLE_EDITOR_TEXT.imageUploadFailed);
     }
 
-    return buildResourceUrl(response.data.imageUrl) ?? response.data.imageUrl;
+    return buildResourceUrl(response.data.imageUrl) || response.data.imageUrl;
 };
 
 const buildSubmitPayload = (
@@ -182,18 +205,30 @@ const buildSubmitPayload = (
     };
 };
 
-const getSubmissionSuccessText = (action: ArticleEditorSubmissionAction) => {
+const getSubmissionSuccessText = (action: ArticleEditorSubmissionAction, isUpdateMode: boolean) => {
+    if (isUpdateMode) {
+        return ARTICLE_EDITOR_TEXT.updateSuccess;
+    }
+
     return action === "publish" ? ARTICLE_EDITOR_TEXT.publishSuccess : ARTICLE_EDITOR_TEXT.draftSuccess;
 };
 
-const getSubmissionLoadingText = (action: ArticleEditorSubmissionAction) => {
+const getSubmissionLoadingText = (action: ArticleEditorSubmissionAction, isUpdateMode: boolean) => {
+    if (isUpdateMode) {
+        return ARTICLE_EDITOR_TEXT.updateSubmitting;
+    }
+
     return action === "publish" ? ARTICLE_EDITOR_TEXT.publishingSubmitting : ARTICLE_EDITOR_TEXT.draftSubmitting;
 };
 
 function useArticleEditor() {
+    const { articleId } = useParams();
+    const normalizedArticleId = getNumberValue(articleId);
+    const isUpdateMode = Boolean(normalizedArticleId);
     const [form] = Form.useForm<ArticleEditorFormValues>();
     const formValues = Form.useWatch([], form) as ArticleEditorFormValues | undefined;
     const [isMetadataLoading, setIsMetadataLoading] = useState(false);
+    const [isArticleLoading, setIsArticleLoading] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submissionAction, setSubmissionAction] = useState<ArticleEditorSubmissionAction>("draft");
     const submissionActionRef = useRef<ArticleEditorSubmissionAction>("draft");
@@ -205,9 +240,39 @@ function useArticleEditor() {
     const coverPreviewUrlRef = useRef<string | null>(null);
     const pendingContentImagesRef = useRef<Map<string, File>>(new Map());
 
+    const text = useMemo(() => {
+        if (!isUpdateMode) {
+            return ARTICLE_EDITOR_TEXT;
+        }
+
+        return {
+            ...ARTICLE_EDITOR_TEXT,
+            title: ARTICLE_EDITOR_TEXT.updateTitle,
+            description: ARTICLE_EDITOR_TEXT.updateDescription,
+            formTitle: ARTICLE_EDITOR_TEXT.updateFormTitle,
+        };
+    }, [isUpdateMode]);
+
     useEffect(() => {
-        form.setFieldsValue(INITIAL_FORM_VALUES);
-    }, [form]);
+        if (!isUpdateMode) {
+            form.setFieldsValue(INITIAL_FORM_VALUES);
+            setLatestSubmissionResult(null);
+            setCoverFile(null);
+            setCoverPreviewUrl((previousUrl) => {
+                if (isObjectUrl(previousUrl)) {
+                    URL.revokeObjectURL(previousUrl);
+                }
+
+                return null;
+            });
+            pendingContentImagesRef.current.forEach((_, previewUrl) => {
+                if (isObjectUrl(previewUrl)) {
+                    URL.revokeObjectURL(previewUrl);
+                }
+            });
+            pendingContentImagesRef.current.clear();
+        }
+    }, [form, isUpdateMode]);
 
     useEffect(() => {
         let cancelled = false;
@@ -256,6 +321,55 @@ function useArticleEditor() {
     }, []);
 
     useEffect(() => {
+        if (!isUpdateMode || !normalizedArticleId) {
+            return;
+        }
+
+        let cancelled = false;
+
+        const loadArticle = async () => {
+            setIsArticleLoading(true);
+
+            try {
+                const response = await getArticleDetailApi(normalizedArticleId) as ApiResponse<ArticleData>;
+
+                if (cancelled) {
+                    return;
+                }
+
+                if (response?.code !== 200 || !response.data) {
+                    throw new Error(response?.message || ARTICLE_EDITOR_TEXT.updateLoadFailed);
+                }
+
+                const article = response.data;
+                form.setFieldsValue(normalizeArticleFormValues(article));
+                setCoverFile(null);
+                setCoverPreviewUrl((previousUrl) => {
+                    if (isObjectUrl(previousUrl)) {
+                        URL.revokeObjectURL(previousUrl);
+                    }
+
+                    return buildResourceUrl(article.coverUrl) || null;
+                });
+            } catch (error) {
+                if (!cancelled) {
+                    message.error(error instanceof Error ? error.message : ARTICLE_EDITOR_TEXT.updateLoadFailed);
+                }
+            } finally {
+                if (!cancelled) {
+                    setIsArticleLoading(false);
+                }
+            }
+        };
+
+        void loadArticle();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [form, isUpdateMode, normalizedArticleId]);
+
+    useEffect(() => {
         coverPreviewUrlRef.current = coverPreviewUrl;
     }, [coverPreviewUrl]);
 
@@ -275,7 +389,12 @@ function useArticleEditor() {
         };
     }, []);
 
-    const currentValues = formValues ?? INITIAL_FORM_VALUES;
+    const currentValues: ArticleEditorFormValues = {
+        ...INITIAL_FORM_VALUES,
+        ...(formValues ?? {}),
+        tags: formValues?.tags ?? INITIAL_FORM_VALUES.tags,
+        contentHtml: formValues?.contentHtml ?? INITIAL_FORM_VALUES.contentHtml,
+    };
     const normalizedTags = useMemo(() => normalizeTags(currentValues.tags), [currentValues.tags]);
     const contentText = useMemo(() => buildContentText(currentValues.contentHtml), [currentValues.contentHtml]);
     const wordCount = useMemo(() => {
@@ -496,7 +615,9 @@ function useArticleEditor() {
 
             form.setFieldValue("contentHtml", uploadedContentHtml);
 
-            const response = await createArticleApi(payload) as ApiResponse<ArticleData>;
+            const response = isUpdateMode && normalizedArticleId
+                ? await updateArticleApi(normalizedArticleId, payload) as ApiResponse<ArticleData>
+                : await createArticleApi(payload) as ApiResponse<ArticleData>;
 
             if (response?.code !== 200 || !response.data) {
                 throw new Error(response?.message || ARTICLE_EDITOR_TEXT.submitFailed);
@@ -511,13 +632,13 @@ function useArticleEditor() {
             };
 
             setLatestSubmissionResult(latestResult);
-            message.success(getSubmissionSuccessText(nextAction));
+            message.success(getSubmissionSuccessText(nextAction, isUpdateMode));
         } catch (error) {
             message.error(error instanceof Error ? error.message : COMMON_TEXT.requestFailed);
         } finally {
             setIsSubmitting(false);
         }
-    }, [form, uploadContentImages, uploadCoverImage]);
+    }, [form, isUpdateMode, normalizedArticleId, uploadContentImages, uploadCoverImage]);
 
     const submitWithAction = useCallback((action: ArticleEditorSubmissionAction) => {
         submissionActionRef.current = action;
@@ -527,10 +648,10 @@ function useArticleEditor() {
 
     return {
         form,
-        text: ARTICLE_EDITOR_TEXT,
+        text,
         currentValues,
         isArticleMode,
-        isMetadataLoading,
+        isMetadataLoading: isMetadataLoading || isArticleLoading,
         isSubmitting,
         coverPreviewUrl,
         coverUploadFileList,
@@ -542,7 +663,8 @@ function useArticleEditor() {
         wordCount,
         latestSubmissionResult,
         submissionAction,
-        submitButtonLoadingText: getSubmissionLoadingText(submissionAction),
+        isUpdateMode,
+        submitButtonLoadingText: getSubmissionLoadingText(submissionAction, isUpdateMode),
         handleTagChange,
         handleCoverBeforeUpload,
         handleRemoveCover,

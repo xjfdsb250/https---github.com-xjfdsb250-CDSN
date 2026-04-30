@@ -1,7 +1,9 @@
 import { MessageOutlined } from "@ant-design/icons";
-import { Avatar, Button, Empty, Tag } from "antd";
+import { Avatar, Button, Tag } from "antd";
 import { COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
+import UserSpaceArticleList from "@/components/article/UserSpaceArticleList";
 import useUserSpace from "@/hooks/useUserSpace";
+import useUserSpaceArticles from "@/hooks/useUserSpaceArticles";
 import "./index.scss";
 
 function User() {
@@ -13,12 +15,29 @@ function User() {
         joinDate,
         stats,
         showSettingButton,
+        isSelfSpace,
+        profileUserId,
         userLevel,
         originalCount,
         guestMessageCount,
         goUserSetting,
         goGuestBook,
     } = useUserSpace();
+    const {
+        mode,
+        articles,
+        isLoading: isArticleLoading,
+        page,
+        pageSize,
+        total,
+        emptyDescription,
+        handleModeChange,
+        handlePageChange,
+        handleArticleClick,
+    } = useUserSpaceArticles({
+        profileUserId,
+        isSelfSpace,
+    });
 
     return (
         <section className="user-page">
@@ -70,7 +89,19 @@ function User() {
             </div>
 
             <div className="user-content">
-                <Empty description={loading ? USER_SPACE_TEXT.loadingDescription : USER_SPACE_TEXT.emptyDescription} />
+                <UserSpaceArticleList
+                    isSelfSpace={isSelfSpace}
+                    mode={mode}
+                    articles={articles}
+                    loading={loading || isArticleLoading}
+                    page={page}
+                    pageSize={pageSize}
+                    total={total}
+                    emptyDescription={emptyDescription}
+                    onModeChange={handleModeChange}
+                    onPageChange={handlePageChange}
+                    onArticleClick={handleArticleClick}
+                />
             </div>
         </section>
     );

@@ -207,3 +207,56 @@ export type ArticleEditorPreviewItem = {
     label: string;
     value: string;
 };
+
+export type UserSpaceArticleMode = "published" | "draft";
+
+export type UserSpaceArticleCardItem = {
+    articleId: number;
+    title: string;
+    summary: string;
+    coverUrl: string;
+    typeLabel: string;
+    statusLabel: string;
+    publishedAt: string;
+    metricItems: ArticleEditorPreviewItem[];
+    tags: string[];
+};
+
+export type UserSpaceArticleListProps = {
+    isSelfSpace: boolean;
+    mode: UserSpaceArticleMode;
+    articles: UserSpaceArticleCardItem[];
+    loading: boolean;
+    page: number;
+    pageSize: number;
+    total: number;
+    emptyDescription: string;
+    onModeChange: (mode: UserSpaceArticleMode) => void;
+    onPageChange: (page: number, pageSize: number) => void;
+    onArticleClick: (articleId: number) => void;
+};
+
+export type ArticleDetailViewData = {
+    articleId: number;
+    title: string;
+    summary: string;
+    coverUrl: string;
+    contentHtml: string;
+    authorId: number;
+    authorName: string;
+    authorAvatar: string;
+    categoryName: string;
+    typeLabel: string;
+    statusLabel: string;
+    visibilityLabel: string;
+    publishedAt: string;
+    tags: string[];
+    viewCount: number;
+    commentCount: number;
+    likeCount: number;
+    favoriteCount: number;
+    wordCount: number;
+    likedByMe: boolean;
+    favoritedByMe: boolean;
+    allowComment: boolean;
+};

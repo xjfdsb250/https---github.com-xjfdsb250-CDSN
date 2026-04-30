@@ -27,6 +27,7 @@ import type {
 	ArticleCommentData,
 	ArticleCommentPageData,
 	ArticleData,
+	ArticleDetailViewData,
 	ArticleEditorFormValues,
 	ArticleEditorPreviewItem,
 	ArticleEditorSubmissionAction,
@@ -50,6 +51,9 @@ import type {
 	ReportArticleCommentRequest,
 	ReportArticleRequest,
 	UpdateArticleRequest,
+	UserSpaceArticleCardItem,
+	UserSpaceArticleListProps,
+	UserSpaceArticleMode,
 } from "./modules/articleType";
 
 import type {
@@ -95,6 +99,7 @@ export type {
 	ArticleCommentData,
 	ArticleCommentPageData,
 	ArticleData,
+	ArticleDetailViewData,
 	ArticleEditorFormValues,
 	ArticleEditorPreviewItem,
 	ArticleEditorSubmissionAction,
@@ -118,6 +123,9 @@ export type {
 	ReportArticleCommentRequest,
 	ReportArticleRequest,
 	UpdateArticleRequest,
+	UserSpaceArticleCardItem,
+	UserSpaceArticleListProps,
+	UserSpaceArticleMode,
 };
 export type {
 	AvatarSelection,
