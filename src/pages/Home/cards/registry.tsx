@@ -32,6 +32,11 @@ const HOME_CARD_LAYOUTS: Record<HomeCardKey, HomeCardLayoutConfig> = {
         column: "right",
         order: 1,
     },
+    "home-articles": {
+        id: 5,
+        column: "center",
+        order: 1,
+    }
 };
 
 export const defineHomeCard = (key: HomeCardKey, props: MyCardProps): cardItemType => {
