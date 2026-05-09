@@ -1,3 +1,5 @@
+import type { ArticleVisibility } from "./articleType";
+
 export type HomeCarouselActionKey =
     | "friends"
     | "profile"
@@ -18,4 +20,24 @@ export type HomeCarouselSlide = {
     secondaryActionKey?: HomeCarouselActionKey;
     highlights: string[];
     theme: HomeCarouselTheme;
+};
+
+export type HomeArticleMetricItem = {
+    label: string;
+    value: string;
+};
+
+export type HomeArticleCardItem = {
+    articleId: number;
+    title: string;
+    summary: string;
+    coverUrl: string;
+    authorName: string;
+    typeLabel: string;
+    visibility: ArticleVisibility;
+    visibilityLabel: string;
+    visibilityTagColor: string;
+    publishedAt: string;
+    tags: string[];
+    metricItems: HomeArticleMetricItem[];
 };

@@ -217,6 +217,9 @@ export type UserSpaceArticleCardItem = {
     coverUrl: string;
     typeLabel: string;
     statusLabel: string;
+    visibility: ArticleVisibility;
+    visibilityLabel: string;
+    visibilityTagColor: string;
     publishedAt: string;
     metricItems: ArticleEditorPreviewItem[];
     tags: string[];

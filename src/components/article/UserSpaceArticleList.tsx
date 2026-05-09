@@ -69,6 +69,7 @@ export default function UserSpaceArticleList({
                                     <div className="user-space-articles__meta">
                                         <Tag color={mode === "draft" ? "orange" : "blue"}>{article.statusLabel}</Tag>
                                         <Tag>{article.typeLabel}</Tag>
+                                        <Tag color={article.visibilityTagColor}>{article.visibilityLabel}</Tag>
                                         <span>{USER_SPACE_TEXT.publishedAtLabel} {article.publishedAt}</span>
                                     </div>
 

@@ -92,6 +92,7 @@ import type {
 	NotificationType,
 } from "./modules/notificationType";
 import type { RichTextEditorProps, RichTextPendingImage } from "./modules/richTextEditorType";
+import type { HomeArticleCardItem, HomeArticleMetricItem } from "./modules/homeType";
 
 export type { ApiResponse };
 export type {
@@ -183,3 +184,5 @@ export type {
 };
 
 export type { RichTextEditorProps, RichTextPendingImage };
+
+export type { HomeArticleCardItem, HomeArticleMetricItem };

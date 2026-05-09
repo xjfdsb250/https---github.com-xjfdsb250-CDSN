@@ -1,5 +1,6 @@
 import {
     createArticleApi,
+    deleteArticleApi,
     getArticleDetailApi,
     getArticleCategoriesApi,
     getArticleTagsApi,
@@ -28,8 +29,8 @@ import type {
 import { Form, message, Upload } from "antd";
 import type { UploadFile, UploadProps } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { buildResourceUrl } from "@/utils";
-import { useParams } from "react-router-dom";
+import { buildResourceUrl, useUserInfo } from "@/utils";
+import { useNavigate, useParams } from "react-router-dom";
 
 const INITIAL_FORM_VALUES: ArticleEditorFormValues = {
     type: "ARTICLE",
@@ -223,6 +224,8 @@ const getSubmissionLoadingText = (action: ArticleEditorSubmissionAction, isUpdat
 
 function useArticleEditor() {
     const { articleId } = useParams();
+    const navigate = useNavigate();
+    const { userId } = useUserInfo();
     const normalizedArticleId = getNumberValue(articleId);
     const isUpdateMode = Boolean(normalizedArticleId);
     const [form] = Form.useForm<ArticleEditorFormValues>();
@@ -230,6 +233,7 @@ function useArticleEditor() {
     const [isMetadataLoading, setIsMetadataLoading] = useState(false);
     const [isArticleLoading, setIsArticleLoading] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const [submissionAction, setSubmissionAction] = useState<ArticleEditorSubmissionAction>("draft");
     const submissionActionRef = useRef<ArticleEditorSubmissionAction>("draft");
     const [categoryOptions, setCategoryOptions] = useState<ArticleCategoryData[]>([]);
@@ -646,6 +650,29 @@ function useArticleEditor() {
         form.submit();
     }, [form]);
 
+    const handleDeleteArticle = useCallback(async () => {
+        if (!isUpdateMode || !normalizedArticleId || isDeleting) {
+            return;
+        }
+
+        setIsDeleting(true);
+
+        try {
+            const response = await deleteArticleApi(normalizedArticleId) as ApiResponse<null>;
+
+            if (response?.code !== 200) {
+                throw new Error(response?.message || ARTICLE_EDITOR_TEXT.deleteFailed);
+            }
+
+            message.success(ARTICLE_EDITOR_TEXT.deleteSuccess);
+            navigate(userId ? `/user/${userId}` : "/articles", { replace: true });
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : COMMON_TEXT.requestFailed);
+        } finally {
+            setIsDeleting(false);
+        }
+    }, [isDeleting, isUpdateMode, navigate, normalizedArticleId, userId]);
+
     return {
         form,
         text,
@@ -653,6 +680,7 @@ function useArticleEditor() {
         isArticleMode,
         isMetadataLoading: isMetadataLoading || isArticleLoading,
         isSubmitting,
+        isDeleting,
         coverPreviewUrl,
         coverUploadFileList,
         categoryOptions,
@@ -670,6 +698,7 @@ function useArticleEditor() {
         handleRemoveCover,
         handleContentImageSelect,
         handleResetForm,
+        handleDeleteArticle,
         handleFinish,
         submitWithAction,
         validateTitle,

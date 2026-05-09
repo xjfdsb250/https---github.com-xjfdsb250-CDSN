@@ -1,14 +1,16 @@
 import { getArticlesByPageApi, getMyArticlesByPageApi } from "@/apis/article";
+import { getRelationshipStatusApi } from "@/apis/social";
 import { ARTICLE_TEXT, COMMON_TEXT, USER_SPACE_TEXT } from "@/constants";
 import type {
     ApiResponse,
     ArticleData,
     ArticleEditableStatus,
     ArticlePageData,
+    SocialRelationData,
     UserSpaceArticleCardItem,
     UserSpaceArticleMode,
 } from "@/type";
-import { buildResourceUrl, formatDateTime } from "@/utils";
+import { buildResourceUrl, formatDateTime, useUserInfo } from "@/utils";
 import { message } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +42,30 @@ const normalizeSummary = (article: ArticleData) => {
     return `${summary.slice(0, SUMMARY_MAX_LENGTH)}...`;
 };
 
+const getVisibilityLabel = (article: ArticleData) => {
+    if (article.visibility === "PRIVATE") {
+        return USER_SPACE_TEXT.privateVisibility;
+    }
+
+    if (article.visibility === "FOLLOWERS") {
+        return USER_SPACE_TEXT.followersVisibility;
+    }
+
+    return USER_SPACE_TEXT.publicVisibility;
+};
+
+const getVisibilityTagColor = (article: ArticleData) => {
+    if (article.visibility === "PRIVATE") {
+        return "default";
+    }
+
+    if (article.visibility === "FOLLOWERS") {
+        return "gold";
+    }
+
+    return "green";
+};
+
 const normalizeArticleCard = (article: ArticleData): UserSpaceArticleCardItem => {
     const isDraft = article.status === ARTICLE_TEXT.draftStatus;
     const articleDate = isDraft ? article.updatedAt : article.publishedAt || article.createdAt;
@@ -51,6 +77,9 @@ const normalizeArticleCard = (article: ArticleData): UserSpaceArticleCardItem =>
         coverUrl: buildResourceUrl(article.coverUrl),
         typeLabel: article.type === "POST" ? USER_SPACE_TEXT.postType : USER_SPACE_TEXT.articleType,
         statusLabel: isDraft ? USER_SPACE_TEXT.draftStatus : USER_SPACE_TEXT.publishedStatus,
+        visibility: article.visibility,
+        visibilityLabel: getVisibilityLabel(article),
+        visibilityTagColor: getVisibilityTagColor(article),
         publishedAt: formatDisplayDateTime(articleDate),
         tags: article.tags.map((tag) => tag.name).filter(Boolean),
         metricItems: [
@@ -66,6 +95,24 @@ const getArticleStatusByMode = (mode: UserSpaceArticleMode): ArticleEditableStat
     return mode === "draft" ? ARTICLE_TEXT.draftStatus : ARTICLE_TEXT.publishedStatus;
 };
 
+const filterVisibleArticles = (
+    articles: ArticleData[],
+    isSelfSpace: boolean,
+    canViewFollowerArticles: boolean,
+) => {
+    if (isSelfSpace) {
+        return articles;
+    }
+
+    return articles.filter((article) => {
+        if (article.visibility === "PUBLIC") {
+            return true;
+        }
+
+        return article.visibility === "FOLLOWERS" && canViewFollowerArticles;
+    });
+};
+
 type UseUserSpaceArticlesParams = {
     profileUserId?: number;
     isSelfSpace: boolean;
@@ -73,14 +120,49 @@ type UseUserSpaceArticlesParams = {
 
 function useUserSpaceArticles({ profileUserId, isSelfSpace }: UseUserSpaceArticlesParams) {
     const navigate = useNavigate();
+    const { ifLogin } = useUserInfo();
     const [mode, setMode] = useState<UserSpaceArticleMode>("published");
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(USER_SPACE_ARTICLE_PAGE_SIZE);
     const [total, setTotal] = useState(0);
     const [articles, setArticles] = useState<UserSpaceArticleCardItem[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [canViewFollowerArticles, setCanViewFollowerArticles] = useState(false);
 
     const effectiveMode = isSelfSpace ? mode : "published";
+
+    useEffect(() => {
+        if (isSelfSpace || !profileUserId || !ifLogin) {
+            setCanViewFollowerArticles(false);
+            return;
+        }
+
+        let cancelled = false;
+
+        getRelationshipStatusApi(profileUserId)
+            .then((response: ApiResponse<SocialRelationData>) => {
+                if (cancelled) {
+                    return;
+                }
+
+                if (response?.code === 200) {
+                    const relation = response.data;
+                    setCanViewFollowerArticles(Boolean(relation?.iFollow || relation?.isFriend));
+                    return;
+                }
+
+                setCanViewFollowerArticles(false);
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setCanViewFollowerArticles(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [ifLogin, isSelfSpace, profileUserId]);
 
     useEffect(() => {
         if (!profileUserId) {
@@ -119,8 +201,11 @@ function useUserSpaceArticles({ profileUserId, isSelfSpace }: UseUserSpaceArticl
                 }
 
                 const pageData = response.data;
-                setArticles((pageData?.records ?? []).map(normalizeArticleCard));
-                setTotal(pageData?.count ?? 0);
+                const records = pageData?.records ?? [];
+                const visibleRecords = filterVisibleArticles(records, isSelfSpace, canViewFollowerArticles);
+
+                setArticles(visibleRecords.map(normalizeArticleCard));
+                setTotal(visibleRecords.length < records.length ? visibleRecords.length : pageData?.count ?? 0);
             })
             .catch((error) => {
                 if (!cancelled) {
@@ -138,7 +223,7 @@ function useUserSpaceArticles({ profileUserId, isSelfSpace }: UseUserSpaceArticl
         return () => {
             cancelled = true;
         };
-    }, [effectiveMode, isSelfSpace, page, pageSize, profileUserId]);
+    }, [canViewFollowerArticles, effectiveMode, isSelfSpace, page, pageSize, profileUserId]);
 
     const handleModeChange = useCallback((nextMode: UserSpaceArticleMode) => {
         setMode(nextMode);

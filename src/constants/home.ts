@@ -17,6 +17,23 @@ export const HOME_TEXT = {
     card3Content: "Content of card 3",
     card4Title: "Card 4",
     card4Content: "Content of card 4",
+    homeArticlesTitle: "最新文章",
+    homeArticlesDescription: "浏览最近发布的公开内容",
+    homeArticlesEmpty: "暂无已发布文章",
+    homeArticlesLoadFailed: "文章列表加载失败，请稍后重试",
+    homeArticlesUntitled: "未命名内容",
+    homeArticlesNoSummary: "暂无摘要",
+    homeArticlesUnknownDate: "--",
+    homeArticlesArticleType: "文章",
+    homeArticlesPostType: "动态",
+    homeArticlesPublicVisibility: "公开",
+    homeArticlesFollowersVisibility: "关注可见",
+    homeArticlesPrivateVisibility: "仅自己",
+    homeArticlesPublishedAtLabel: "发布",
+    homeArticlesViewCountLabel: "浏览",
+    homeArticlesCommentCountLabel: "评论",
+    homeArticlesLikeCountLabel: "点赞",
 } as const;
 
 export const WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT = 10;
+export const HOME_ARTICLES_PAGE_SIZE = 4;

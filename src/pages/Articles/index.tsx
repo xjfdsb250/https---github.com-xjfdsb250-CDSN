@@ -2,7 +2,7 @@ import useArticleEditor from "@/hooks/useArticleEditor";
 import { ARTICLE_TEXT } from "@/constants";
 import RichTextEditor from "@/components/RichTextEditor";
 import type { ArticleEditorFormValues } from "@/type";
-import { Alert, Button, Form, Input, Radio, Select, Spin, Switch, Tag, Upload } from "antd";
+import { Alert, Button, Form, Input, Popconfirm, Radio, Select, Spin, Switch, Tag, Upload } from "antd";
 import "./index.scss";
 
 const { TextArea } = Input;
@@ -15,6 +15,8 @@ export default function Articles() {
         isArticleMode,
         isMetadataLoading,
         isSubmitting,
+        isDeleting,
+        isUpdateMode,
         coverPreviewUrl,
         coverUploadFileList,
         submissionAction,
@@ -28,6 +30,7 @@ export default function Articles() {
         handleRemoveCover,
         handleContentImageSelect,
         handleResetForm,
+        handleDeleteArticle,
         handleFinish,
         submitWithAction,
         validateTitle,
@@ -166,10 +169,27 @@ export default function Articles() {
                                         </Form.Item>
 
                                         <div className="articles-page__actions">
-                                            <Button onClick={handleResetForm}>{text.resetButton}</Button>
+                                            <Button onClick={handleResetForm} disabled={isDeleting}>{text.resetButton}</Button>
+                                            {isUpdateMode ? (
+                                                <Popconfirm
+                                                    title={text.deleteConfirmTitle}
+                                                    description={text.deleteConfirmContent}
+                                                    okText={text.deleteButton}
+                                                    cancelText={text.deleteCancelButton}
+                                                    okButtonProps={{ danger: true, loading: isDeleting }}
+                                                    onConfirm={() => {
+                                                        void handleDeleteArticle();
+                                                    }}
+                                                >
+                                                    <Button danger loading={isDeleting} disabled={isSubmitting}>
+                                                        {isDeleting ? text.deletingButton : text.deleteButton}
+                                                    </Button>
+                                                </Popconfirm>
+                                            ) : null}
                                             <Button
                                                 onClick={() => submitWithAction("draft")}
                                                 loading={isSubmitting && submissionAction === "draft"}
+                                                disabled={isDeleting}
                                             >
                                                 {text.draftButton}
                                             </Button>
@@ -177,6 +197,7 @@ export default function Articles() {
                                                 type="primary"
                                                 onClick={() => submitWithAction("publish")}
                                                 loading={isSubmitting && submissionAction === "publish"}
+                                                disabled={isDeleting}
                                             >
                                                 {text.publishingButton}
                                             </Button>

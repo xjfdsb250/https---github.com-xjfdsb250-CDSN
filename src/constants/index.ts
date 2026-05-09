@@ -9,7 +9,7 @@ import {
 } from "./friends";
 import { FRIENDS_SPACE_PAGE_SIZE, FRIENDS_SPACE_TEXT } from "./friendsSpace";
 import { GUEST_BOOK_TEXT } from "./guestBook";
-import { HOME_TEXT, WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT } from "./home";
+import { HOME_ARTICLES_PAGE_SIZE, HOME_TEXT, WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT } from "./home";
 import { LAYOUT_TEXT } from "./layout";
 import {
     BOARD_NOTIFICATION_BADGE_CHANGE_EVENT,
@@ -37,6 +37,7 @@ export {
     FRIEND_REQUEST_STREAM_REFRESH_DELAY,
     FRIENDS_TEXT,
     GUEST_BOOK_TEXT,
+    HOME_ARTICLES_PAGE_SIZE,
     HOME_TEXT,
     WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT,
     LAYOUT_TEXT,
