@@ -16,12 +16,14 @@
     .my-card-body-content {
         min-height: 0;
         opacity: 1;
+        pointer-events: auto;
         transform: translateY(0);
         transition: opacity 0.2s ease, transform 0.28s ease;
     }
 
     .ant-card-body {
         display: grid;
+        overflow: hidden;
         grid-template-rows: 1fr;
         transition: grid-template-rows 0.28s ease, padding 0.25s ease, opacity 0.2s ease;
     }
@@ -30,6 +32,7 @@
         max-height: 56px;
         opacity: 1;
         overflow: hidden;
+        pointer-events: auto;
         transform: scaleY(1);
         transform-origin: top;
         transition: max-height 0.28s ease, opacity 0.2s ease, transform 0.28s ease, border-top-color 0.25s ease;
@@ -47,6 +50,7 @@
 .my-card.is-collapsed {
     .my-card-body-content {
         opacity: 0;
+        pointer-events: none;
         transform: translateY(-4px);
     }
 
@@ -60,6 +64,7 @@
     .ant-card-actions {
         max-height: 0;
         opacity: 0;
+        pointer-events: none;
         transform: scaleY(0);
         border-top-color: transparent;
     }

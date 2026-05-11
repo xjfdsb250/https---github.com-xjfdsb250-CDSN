@@ -8,6 +8,9 @@ import "./MyCard.scss";
 function MyCard(props: MyCardProps) {
     const [isCollapsed, setIsCollapsed] = useState(false);
     const cardClassName = ["my-card", props.classname, isCollapsed ? "is-collapsed" : ""].filter(Boolean).join(" ");
+    const bodyContentStyle = {
+        pointerEvents: isCollapsed ? "none" : "auto",
+    } as const;
 
     const collapseExtra = (
         <Button
@@ -35,7 +38,11 @@ function MyCard(props: MyCardProps) {
             extra={props.extra === undefined ? collapseExtra : props.extra}
             actions={props.actions ?? undefined}
         >
-            <div className="my-card-body-content">
+            <div
+                className="my-card-body-content"
+                aria-hidden={isCollapsed}
+                style={bodyContentStyle}
+            >
                 {hasMeta ? <Card.Meta {...props.meta} /> : null}
                 {props.content}
             </div>
