@@ -23,6 +23,18 @@ import type {
 
 import type { ApiResponse } from "./modules/apiType";
 import type {
+	AgentChatContext,
+	AgentChatData,
+	AgentChatMessage,
+	AgentChatProps,
+	AgentChatRequest,
+	AgentChatRole,
+	AgentArticleAssistAction,
+	AgentArticleAssistRequest,
+	AgentStreamEvent,
+	AgentStreamEventName,
+} from "./modules/agentType";
+import type {
 	ArticleCategoryData,
 	ArticleCommentData,
 	ArticleCommentPageData,
@@ -95,6 +107,18 @@ import type { RichTextEditorProps, RichTextPendingImage } from "./modules/richTe
 import type { HomeArticleCardItem, HomeArticleMetricItem } from "./modules/homeType";
 
 export type { ApiResponse };
+export type {
+	AgentChatContext,
+	AgentChatData,
+	AgentChatMessage,
+	AgentChatProps,
+	AgentChatRequest,
+	AgentChatRole,
+	AgentArticleAssistAction,
+	AgentArticleAssistRequest,
+	AgentStreamEvent,
+	AgentStreamEventName,
+};
 export type {
 	ArticleCategoryData,
 	ArticleCommentData,

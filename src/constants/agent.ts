@@ -1,0 +1,25 @@
+export const AGENT_CHAT_TEXT = {
+    floatButtonAriaLabel: "问 AI",
+    drawerTitle: "AI 助手",
+    drawerSubtitle: "可以连续提问，AI 会结合对话上下文回答。",
+    articleContextHint: "当前文章已作为上下文",
+    welcomeTitle: "你好，我是 AI 助手。",
+    welcomeContent: "你可以让我总结文章、解释概念、梳理写作思路，或继续追问。",
+    inputPlaceholder: "询问 AI，Shift + Enter 换行",
+    articleContextChip: "当前文章",
+    chatContextChip: "AI 对话",
+    agentModeLabel: "Agent",
+    modelLabel: "mimo-v2.5-pro",
+    sendButton: "发送",
+    sendingButton: "生成中",
+    stopButton: "停止",
+    clearButton: "清空",
+    retryButton: "重试",
+    emptyReply: "AI 暂无回复",
+    streamFailed: "AI 回复失败，请稍后重试",
+    messageRequired: "请输入问题",
+    messageMaxLength: 5000,
+    articleContextPrompt: (articleId: number, message: string) => (
+        `当前页面文章 ID 是 ${articleId}。请优先结合该文章内容回答用户问题；如果需要文章正文，请调用可用工具获取文章内容。用户问题：${message}`
+    ),
+} as const;

@@ -210,6 +210,30 @@
     grid-column: 1 / -1;
 }
 
+.articles-page__ai-field-button.ant-btn {
+    color: var(--articles-accent);
+
+    &:not(:disabled):hover {
+        color: var(--articles-accent);
+        background: var(--articles-accent-soft);
+    }
+}
+
+.articles-page__ai-textarea {
+    position: relative;
+
+    .ant-input {
+        padding-right: 44px;
+    }
+
+    .articles-page__ai-field-button {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        z-index: 1;
+    }
+}
+
 .articles-page__actions {
     display: flex;
     justify-content: flex-end;

@@ -23,6 +23,11 @@ import {
 } from "./article";
 
 import {
+    assistArticleAgentApi,
+    streamAgentChatApi,
+} from "./agent";
+
+import {
     loginApi, getUserInfoApi, sendEmailCodeApi, logoutApi,
     registerApi, getInfoByIdApi, searchUsersByPageApi
 } from "./user";
@@ -65,6 +70,11 @@ import {
     setReadNotificationApi,
     readAllBoardsByIdApi,
 } from "./notifications";
+
+export {
+    assistArticleAgentApi,
+    streamAgentChatApi,
+};
 
 export {
     createArticleApi,

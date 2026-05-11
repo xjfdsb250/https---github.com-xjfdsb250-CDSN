@@ -1,11 +1,46 @@
 import useArticleEditor from "@/hooks/useArticleEditor";
 import { ARTICLE_TEXT } from "@/constants";
+import AgentChat from "@/components/AgentChat";
 import RichTextEditor from "@/components/RichTextEditor";
 import type { ArticleEditorFormValues } from "@/type";
+import { RocketOutlined } from "@ant-design/icons";
 import { Alert, Button, Form, Input, Popconfirm, Radio, Select, Spin, Switch, Tag, Upload } from "antd";
+import type { ComponentProps } from "react";
 import "./index.scss";
 
 const { TextArea } = Input;
+
+type ArticleSummaryInputProps = ComponentProps<typeof TextArea> & {
+    buttonLabel: string;
+    canGenerate: boolean;
+    isGenerating: boolean;
+    onGenerate: () => void;
+};
+
+function ArticleSummaryInput({
+    buttonLabel,
+    canGenerate,
+    isGenerating,
+    onGenerate,
+    ...textareaProps
+}: ArticleSummaryInputProps) {
+    return (
+        <div className="articles-page__ai-textarea">
+            <TextArea {...textareaProps} />
+            <Button
+                type="text"
+                shape="circle"
+                className="articles-page__ai-field-button"
+                icon={<RocketOutlined />}
+                aria-label={buttonLabel}
+                title={buttonLabel}
+                loading={isGenerating}
+                disabled={!canGenerate}
+                onClick={onGenerate}
+            />
+        </div>
+    );
+}
 
 export default function Articles() {
     const {
@@ -16,6 +51,10 @@ export default function Articles() {
         isMetadataLoading,
         isSubmitting,
         isDeleting,
+        isSummaryGenerating,
+        isContentGenerating,
+        agentOpenSignal,
+        canGenerateSummary,
         isUpdateMode,
         coverPreviewUrl,
         coverUploadFileList,
@@ -31,6 +70,9 @@ export default function Articles() {
         handleContentImageSelect,
         handleResetForm,
         handleDeleteArticle,
+        handleOpenAgentChat,
+        handleGenerateSummary,
+        handleGenerateContent,
         handleFinish,
         submitWithAction,
         validateTitle,
@@ -84,7 +126,20 @@ export default function Articles() {
                                                     { max: ARTICLE_TEXT.titleMaxLength, message: text.titleMaxLengthMessage },
                                                 ]}
                                             >
-                                                <Input placeholder={text.titlePlaceholder} />
+                                                <Input
+                                                    placeholder={text.titlePlaceholder}
+                                                    suffix={(
+                                                        <Button
+                                                            type="text"
+                                                            shape="circle"
+                                                            className="articles-page__ai-field-button"
+                                                            icon={<RocketOutlined />}
+                                                            aria-label={text.askAiButton}
+                                                            title={text.askAiButton}
+                                                            onClick={handleOpenAgentChat}
+                                                        />
+                                                    )}
+                                                />
                                             </Form.Item>
 
                                             <Form.Item<ArticleEditorFormValues>
@@ -93,7 +148,14 @@ export default function Articles() {
                                                 name="summary"
                                                 rules={[{ max: ARTICLE_TEXT.summaryMaxLength, message: text.summaryMaxLengthMessage }]}
                                             >
-                                                <TextArea placeholder={text.summaryPlaceholder} autoSize={{ minRows: 3, maxRows: 5 }} />
+                                                <ArticleSummaryInput
+                                                    placeholder={text.summaryPlaceholder}
+                                                    autoSize={{ minRows: 3, maxRows: 5 }}
+                                                    buttonLabel={text.summarizeButton}
+                                                    canGenerate={canGenerateSummary && !isSubmitting && !isDeleting && !isContentGenerating}
+                                                    isGenerating={isSummaryGenerating}
+                                                    onGenerate={handleGenerateSummary}
+                                                />
                                             </Form.Item>
 
                                             <Form.Item className="articles-page__grid-span-3" label={text.coverLabel}>
@@ -169,6 +231,14 @@ export default function Articles() {
                                         </Form.Item>
 
                                         <div className="articles-page__actions">
+                                            <Button
+                                                icon={<RocketOutlined />}
+                                                onClick={handleGenerateContent}
+                                                loading={isContentGenerating}
+                                                disabled={isDeleting || isSubmitting || isSummaryGenerating}
+                                            >
+                                                {isContentGenerating ? text.smartWritingButton : text.smartWriteButton}
+                                            </Button>
                                             <Button onClick={handleResetForm} disabled={isDeleting}>{text.resetButton}</Button>
                                             {isUpdateMode ? (
                                                 <Popconfirm
@@ -189,7 +259,7 @@ export default function Articles() {
                                             <Button
                                                 onClick={() => submitWithAction("draft")}
                                                 loading={isSubmitting && submissionAction === "draft"}
-                                                disabled={isDeleting}
+                                                disabled={isDeleting || isContentGenerating}
                                             >
                                                 {text.draftButton}
                                             </Button>
@@ -197,7 +267,7 @@ export default function Articles() {
                                                 type="primary"
                                                 onClick={() => submitWithAction("publish")}
                                                 loading={isSubmitting && submissionAction === "publish"}
-                                                disabled={isDeleting}
+                                                disabled={isDeleting || isContentGenerating}
                                             >
                                                 {text.publishingButton}
                                             </Button>
@@ -257,6 +327,7 @@ export default function Articles() {
                     </div>
                 </div>
             </article>
+            <AgentChat openSignal={agentOpenSignal} />
         </section>
     );
 }

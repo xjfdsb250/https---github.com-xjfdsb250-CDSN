@@ -1,13 +1,18 @@
+import AgentChat from "@/components/AgentChat";
 import CommentThread from "@/components/reply/CommentThread";
 import { ARTICLE_DETAIL_TEXT, ARTICLE_TEXT } from "@/constants";
 import useArticleDetail from "@/hooks/useArticleDetail";
 import { EditOutlined, HeartFilled, HeartOutlined, LeftOutlined, StarFilled, StarOutlined } from "@ant-design/icons";
 import { Avatar, Button, Empty, Input, Spin, Tag } from "antd";
+import { useParams } from "react-router-dom";
 import "./detail.scss";
 
 const { TextArea } = Input;
 
 export default function ArticleDetail() {
+    const { articleId } = useParams();
+    const routeArticleId = Number(articleId);
+    const agentArticleId = Number.isFinite(routeArticleId) ? routeArticleId : undefined;
     const {
         articleDetail,
         canUpdateArticle,
@@ -95,8 +100,8 @@ export default function ArticleDetail() {
                                         ))}
                                     </div>
                                 ) : null}
-                                <h1>{articleDetail.title}</h1>
-                                <p className="article-detail-page__summary">{articleDetail.summary}</p>
+                                {/* <h1>{articleDetail.title}</h1>
+                                <p className="article-detail-page__summary">{articleDetail.summary}</p> */}
                                 {articleDetail.contentHtml ? (
                                     <div
                                         className="article-detail-page__content"
@@ -215,6 +220,7 @@ export default function ArticleDetail() {
                     </div>
                 )}
             </Spin>
+            <AgentChat articleId={agentArticleId} />
         </section>
     );
 }

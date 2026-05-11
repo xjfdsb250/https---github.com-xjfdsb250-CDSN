@@ -61,6 +61,10 @@
     }
 }
 
+.user-space-articles__item--no-cover {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .user-space-articles__cover {
     aspect-ratio: 16 / 10;
     overflow: hidden;

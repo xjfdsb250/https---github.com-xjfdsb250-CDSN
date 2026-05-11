@@ -48,7 +48,10 @@ export default function UserSpaceArticleList({
                         {articles.map((article) => (
                             <article
                                 key={article.articleId}
-                                className="user-space-articles__item"
+                                className={[
+                                    "user-space-articles__item",
+                                    article.coverUrl ? "" : "user-space-articles__item--no-cover",
+                                ].filter(Boolean).join(" ")}
                                 role="button"
                                 tabIndex={0}
                                 onClick={() => onArticleClick(article.articleId)}

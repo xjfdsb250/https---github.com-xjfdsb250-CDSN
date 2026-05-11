@@ -8,6 +8,7 @@ import {
     uploadArticleContentImageApi,
     uploadArticleCoverApi,
 } from "@/apis/article";
+import { assistArticleAgentApi } from "@/apis/agent";
 import {
     ARTICLE_EDITOR_TEXT,
     ARTICLE_TEXT,
@@ -15,6 +16,7 @@ import {
 } from "@/constants";
 import type {
     ApiResponse,
+    AgentChatData,
     ArticleCategoryData,
     ArticleData,
     ArticleEditorFormValues,
@@ -24,6 +26,7 @@ import type {
     ArticleImageUploadData,
     ArticleTagData,
     CreateArticleRequest,
+    AgentArticleAssistRequest,
     RichTextPendingImage,
 } from "@/type";
 import { Form, message, Upload } from "antd";
@@ -43,6 +46,8 @@ const INITIAL_FORM_VALUES: ArticleEditorFormValues = {
     contentHtml: "",
 };
 
+const ARTICLE_AGENT_ASSIST_MAX_CONTENT_LENGTH = 50000;
+
 const getNumberValue = (value: unknown): number | undefined => {
     if (typeof value === "number" && Number.isFinite(value)) {
         return value;
@@ -59,6 +64,30 @@ const getNumberValue = (value: unknown): number | undefined => {
 const normalizeOptionalText = (value?: string | null) => {
     const normalizedValue = value?.trim() ?? "";
     return normalizedValue ? normalizedValue : null;
+};
+
+const normalizeAgentSummary = (reply: string) => reply
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, ARTICLE_TEXT.summaryMaxLength);
+
+const normalizeAgentHtmlReply = (reply: string) => reply
+    .trim()
+    .replace(/^```html\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+const limitAgentAssistContent = (content: string) => {
+    return content.slice(0, ARTICLE_AGENT_ASSIST_MAX_CONTENT_LENGTH);
+};
+
+const getAgentAssistReply = (response: ApiResponse<AgentChatData>, fallbackMessage: string) => {
+    if (response?.code !== 200 || !response.data?.reply) {
+        throw new Error(response?.message || fallbackMessage);
+    }
+
+    return response.data.reply;
 };
 
 const normalizeTags = (tags?: string[] | null) => {
@@ -234,6 +263,9 @@ function useArticleEditor() {
     const [isArticleLoading, setIsArticleLoading] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isSummaryGenerating, setIsSummaryGenerating] = useState(false);
+    const [isContentGenerating, setIsContentGenerating] = useState(false);
+    const [agentOpenSignal, setAgentOpenSignal] = useState(0);
     const [submissionAction, setSubmissionAction] = useState<ArticleEditorSubmissionAction>("draft");
     const submissionActionRef = useRef<ArticleEditorSubmissionAction>("draft");
     const [categoryOptions, setCategoryOptions] = useState<ArticleCategoryData[]>([]);
@@ -408,6 +440,7 @@ function useArticleEditor() {
         return categoryOptions.find((item) => item.categoryId === currentValues.categoryId) ?? null;
     }, [categoryOptions, currentValues.categoryId]);
     const isArticleMode = currentValues.type === "ARTICLE";
+    const hasContent = hasEditorContent(currentValues.contentHtml);
 
     const previewItems = useMemo<ArticleEditorPreviewItem[]>(() => {
         return [
@@ -505,17 +538,21 @@ function useArticleEditor() {
         pendingContentImagesRef.current.set(image.previewUrl, image.file);
     }, []);
 
-    const handleResetForm = useCallback(() => {
-        form.setFieldsValue(INITIAL_FORM_VALUES);
-        clearCover();
+    const clearPendingContentImages = useCallback(() => {
         pendingContentImagesRef.current.forEach((_, previewUrl) => {
             if (isObjectUrl(previewUrl)) {
                 URL.revokeObjectURL(previewUrl);
             }
         });
         pendingContentImagesRef.current.clear();
+    }, []);
+
+    const handleResetForm = useCallback(() => {
+        form.setFieldsValue(INITIAL_FORM_VALUES);
+        clearCover();
+        clearPendingContentImages();
         message.success(ARTICLE_EDITOR_TEXT.resetSuccess);
-    }, [clearCover, form]);
+    }, [clearCover, clearPendingContentImages, form]);
 
     const validateTitle = useCallback(async (_: unknown, value?: string) => {
         if (!isArticleMode) {
@@ -650,6 +687,62 @@ function useArticleEditor() {
         form.submit();
     }, [form]);
 
+    const handleOpenAgentChat = useCallback(() => {
+        setAgentOpenSignal((signal) => signal + 1);
+    }, []);
+
+    const handleGenerateSummary = useCallback(async () => {
+        if (!hasEditorContent(currentValues.contentHtml)) {
+            message.warning(ARTICLE_EDITOR_TEXT.summarizeEmptyContent);
+            return;
+        }
+
+        const assistPayload: AgentArticleAssistRequest = {
+            action: "summarize",
+            title: normalizeOptionalText(currentValues.title),
+            content: limitAgentAssistContent(contentText || currentValues.contentHtml),
+            extra: ARTICLE_EDITOR_TEXT.summarizeExtra,
+        };
+
+        setIsSummaryGenerating(true);
+
+        try {
+            const response = await assistArticleAgentApi(assistPayload) as ApiResponse<AgentChatData>;
+            const summary = normalizeAgentSummary(getAgentAssistReply(response, ARTICLE_EDITOR_TEXT.summarizeFailed));
+
+            form.setFieldValue("summary", summary);
+            message.success(ARTICLE_EDITOR_TEXT.summarizeSuccess);
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : ARTICLE_EDITOR_TEXT.summarizeFailed);
+        } finally {
+            setIsSummaryGenerating(false);
+        }
+    }, [contentText, currentValues.contentHtml, currentValues.title, form]);
+
+    const handleGenerateContent = useCallback(async () => {
+        const assistPayload: AgentArticleAssistRequest = {
+            action: "generate",
+            title: normalizeOptionalText(currentValues.title),
+            content: normalizeOptionalText(limitAgentAssistContent(currentValues.contentHtml)),
+            extra: ARTICLE_EDITOR_TEXT.smartWriteExtra,
+        };
+
+        setIsContentGenerating(true);
+
+        try {
+            const response = await assistArticleAgentApi(assistPayload) as ApiResponse<AgentChatData>;
+            const contentHtml = normalizeAgentHtmlReply(getAgentAssistReply(response, ARTICLE_EDITOR_TEXT.smartWriteFailed));
+
+            form.setFieldValue("contentHtml", contentHtml);
+            clearPendingContentImages();
+            message.success(ARTICLE_EDITOR_TEXT.smartWriteSuccess);
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : ARTICLE_EDITOR_TEXT.smartWriteFailed);
+        } finally {
+            setIsContentGenerating(false);
+        }
+    }, [clearPendingContentImages, currentValues.contentHtml, currentValues.title, form]);
+
     const handleDeleteArticle = useCallback(async () => {
         if (!isUpdateMode || !normalizedArticleId || isDeleting) {
             return;
@@ -681,6 +774,10 @@ function useArticleEditor() {
         isMetadataLoading: isMetadataLoading || isArticleLoading,
         isSubmitting,
         isDeleting,
+        isSummaryGenerating,
+        isContentGenerating,
+        agentOpenSignal,
+        canGenerateSummary: hasContent,
         coverPreviewUrl,
         coverUploadFileList,
         categoryOptions,
@@ -699,6 +796,9 @@ function useArticleEditor() {
         handleContentImageSelect,
         handleResetForm,
         handleDeleteArticle,
+        handleOpenAgentChat,
+        handleGenerateSummary,
+        handleGenerateContent,
         handleFinish,
         submitWithAction,
         validateTitle,
