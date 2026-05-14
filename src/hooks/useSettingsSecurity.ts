@@ -1,6 +1,8 @@
 import { updatePasswordApi } from "@/apis/settings";
-import { SECURITY_TEXT } from "@/constants";
-import type { updatePasswordType } from "@/type";
+import { getPublicKeyApi } from "@/apis/user";
+import { SECURITY_TEXT, CRYPTO_TEXT } from "@/constants";
+import type { updatePasswordType, ApiResponse, EncryptedUpdatePasswordType } from "@/type";
+import { encryptWithPublicKey } from "@/utils/modules/crypto";
 import { useUserInfo } from "@/utils/modules/user";
 import { message } from "antd";
 import { useState } from "react";
@@ -20,7 +22,19 @@ function useSettingsSecurity() {
         setSubmitting(true);
 
         try {
-            const res = await updatePasswordApi(values) as { code?: number; message?: string };
+            const keyRes = await getPublicKeyApi() as ApiResponse<string>;
+            if (keyRes.code !== 200 || !keyRes.data) {
+                message.error(CRYPTO_TEXT.publicKeyFetchFailed);
+                return false;
+            }
+            const publicKey = keyRes.data;
+            const encryptedForm: EncryptedUpdatePasswordType = {
+                encryptedNewPassword: encryptWithPublicKey(values.newPassword, publicKey),
+            };
+            if (values.oldPassword) {
+                encryptedForm.encryptedOldPassword = encryptWithPublicKey(values.oldPassword, publicKey);
+            }
+            const res = await updatePasswordApi(encryptedForm) as { code?: number; message?: string };
 
             if (res?.code === 200) {
                 message.success(SECURITY_TEXT.updateSuccess);

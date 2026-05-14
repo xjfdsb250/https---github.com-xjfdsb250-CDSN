@@ -1,4 +1,4 @@
-import type { loginByPasswordType, loginByEmailType, emailType } from "./modules/loginType";
+import type { loginByPasswordType, loginByEmailType, emailType, EncryptedLoginByPasswordType } from "./modules/loginType";
 import type {
 	cardItemType,
 	HomeCardKey,
@@ -14,6 +14,7 @@ import type {
 	SendEmailCodeData,
 	TokenType,
 	updatePasswordType,
+	EncryptedUpdatePasswordType,
 	updateProfileType,
 	UserInfoData,
 	UserInfoPageData,
@@ -159,6 +160,7 @@ export type {
 	SendEmailCodeData,
 	TokenType,
 	updatePasswordType,
+	EncryptedUpdatePasswordType,
 	updateProfileType,
 	UserInfoData,
 	UserInfoPageData,
@@ -168,7 +170,7 @@ export type {
 
 export type { cardItemType, HomeCardKey, HomeCardLayoutConfig, MyCardProps, HomeCardColumn, HomeCardComponentType };
 
-export type { loginByPasswordType, loginByEmailType, emailType };
+export type { loginByPasswordType, loginByEmailType, emailType, EncryptedLoginByPasswordType };
 
 export type {
 	BoardMessageData,

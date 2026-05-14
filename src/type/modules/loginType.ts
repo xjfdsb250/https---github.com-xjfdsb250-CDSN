@@ -13,4 +13,9 @@ type emailType = {
     email: string;
 };
 
-export type { loginByPasswordType, loginByEmailType, emailType };
+type EncryptedLoginByPasswordType = {
+    username: string;
+    encryptedPassword: string;
+};
+
+export type { loginByPasswordType, loginByEmailType, emailType, EncryptedLoginByPasswordType };

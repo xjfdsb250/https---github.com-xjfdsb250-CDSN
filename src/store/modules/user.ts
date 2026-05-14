@@ -1,8 +1,8 @@
-import { loginApi, getUserInfoApi, sendEmailCodeApi, registerApi } from "@/apis/user";
-import { AUTH_TEXT, COMMON_TEXT } from "@/constants";
+import { loginApi, getUserInfoApi, sendEmailCodeApi, registerApi, getPublicKeyApi } from "@/apis/user";
+import { AUTH_TEXT, COMMON_TEXT, CRYPTO_TEXT } from "@/constants";
 import type { AppDispatch } from "@/store";
-import type { ApiResponse, LoginUserData, loginByEmailType, loginByPasswordType, SendEmailCodeData, userInfoType } from "@/type";
-import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType } from "@/utils";
+import type { ApiResponse, LoginUserData, loginByEmailType, loginByPasswordType, SendEmailCodeData, userInfoType, EncryptedLoginByPasswordType } from "@/type";
+import { _setToken, _getToken, _clearToken, _setTokenType, _clearTokenType, encryptWithPublicKey } from "@/utils";
 import { createSlice } from "@reduxjs/toolkit";
 import { message } from "antd";
 
@@ -35,7 +35,16 @@ const userReducer = userSlice.reducer;
 
 const fetchLogin = (loginForm: loginByPasswordType) => {
     return async (dispatch: AppDispatch) => {
-        const res = await loginApi(loginForm) as ApiResponse<LoginUserData>;
+        const keyRes = await getPublicKeyApi() as ApiResponse<string>;
+        if (keyRes.code !== 200 || !keyRes.data) {
+            throw new Error(CRYPTO_TEXT.publicKeyFetchFailed);
+        }
+        const encryptedPassword = encryptWithPublicKey(loginForm.password, keyRes.data);
+        const encryptedForm: EncryptedLoginByPasswordType = {
+            username: loginForm.username,
+            encryptedPassword,
+        };
+        const res = await loginApi(encryptedForm) as ApiResponse<LoginUserData>;
         if (res.code === 200) {
             dispatch(setToken({
                 token: res.data?.token,

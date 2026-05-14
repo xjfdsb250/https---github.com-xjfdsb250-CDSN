@@ -1,5 +1,6 @@
 import { AUTH_TEXT } from "./auth";
 import { AGENT_CHAT_TEXT } from "./agent";
+import { CRYPTO_TEXT } from "./crypto";
 import { ARTICLE_DETAIL_TEXT, ARTICLE_EDITOR_TEXT, ARTICLE_TEXT } from "./article";
 import { CARD_TEXT, COMMON_TEXT, LOADING_TEXT, API_BASE_URL } from "./common";
 import {
@@ -26,6 +27,7 @@ import { USER_SPACE_TEXT } from "./userSpace";
 export {
     API_BASE_URL,
     AGENT_CHAT_TEXT,
+    CRYPTO_TEXT,
     AUTH_TEXT,
     ARTICLE_EDITOR_TEXT,
     ARTICLE_DETAIL_TEXT,

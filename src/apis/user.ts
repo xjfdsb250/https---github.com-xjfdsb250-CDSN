@@ -1,11 +1,18 @@
 import { request } from "@/utils/modules/request";
-import type { loginByEmailType, emailType, loginByPasswordType } from "@/type";
+import type { loginByEmailType, emailType, loginByPasswordType, EncryptedLoginByPasswordType } from "@/type";
 
-export function loginApi(loginInfo: loginByPasswordType) {
+export function loginApi(loginInfo: loginByPasswordType | EncryptedLoginByPasswordType) {
     return request({
         method: "post",
         url: "user/login",
         data: loginInfo,
+    })
+}
+
+export function getPublicKeyApi() {
+    return request({
+        method: "get",
+        url: "/user/public-key",
     })
 }
 

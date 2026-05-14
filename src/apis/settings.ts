@@ -1,5 +1,5 @@
 import { request } from "@/utils/modules/request";
-import type { updatePasswordType, updateProfileType } from "@/type";
+import type { updatePasswordType, EncryptedUpdatePasswordType, updateProfileType } from "@/type";
 
 type AvatarUrlPayload = {
     avatarUrl: string;
@@ -13,7 +13,7 @@ export function updateProfileApi(profileData: updateProfileType) {
     })
 }
 
-export function updatePasswordApi(passwordData: updatePasswordType) {
+export function updatePasswordApi(passwordData: updatePasswordType | EncryptedUpdatePasswordType) {
     return request({
         method: "post",
         url: "/user/update-password",

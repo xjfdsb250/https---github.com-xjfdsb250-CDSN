@@ -53,6 +53,11 @@ export type updatePasswordType = {
     newPassword: string;
 };
 
+export type EncryptedUpdatePasswordType = {
+    encryptedOldPassword?: string | null;
+    encryptedNewPassword: string;
+};
+
 export type AvatarTabKey = "default" | "history";
 
 export type AvatarSelection =
