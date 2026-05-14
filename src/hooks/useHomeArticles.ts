@@ -83,7 +83,13 @@ function useHomeArticles() {
     const articleSearchKeyword = useSelector((state: RootState) => state.homeDashboard.articleSearchKeyword);
     const [articles, setArticles] = useState<HomeArticleCardItem[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [total, setTotal] = useState(0);
+    const [pageState, setPageState] = useState({
+        keyword: articleSearchKeyword,
+        page: 1,
+    });
     const isSearching = Boolean(articleSearchKeyword);
+    const currentPage = pageState.keyword === articleSearchKeyword ? pageState.page : 1;
     const description = isSearching
         ? HOME_TEXT.homeArticlesSearchDescription.replace("{keyword}", articleSearchKeyword)
         : HOME_TEXT.homeArticlesDescription;
@@ -97,7 +103,7 @@ function useHomeArticles() {
 
             try {
                 const response = await getArticlesByPageApi({
-                    page: 0,
+                    page: currentPage - 1,
                     size: HOME_ARTICLES_PAGE_SIZE,
                     keyword: articleSearchKeyword || null,
                 }) as ApiResponse<ArticlePageData>;
@@ -112,9 +118,11 @@ function useHomeArticles() {
 
                 const publicArticles = (response.data?.records ?? []).filter((article) => article.visibility === "PUBLIC");
                 setArticles(publicArticles.map(normalizeHomeArticle));
+                setTotal(response.data?.count ?? 0);
             } catch (error) {
                 if (!cancelled) {
                     setArticles([]);
+                    setTotal(0);
                     message.error(error instanceof Error ? error.message : HOME_TEXT.homeArticlesLoadFailed);
                 }
             } finally {
@@ -129,19 +137,30 @@ function useHomeArticles() {
         return () => {
             cancelled = true;
         };
-    }, [articleSearchKeyword]);
+    }, [articleSearchKeyword, currentPage]);
 
     const handleArticleClick = useCallback((articleId: number) => {
         navigate(`/articles/${articleId}`);
     }, [navigate]);
 
+    const handlePageChange = useCallback((page: number) => {
+        setPageState({
+            keyword: articleSearchKeyword,
+            page,
+        });
+    }, [articleSearchKeyword]);
+
     return {
         text: HOME_TEXT,
         articles,
         isLoading,
+        page: currentPage,
+        pageSize: HOME_ARTICLES_PAGE_SIZE,
+        total,
         description,
         emptyDescription,
         handleArticleClick,
+        handlePageChange,
     };
 }
 

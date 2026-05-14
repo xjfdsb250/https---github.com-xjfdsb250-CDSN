@@ -39,4 +39,4 @@ export const HOME_TEXT = {
 } as const;
 
 export const WORKSPACE_BOARD_BADGE_OVERFLOW_COUNT = 10;
-export const HOME_ARTICLES_PAGE_SIZE = 4;
+export const HOME_ARTICLES_PAGE_SIZE = 5;
