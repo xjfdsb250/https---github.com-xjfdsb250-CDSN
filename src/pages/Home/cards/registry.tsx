@@ -17,7 +17,7 @@ const HOME_CARD_LAYOUTS: Record<HomeCardKey, HomeCardLayoutConfig> = {
         column: "center",
         order: 0,
     },
-    "card2": {
+    "article-search": {
         id: 2,
         column: "left",
         order: 1,

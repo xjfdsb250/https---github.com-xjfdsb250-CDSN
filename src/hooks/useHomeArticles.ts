@@ -1,9 +1,11 @@
 import { getArticlesByPageApi } from "@/apis/article";
 import { HOME_ARTICLES_PAGE_SIZE, HOME_TEXT } from "@/constants";
+import type { RootState } from "@/store";
 import type { ApiResponse, ArticleData, ArticlePageData, HomeArticleCardItem } from "@/type";
 import { buildResourceUrl, formatDateTime } from "@/utils";
 import { message } from "antd";
 import { useCallback, useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 const SUMMARY_MAX_LENGTH = 96;
@@ -78,8 +80,14 @@ const normalizeHomeArticle = (article: ArticleData): HomeArticleCardItem => ({
 
 function useHomeArticles() {
     const navigate = useNavigate();
+    const articleSearchKeyword = useSelector((state: RootState) => state.homeDashboard.articleSearchKeyword);
     const [articles, setArticles] = useState<HomeArticleCardItem[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const isSearching = Boolean(articleSearchKeyword);
+    const description = isSearching
+        ? HOME_TEXT.homeArticlesSearchDescription.replace("{keyword}", articleSearchKeyword)
+        : HOME_TEXT.homeArticlesDescription;
+    const emptyDescription = isSearching ? HOME_TEXT.homeArticlesSearchEmpty : HOME_TEXT.homeArticlesEmpty;
 
     useEffect(() => {
         let cancelled = false;
@@ -91,6 +99,7 @@ function useHomeArticles() {
                 const response = await getArticlesByPageApi({
                     page: 0,
                     size: HOME_ARTICLES_PAGE_SIZE,
+                    keyword: articleSearchKeyword || null,
                 }) as ApiResponse<ArticlePageData>;
 
                 if (cancelled) {
@@ -120,7 +129,7 @@ function useHomeArticles() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [articleSearchKeyword]);
 
     const handleArticleClick = useCallback((articleId: number) => {
         navigate(`/articles/${articleId}`);
@@ -130,6 +139,8 @@ function useHomeArticles() {
         text: HOME_TEXT,
         articles,
         isLoading,
+        description,
+        emptyDescription,
         handleArticleClick,
     };
 }

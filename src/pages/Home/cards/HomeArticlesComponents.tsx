@@ -1,12 +1,12 @@
 import { HOME_TEXT } from "@/constants";
 import useHomeArticles from "@/hooks/useHomeArticles";
-import { BookOutlined, EyeOutlined } from "@ant-design/icons";
+import { BookTwoTone, EyeOutlined } from "@ant-design/icons";
 import { Empty, Skeleton, Tag } from "antd";
 
 export function HomeArticlesTitle() {
     return (
         <div className="home-articles-title">
-            <BookOutlined />
+            <BookTwoTone />
             <span>{HOME_TEXT.homeArticlesTitle}</span>
         </div>
     );
@@ -32,19 +32,21 @@ export function HomeArticlesContent() {
         text,
         articles,
         isLoading,
+        description,
+        emptyDescription,
         handleArticleClick,
     } = useHomeArticles();
 
     return (
         <div className="home-articles-content">
-            {/* <div className="home-articles__toolbar">
-                <span>{text.homeArticlesDescription}</span>
-            </div> */}
+            <div className="home-articles__toolbar">
+                <span>{description}</span>
+            </div>
 
             {isLoading ? <HomeArticlesSkeleton /> : null}
 
             {!isLoading && articles.length === 0 ? (
-                <Empty className="home-articles__empty" description={text.homeArticlesEmpty} />
+                <Empty className="home-articles__empty" description={emptyDescription} />
             ) : null}
 
             {!isLoading && articles.length ? (
@@ -76,7 +78,6 @@ export function HomeArticlesContent() {
                             <div className="home-articles__main">
                                 <div className="home-articles__meta">
                                     <Tag color="blue">{article.typeLabel}</Tag>
-                                    {/* <Tag color={article.visibilityTagColor}>{article.visibilityLabel}</Tag> */}
                                     <span>{article.authorName}</span>
                                     <span>{text.homeArticlesPublishedAtLabel} {article.publishedAt}</span>
                                 </div>
@@ -104,3 +105,5 @@ export function HomeArticlesContent() {
         </div>
     );
 }
+
+export default HomeArticlesContent;

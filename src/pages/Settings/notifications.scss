@@ -199,3 +199,132 @@
         gap: 6px;
     }
 }
+
+:root[data-theme="dark"] .settings-notifications {
+    border-color: #324d75;
+    background: linear-gradient(180deg, rgba(20, 32, 51, 0.62) 0%, rgba(16, 26, 43, 0.82) 100%);
+
+    .settings-notifications-top {
+        .settings-notifications-top-actions {
+            .ant-btn {
+                border-color: rgba(112, 154, 255, 0.2);
+                background: rgba(77, 130, 255, 0.12);
+                color: #9ab7ff;
+
+                &:hover {
+                    color: #bfd2ff;
+                    border-color: rgba(112, 154, 255, 0.38);
+                    background: rgba(77, 130, 255, 0.2);
+                    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+                }
+
+                &:disabled {
+                    border-color: rgba(112, 154, 255, 0.12);
+                    background: rgba(77, 130, 255, 0.08);
+                    color: rgba(154, 183, 255, 0.5);
+                }
+            }
+
+            .ant-btn-dangerous {
+                border-color: rgba(255, 120, 117, 0.2);
+                background: rgba(255, 120, 117, 0.12);
+                color: #ff9c96;
+
+                &:hover {
+                    color: #ffc1bc;
+                    border-color: rgba(255, 120, 117, 0.36);
+                    background: rgba(255, 120, 117, 0.2);
+                }
+
+                &:disabled {
+                    border-color: rgba(255, 120, 117, 0.12);
+                    background: rgba(255, 120, 117, 0.08);
+                    color: rgba(255, 156, 150, 0.46);
+                }
+            }
+        }
+    }
+
+    .settings-notifications-item {
+        border-color: #324d75;
+        background: rgba(16, 26, 43, 0.92);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+
+        &:hover {
+            border-color: rgba(112, 154, 255, 0.34);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+
+            .settings-notifications-item-title {
+                color: #9ab7ff;
+            }
+        }
+    }
+
+    .settings-notifications-item-title {
+        color: #eff3fb;
+    }
+
+    .settings-notifications-item-content {
+        color: #c4cce0;
+    }
+
+    .settings-notifications-item-footer {
+        .settings-notifications-item-time {
+            color: #8ea0bf;
+        }
+
+        .ant-btn {
+            background: rgba(77, 130, 255, 0.14);
+            color: #9ab7ff;
+
+            &:hover {
+                background: rgba(77, 130, 255, 0.22);
+                color: #bfd2ff;
+                box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+            }
+        }
+
+        .ant-btn-dangerous {
+            background: rgba(255, 120, 117, 0.14);
+            color: #ff9c96;
+
+            &:hover {
+                background: rgba(255, 120, 117, 0.22);
+                color: #ffc1bc;
+                box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+            }
+        }
+    }
+
+    .settings-notifications-pagination {
+        .ant-pagination-item,
+        .ant-pagination-prev .ant-pagination-item-link,
+        .ant-pagination-next .ant-pagination-item-link {
+            background: #101a2b;
+            border-color: #324d75;
+            color: #c4cce0;
+        }
+
+        .ant-pagination-item a {
+            color: inherit;
+        }
+
+        .ant-pagination-item-active {
+            background: rgba(77, 130, 255, 0.18);
+            border-color: rgba(112, 154, 255, 0.42);
+
+            a {
+                color: #bfd2ff;
+            }
+        }
+
+        .ant-pagination-disabled .ant-pagination-item-link {
+            color: rgba(196, 204, 224, 0.38);
+            background: rgba(16, 26, 43, 0.72);
+        }
+    }
+
+    .ant-empty-description {
+        color: #8ea0bf;
+    }
+}

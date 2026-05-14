@@ -4,10 +4,12 @@ import { initialHomeCardItems } from "@/pages/Home/cards";
 
 type HomeDashboardState = {
     items: cardItemType[];
+    articleSearchKeyword: string;
 };
 
 const initialState: HomeDashboardState = {
     items: initialHomeCardItems,
+    articleSearchKeyword: "",
 };
 
 const homeDashboardSlice = createSlice({
@@ -16,6 +18,9 @@ const homeDashboardSlice = createSlice({
     reducers: {
         setHomeCards(state, action: { payload: cardItemType[] }) {
             state.items = action.payload;
+        },
+        setArticleSearchKeyword(state, action: { payload: string }) {
+            state.articleSearchKeyword = action.payload;
         },
         toggleCardVisible(state, action: { payload: number }) {
             const target = state.items.find((item) => item.id === action.payload);
@@ -38,8 +43,8 @@ const homeDashboardSlice = createSlice({
     },
 });
 
-const { setHomeCards, toggleCardVisible, updateCardColumn, updateCardOrder } = homeDashboardSlice.actions;
+const { setArticleSearchKeyword, setHomeCards, toggleCardVisible, updateCardColumn, updateCardOrder } = homeDashboardSlice.actions;
 const homeDashboardReducer = homeDashboardSlice.reducer;
 
-export { setHomeCards, toggleCardVisible, updateCardColumn, updateCardOrder };
+export { setArticleSearchKeyword, setHomeCards, toggleCardVisible, updateCardColumn, updateCardOrder };
 export default homeDashboardReducer;

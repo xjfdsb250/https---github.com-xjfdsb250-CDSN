@@ -97,6 +97,22 @@
     }
 
     .settings-content-card {
+        .settings-tag {
+            background: rgba(77, 130, 255, 0.18);
+            color: #a9c3ff;
+            box-shadow: inset 0 0 0 1px rgba(112, 154, 255, 0.18);
+        }
+
+        .settings-title {
+            h2 {
+                color: #eff3fb;
+            }
+
+            p {
+                color: #aeb8d1;
+            }
+        }
+
         .settings-content-topbar {
             color: #aeb8d1;
         }

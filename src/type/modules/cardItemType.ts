@@ -3,7 +3,7 @@ import type { ReactNode, CSSProperties } from "react";
 
 export type HomeCardColumn = "left" | "center" | "right";
 export type HomeCardComponentType = "my-card";
-export type HomeCardKey = "workspace" | "home-carousel" | "card2" | "friends-space" | "card4" | "home-articles";
+export type HomeCardKey = "workspace" | "home-carousel" | "article-search" | "friends-space" | "card4" | "home-articles";
 
 export type cardItemType = {
     id: number;
